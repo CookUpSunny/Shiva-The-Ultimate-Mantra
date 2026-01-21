@@ -1,13 +1,11 @@
-import { Colors } from "@/constants/theme";
-import { useColorScheme } from "@/hooks/useColorScheme";
+import { Colors, AppColors } from "@/constants/theme";
 
 export function useTheme() {
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === "dark";
-  const theme = Colors[colorScheme ?? "light"];
+  const theme = Colors.dark;
 
   return {
     theme,
-    isDark,
+    isDark: true,
+    appColors: AppColors,
   };
 }

@@ -1,30 +1,42 @@
 import { Platform } from "react-native";
 
-const tintColorLight = "#007AFF";
-const tintColorDark = "#0A84FF";
+export const AppColors = {
+  saffron: "#FF6B35",
+  saffronGlow: "rgba(255, 107, 53, 0.4)",
+  deepBlue: "#1A2A4E",
+  background: "#0A0E1A",
+  surface: "#1C2541",
+  textPrimary: "#F5F5F5",
+  textSecondary: "#B8B8B8",
+  success: "#4CAF50",
+  border: "#2D3561",
+};
+
+const tintColorLight = AppColors.saffron;
+const tintColorDark = AppColors.saffron;
 
 export const Colors = {
   light: {
-    text: "#11181C",
+    text: AppColors.textPrimary,
     buttonText: "#FFFFFF",
-    tabIconDefault: "#687076",
+    tabIconDefault: AppColors.textSecondary,
     tabIconSelected: tintColorLight,
-    link: "#007AFF",
-    backgroundRoot: "#FFFFFF", // Elevation 0
-    backgroundDefault: "#F2F2F2", // Elevation 1
-    backgroundSecondary: "#E6E6E6", // Elevation 2
-    backgroundTertiary: "#D9D9D9", // Elevation 3
+    link: AppColors.saffron,
+    backgroundRoot: AppColors.background,
+    backgroundDefault: AppColors.surface,
+    backgroundSecondary: AppColors.deepBlue,
+    backgroundTertiary: "#2D3561",
   },
   dark: {
-    text: "#ECEDEE",
+    text: AppColors.textPrimary,
     buttonText: "#FFFFFF",
-    tabIconDefault: "#9BA1A6",
+    tabIconDefault: AppColors.textSecondary,
     tabIconSelected: tintColorDark,
-    link: "#0A84FF",
-    backgroundRoot: "#1F2123", // Elevation 0
-    backgroundDefault: "#2A2C2E", // Elevation 1
-    backgroundSecondary: "#353739", // Elevation 2
-    backgroundTertiary: "#404244", // Elevation 3
+    link: AppColors.saffron,
+    backgroundRoot: AppColors.background,
+    backgroundDefault: AppColors.surface,
+    backgroundSecondary: AppColors.deepBlue,
+    backgroundTertiary: "#2D3561",
   },
 };
 
@@ -39,7 +51,7 @@ export const Spacing = {
   "4xl": 40,
   "5xl": 48,
   inputHeight: 48,
-  buttonHeight: 52,
+  buttonHeight: 56,
 };
 
 export const BorderRadius = {
@@ -91,15 +103,28 @@ export const Typography = {
   },
 };
 
+export const Shadows = {
+  saffronGlow: {
+    shadowColor: AppColors.saffron,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  subtle: {
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 4,
+  },
+};
+
 export const Fonts = Platform.select({
   ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
     sans: "system-ui",
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: "ui-serif",
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: "ui-rounded",
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: "ui-monospace",
   },
   default: {
