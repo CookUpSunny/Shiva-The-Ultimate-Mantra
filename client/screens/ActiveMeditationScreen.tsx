@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { View, StyleSheet, Pressable, AppState, Platform, Modal } from "react-native";
+import { View, StyleSheet, Pressable, AppState, Platform, Modal, ScrollView, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
 import { Audio } from "expo-av";
-import * as Linking from "expo-linking";
+import { usePaymentSheet } from "@stripe/stripe-react-native";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -22,7 +22,12 @@ import * as Haptics from "expo-haptics";
 import { ThemedText } from "@/components/ThemedText";
 import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
 import { recordMeditationSession, addMeditationToHistory } from "@/lib/storage";
+import { apiRequest } from "@/lib/query-client";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
+
+const DONATION_AMOUNTS = [1, 3, 5, 10];
+
+const MANTRA_ENGLISH = "I bow to Lord Shiva, the auspicious one, the source of all that is good, the destroyer of all sins and suffering.";
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -39,6 +44,11 @@ export default function ActiveMeditationScreen() {
   const [elapsedTime, setElapsedTime] = useState(0);
   const [sound, setSound] = useState<Audio.Sound | null>(null);
   const [showCompleteModal, setShowCompleteModal] = useState(false);
+  const [selectedAmount, setSelectedAmount] = useState(5);
+  const [donationLoading, setDonationLoading] = useState(false);
+  const [donationSuccess, setDonationSuccess] = useState(false);
+
+  const { initPaymentSheet, presentPaymentSheet } = usePaymentSheet();
   
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const startTimeRef = useRef<number>(Date.now());
@@ -190,7 +200,47 @@ export default function ActiveMeditationScreen() {
 
   const handleDonate = useCallback(async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-  }, []);
+    setDonationLoading(true);
+
+    try {
+      const res = await apiRequest("POST", "/api/donate", { amount: selectedAmount });
+      const { clientSecret } = await res.json();
+
+      const { error: initError } = await initPaymentSheet({
+        paymentIntentClientSecret: clientSecret,
+        merchantDisplayName: "Shiva Meditation",
+        applePay: {
+          merchantCountryCode: "US",
+        },
+        googlePay: {
+          merchantCountryCode: "US",
+          testEnv: true,
+        },
+        style: "alwaysDark",
+      });
+
+      if (initError) {
+        console.error("Payment sheet init error:", initError);
+        setDonationLoading(false);
+        return;
+      }
+
+      const { error: presentError } = await presentPaymentSheet();
+
+      if (presentError) {
+        if (presentError.code !== "Canceled") {
+          console.error("Payment error:", presentError);
+        }
+      } else {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        setDonationSuccess(true);
+      }
+    } catch (err) {
+      console.error("Donation error:", err);
+    } finally {
+      setDonationLoading(false);
+    }
+  }, [selectedAmount, initPaymentSheet, presentPaymentSheet]);
 
   const togglePlayPause = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -326,6 +376,10 @@ export default function ActiveMeditationScreen() {
         </ThemedText>
       </View>
 
+      <View style={[styles.mantraContainer, { paddingBottom: insets.bottom + Spacing.md }]}>
+        <ThemedText style={styles.mantraEnglish}>{MANTRA_ENGLISH}</ThemedText>
+      </View>
+
       <Pressable onPress={handleClose} style={styles.endButton}>
         <ThemedText style={styles.endButtonText}>End Session</ThemedText>
       </Pressable>
@@ -356,22 +410,62 @@ export default function ActiveMeditationScreen() {
 
             <View style={styles.modalDivider} />
 
-            <Pressable onPress={handleDonate} style={styles.donateButton}>
-              <LinearGradient
-                colors={["rgba(255, 107, 53, 0.15)", "rgba(255, 107, 53, 0.05)"]}
-                style={styles.donateGradient}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-              >
-                <Feather name="heart" size={18} color={AppColors.saffron} />
-                <ThemedText style={styles.donateText}>
-                  Support the App
+            {donationSuccess ? (
+              <View style={styles.donationSuccessContainer}>
+                <View style={styles.modalCheckCircle}>
+                  <Feather name="heart" size={28} color={AppColors.saffron} />
+                </View>
+                <ThemedText style={styles.donationSuccessText}>
+                  Thank you for your generous donation
                 </ThemedText>
-              </LinearGradient>
-            </Pressable>
-            <ThemedText style={styles.donateHint}>
-              Your generosity helps keep this app free for all seekers
-            </ThemedText>
+              </View>
+            ) : (
+              <>
+                <ThemedText style={styles.donateLabel}>Choose an amount</ThemedText>
+                <View style={styles.amountRow}>
+                  {DONATION_AMOUNTS.map((amt) => (
+                    <Pressable
+                      key={amt}
+                      onPress={() => setSelectedAmount(amt)}
+                      style={[
+                        styles.amountChip,
+                        selectedAmount === amt ? styles.amountChipSelected : null,
+                      ]}
+                    >
+                      <ThemedText
+                        style={[
+                          styles.amountChipText,
+                          selectedAmount === amt ? styles.amountChipTextSelected : null,
+                        ]}
+                      >
+                        ${amt}
+                      </ThemedText>
+                    </Pressable>
+                  ))}
+                </View>
+
+                <Pressable
+                  onPress={handleDonate}
+                  disabled={donationLoading}
+                  style={[styles.donateButton, donationLoading ? { opacity: 0.6 } : null]}
+                >
+                  <LinearGradient
+                    colors={["rgba(255, 107, 53, 0.15)", "rgba(255, 107, 53, 0.05)"]}
+                    style={styles.donateGradient}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                  >
+                    <Feather name="heart" size={18} color={AppColors.saffron} />
+                    <ThemedText style={styles.donateText}>
+                      {donationLoading ? "Processing..." : `Donate $${selectedAmount}`}
+                    </ThemedText>
+                  </LinearGradient>
+                </Pressable>
+                <ThemedText style={styles.donateHint}>
+                  Your generosity helps keep this app free for all seekers
+                </ThemedText>
+              </>
+            )}
 
             <Pressable onPress={handleDismissComplete} style={styles.modalCloseButton}>
               <LinearGradient
@@ -511,6 +605,22 @@ const styles = StyleSheet.create({
     color: AppColors.textSecondary,
     textDecorationLine: "underline",
   },
+  mantraContainer: {
+    position: "absolute",
+    bottom: 80,
+    left: 0,
+    right: 0,
+    paddingHorizontal: Spacing["2xl"],
+    alignItems: "center",
+  },
+  mantraEnglish: {
+    fontSize: 14,
+    color: "rgba(255, 255, 255, 0.5)",
+    textAlign: "center",
+    lineHeight: 20,
+    fontStyle: "italic",
+    letterSpacing: 0.3,
+  },
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(0, 0, 0, 0.75)",
@@ -604,5 +714,48 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "700",
     color: "#FFFFFF",
+  },
+  donateLabel: {
+    fontSize: 14,
+    color: AppColors.textSecondary,
+    marginBottom: Spacing.md,
+    textAlign: "center",
+  },
+  amountRow: {
+    flexDirection: "row",
+    gap: Spacing.sm,
+    marginBottom: Spacing.lg,
+  },
+  amountChip: {
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.lg,
+    borderRadius: BorderRadius.full,
+    borderWidth: 1,
+    borderColor: AppColors.border,
+    backgroundColor: "transparent",
+  },
+  amountChipSelected: {
+    borderColor: AppColors.saffron,
+    backgroundColor: "rgba(255, 107, 53, 0.15)",
+  },
+  amountChipText: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: AppColors.textSecondary,
+  },
+  amountChipTextSelected: {
+    color: AppColors.saffron,
+  },
+  donationSuccessContainer: {
+    alignItems: "center",
+    paddingVertical: Spacing.lg,
+    marginBottom: Spacing.lg,
+  },
+  donationSuccessText: {
+    fontSize: 16,
+    color: AppColors.saffron,
+    textAlign: "center",
+    fontWeight: "600",
+    marginTop: Spacing.md,
   },
 });

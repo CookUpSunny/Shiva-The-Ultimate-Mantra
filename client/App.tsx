@@ -6,6 +6,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
+import { StripeProvider } from "@stripe/stripe-react-native";
 import {
   useFonts,
   Cinzel_400Regular,
@@ -22,7 +23,7 @@ import {
 } from "@expo-google-fonts/poppins";
 
 import { QueryClientProvider } from "@tanstack/react-query";
-import { queryClient } from "@/lib/query-client";
+import { queryClient, getApiUrl } from "@/lib/query-client";
 
 import RootStackNavigator from "@/navigation/RootStackNavigator";
 import SplashScreenComponent from "@/screens/SplashScreen";
@@ -33,6 +34,7 @@ SplashScreen.preventAutoHideAsync();
 
 export default function App() {
   const [showSplash, setShowSplash] = useState(true);
+  const [stripeKey, setStripeKey] = useState<string | null>(null);
 
   const [fontsLoaded, fontError] = useFonts({
     Cinzel_400Regular,
@@ -50,6 +52,23 @@ export default function App() {
     }
   }, [fontsLoaded, fontError]);
 
+  useEffect(() => {
+    async function fetchStripeKey() {
+      try {
+        const baseUrl = getApiUrl();
+        const url = new URL("/api/stripe/publishable-key", baseUrl);
+        const res = await fetch(url.toString());
+        const data = await res.json();
+        if (data.publishableKey) {
+          setStripeKey(data.publishableKey);
+        }
+      } catch (err) {
+        console.warn("Could not fetch Stripe publishable key:", err);
+      }
+    }
+    fetchStripeKey();
+  }, []);
+
   const handleSplashComplete = () => {
     setShowSplash(false);
   };
@@ -58,23 +77,33 @@ export default function App() {
     return null;
   }
 
+  const appContent = (
+    <SafeAreaProvider>
+      <GestureHandlerRootView style={styles.root}>
+        <KeyboardProvider>
+          {showSplash ? (
+            <SplashScreenComponent onAnimationComplete={handleSplashComplete} />
+          ) : (
+            <NavigationContainer>
+              <RootStackNavigator />
+            </NavigationContainer>
+          )}
+          <StatusBar style="light" />
+        </KeyboardProvider>
+      </GestureHandlerRootView>
+    </SafeAreaProvider>
+  );
+
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <SafeAreaProvider>
-          <GestureHandlerRootView style={styles.root}>
-            <KeyboardProvider>
-              {showSplash ? (
-                <SplashScreenComponent onAnimationComplete={handleSplashComplete} />
-              ) : (
-                <NavigationContainer>
-                  <RootStackNavigator />
-                </NavigationContainer>
-              )}
-              <StatusBar style="light" />
-            </KeyboardProvider>
-          </GestureHandlerRootView>
-        </SafeAreaProvider>
+        {stripeKey ? (
+          <StripeProvider publishableKey={stripeKey}>
+            {appContent}
+          </StripeProvider>
+        ) : (
+          appContent
+        )}
       </QueryClientProvider>
     </ErrorBoundary>
   );
