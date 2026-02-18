@@ -218,6 +218,7 @@ const styles = StyleSheet.create({
   shivaSymbol: {
     width: 160,
     height: 160,
+    borderRadius: 80,
   },
   mantraText: {
     fontSize: 24,

@@ -214,6 +214,7 @@ const styles = StyleSheet.create({
   logo: {
     width: 180,
     height: 180,
+    borderRadius: 90,
   },
   title: {
     fontSize: 32,
