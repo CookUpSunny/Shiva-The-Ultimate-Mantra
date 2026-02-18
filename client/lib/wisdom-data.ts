@@ -6,6 +6,70 @@ export interface WisdomCard {
   category: string;
 }
 
+export interface MantraVerse {
+  label: string;
+  text: string;
+}
+
+export interface MantraData {
+  title: string;
+  subtitle: string;
+  sanskrit: string;
+  transliteration: string;
+  meaning: MantraVerse[];
+  significance: string[];
+  benefits: string[];
+  practice: string[];
+}
+
+export const MANTRA_DATA: MantraData = {
+  title: "Maha Mrityunjaya Mantra",
+  subtitle: "The Great Death-Conquering Mantra dedicated to Lord Shiva",
+  sanskrit:
+    "\u0950 \u0924\u094D\u0930\u094D\u092F\u092E\u094D\u092C\u0915\u0902 \u092F\u091C\u093E\u092E\u0939\u0947 \u0938\u0941\u0917\u0928\u094D\u0927\u093F\u0902 \u092A\u0941\u0937\u094D\u091F\u093F\u0935\u0930\u094D\u0927\u0928\u092E\u094D\u0964\n\u0909\u0930\u094D\u0935\u093E\u0930\u0941\u0915\u092E\u093F\u0935 \u092C\u0928\u094D\u0927\u0928\u093E\u0928\u094D\u092E\u0943\u0924\u094D\u092F\u094B\u0930\u094D\u092E\u0941\u0915\u094D\u0937\u0940\u092F \u092E\u093E\u092E\u0943\u0924\u093E\u0924\u094D\u0964\u0964",
+  transliteration:
+    "Om Tryambakam Yajaamahe Sugandhim Pushtivardhanam\nUrvaarukamiva Bandhanaan Mrityormuksheeya Maamritaat",
+  meaning: [
+    {
+      label: "Om Tryambakam Yajaamahe",
+      text: "We worship the Three-Eyed Lord (Shiva)",
+    },
+    {
+      label: "Sugandhim Pushtivardhanam",
+      text: "Who is fragrant and nourishes all beings",
+    },
+    {
+      label: "Urvaarukamiva Bandhanaan",
+      text: "As the ripened cucumber is automatically liberated from its bondage",
+    },
+    {
+      label: "Mrityormuksheeya Maamritaat",
+      text: "May He liberate us from death for the sake of immortality",
+    },
+  ],
+  significance: [
+    "Known as the Rudra Mantra or Tryambakam Mantra \u2014 a direct prayer to Shiva for protection",
+    "Mrityunjaya signifies \"one who has victory over death,\" a title for Lord Shiva",
+    "According to legend, Sage Markandeya used this mantra to save himself from death, receiving it directly from Shiva",
+    "Also referred to as Sanjeevani Vidya \u2014 the art of bringing the dead back to life, which Shiva taught to Shukracharya",
+    "Found in the Rigveda (RV 7.59.12), one of the most ancient scriptures",
+  ],
+  benefits: [
+    "Heals and protects \u2014 chanted to cure diseases and protect against accidents",
+    "Conquers fear of death and liberates the soul from the cycle of birth and death (Samsara)",
+    "Improves mental, emotional, and physical health",
+    "Helps in overcoming fears and gaining spiritual liberation",
+    "Creates powerful spiritual vibrations that purify the practitioner",
+  ],
+  practice: [
+    "Chant 108 times to surround the body and mind with Shiva's protective energy",
+    "Best chanted during Brahma Muhurta (early morning before sunrise)",
+    "Focus on accurate pronunciation of syllables to create the intended spiritual vibrations",
+    "Use a Rudraksha mala for counting repetitions",
+    "Chant with sincerity and devotion for maximum effectiveness",
+  ],
+};
+
 export const WISDOM_DATA: WisdomCard[] = [
   {
     id: "1",
