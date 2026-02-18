@@ -128,7 +128,7 @@ export default function MeditateScreen() {
           />
         </View>
 
-        <ThemedText style={styles.mantraText}>Om Namah Shivaya</ThemedText>
+        <ThemedText style={styles.mantraText}>Shiva Meditation</ThemedText>
         <ThemedText style={styles.subtitleText}>
           Begin your sacred journey
         </ThemedText>

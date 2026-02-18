@@ -264,6 +264,7 @@ const styles = StyleSheet.create({
   levelBadge: {
     width: 80,
     height: 80,
+    borderRadius: 40,
   },
   levelName: {
     fontSize: 28,
@@ -361,6 +362,7 @@ const styles = StyleSheet.create({
   badgeImage: {
     width: 50,
     height: 50,
+    borderRadius: 25,
     marginBottom: Spacing.sm,
   },
   badgeImageLocked: {
@@ -412,6 +414,7 @@ const styles = StyleSheet.create({
   emptyImage: {
     width: 150,
     height: 150,
+    borderRadius: 75,
     marginBottom: Spacing["2xl"],
     opacity: 0.8,
   },

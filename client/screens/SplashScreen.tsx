@@ -140,7 +140,7 @@ export default function SplashScreen({ onAnimationComplete }: SplashScreenProps)
 
         <Animated.View style={textAnimatedStyle}>
           <ThemedText style={styles.title}>Shiva Meditation</ThemedText>
-          <ThemedText style={styles.subtitle}>Om Namah Shivaya</ThemedText>
+          <ThemedText style={styles.subtitle}>Begin your sacred journey</ThemedText>
         </Animated.View>
       </View>
 

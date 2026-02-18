@@ -272,7 +272,7 @@ export default function ActiveMeditationScreen() {
       </Pressable>
 
       <View style={styles.content}>
-        <ThemedText style={styles.mantraTitle}>Om Namah Shivaya</ThemedText>
+        <ThemedText style={styles.mantraTitle}>Shiva Meditation</ThemedText>
 
         <View style={styles.timerContainer}>
           {duration ? (
