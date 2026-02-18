@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { View, StyleSheet, Pressable, AppState, Platform } from "react-native";
+import { View, StyleSheet, Pressable, AppState, Platform, Modal } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
 import { Audio } from "expo-av";
+import * as Linking from "expo-linking";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -14,6 +15,7 @@ import Animated, {
   withTiming,
   Easing,
   cancelAnimation,
+  FadeIn,
 } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
 
@@ -36,6 +38,7 @@ export default function ActiveMeditationScreen() {
   const [timeRemaining, setTimeRemaining] = useState(duration ? duration * 60 : 0);
   const [elapsedTime, setElapsedTime] = useState(0);
   const [sound, setSound] = useState<Audio.Sound | null>(null);
+  const [showCompleteModal, setShowCompleteModal] = useState(false);
   
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const startTimeRef = useRef<number>(Date.now());
@@ -151,8 +154,7 @@ export default function ActiveMeditationScreen() {
     };
   }, [sound]);
 
-  const handleSessionComplete = useCallback(async () => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+  const saveAndShowComplete = useCallback(async (completed: boolean) => {
     setIsPlaying(false);
     stopPulseAnimations();
     
@@ -163,30 +165,32 @@ export default function ActiveMeditationScreen() {
         id: Date.now().toString(),
         date: new Date().toISOString(),
         duration: sessionDuration,
-        completed: true,
+        completed,
       });
     }
     
-    navigation.goBack();
-  }, [elapsedTime, navigation, stopPulseAnimations]);
+    setShowCompleteModal(true);
+  }, [elapsedTime, stopPulseAnimations]);
+
+  const handleSessionComplete = useCallback(async () => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    await saveAndShowComplete(true);
+  }, [saveAndShowComplete]);
 
   const handleClose = useCallback(async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setIsPlaying(false);
-    
-    const sessionDuration = Math.ceil(elapsedTime / 60);
-    if (sessionDuration >= 1) {
-      await recordMeditationSession(sessionDuration);
-      await addMeditationToHistory({
-        id: Date.now().toString(),
-        date: new Date().toISOString(),
-        duration: sessionDuration,
-        completed: duration ? elapsedTime >= duration * 60 : true,
-      });
-    }
-    
+    const completed = duration ? elapsedTime >= duration * 60 : true;
+    await saveAndShowComplete(completed);
+  }, [elapsedTime, duration, saveAndShowComplete]);
+
+  const handleDismissComplete = useCallback(() => {
+    setShowCompleteModal(false);
     navigation.goBack();
-  }, [elapsedTime, duration, navigation]);
+  }, [navigation]);
+
+  const handleDonate = useCallback(async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  }, []);
 
   const togglePlayPause = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -325,6 +329,63 @@ export default function ActiveMeditationScreen() {
       <Pressable onPress={handleClose} style={styles.endButton}>
         <ThemedText style={styles.endButtonText}>End Session</ThemedText>
       </Pressable>
+
+      <Modal
+        visible={showCompleteModal}
+        transparent
+        animationType="fade"
+        onRequestClose={handleDismissComplete}
+      >
+        <View style={styles.modalOverlay}>
+          <Animated.View entering={FadeIn.duration(400)} style={styles.modalCard}>
+            <LinearGradient
+              colors={["rgba(255, 107, 53, 0.1)", "transparent"]}
+              style={styles.modalGradient}
+              start={{ x: 0.5, y: 0 }}
+              end={{ x: 0.5, y: 1 }}
+            />
+
+            <View style={styles.modalCheckCircle}>
+              <Feather name="check" size={32} color={AppColors.saffron} />
+            </View>
+
+            <ThemedText style={styles.modalTitle}>Session Complete</ThemedText>
+            <ThemedText style={styles.modalSubtitle}>
+              You meditated for {Math.max(1, Math.ceil(elapsedTime / 60))} {Math.ceil(elapsedTime / 60) === 1 ? "minute" : "minutes"}. Namaste.
+            </ThemedText>
+
+            <View style={styles.modalDivider} />
+
+            <Pressable onPress={handleDonate} style={styles.donateButton}>
+              <LinearGradient
+                colors={["rgba(255, 107, 53, 0.15)", "rgba(255, 107, 53, 0.05)"]}
+                style={styles.donateGradient}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+              >
+                <Feather name="heart" size={18} color={AppColors.saffron} />
+                <ThemedText style={styles.donateText}>
+                  Support the App
+                </ThemedText>
+              </LinearGradient>
+            </Pressable>
+            <ThemedText style={styles.donateHint}>
+              Your generosity helps keep this app free for all seekers
+            </ThemedText>
+
+            <Pressable onPress={handleDismissComplete} style={styles.modalCloseButton}>
+              <LinearGradient
+                colors={[AppColors.saffron, "#E55A2B"]}
+                style={styles.modalCloseGradient}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+              >
+                <ThemedText style={styles.modalCloseText}>Continue</ThemedText>
+              </LinearGradient>
+            </Pressable>
+          </Animated.View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -449,5 +510,99 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: AppColors.textSecondary,
     textDecorationLine: "underline",
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.75)",
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: Spacing["2xl"],
+  },
+  modalCard: {
+    width: "100%",
+    backgroundColor: AppColors.surface,
+    borderRadius: BorderRadius.lg,
+    padding: Spacing["2xl"],
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: AppColors.border,
+    overflow: "hidden",
+  },
+  modalGradient: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 100,
+  },
+  modalCheckCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: "rgba(255, 107, 53, 0.15)",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: Spacing.lg,
+  },
+  modalTitle: {
+    fontSize: 24,
+    fontWeight: "700",
+    color: AppColors.textPrimary,
+    marginBottom: Spacing.sm,
+  },
+  modalSubtitle: {
+    fontSize: 15,
+    color: AppColors.textSecondary,
+    textAlign: "center",
+    lineHeight: 22,
+  },
+  modalDivider: {
+    width: "80%",
+    height: 1,
+    backgroundColor: AppColors.border,
+    marginVertical: Spacing.xl,
+  },
+  donateButton: {
+    width: "100%",
+    borderRadius: BorderRadius.md,
+    overflow: "hidden",
+    marginBottom: Spacing.sm,
+  },
+  donateGradient: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: Spacing.lg,
+    gap: Spacing.sm,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    borderColor: "rgba(255, 107, 53, 0.25)",
+  },
+  donateText: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: AppColors.saffron,
+  },
+  donateHint: {
+    fontSize: 12,
+    color: AppColors.textSecondary,
+    textAlign: "center",
+    marginBottom: Spacing.xl,
+  },
+  modalCloseButton: {
+    width: "100%",
+    borderRadius: BorderRadius.full,
+    overflow: "hidden",
+  },
+  modalCloseGradient: {
+    paddingVertical: Spacing.lg,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: BorderRadius.full,
+  },
+  modalCloseText: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#FFFFFF",
   },
 });
