@@ -6,7 +6,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
-import { StripeProvider } from "@stripe/stripe-react-native";
+import { AppStripeProvider } from "@/lib/stripe-provider";
 import {
   useFonts,
   Cinzel_400Regular,
@@ -98,9 +98,9 @@ export default function App() {
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         {stripeKey ? (
-          <StripeProvider publishableKey={stripeKey}>
+          <AppStripeProvider publishableKey={stripeKey}>
             {appContent}
-          </StripeProvider>
+          </AppStripeProvider>
         ) : (
           appContent
         )}

@@ -6,7 +6,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
 import { Audio } from "expo-av";
-import { usePaymentSheet } from "@stripe/stripe-react-native";
+import { useStripePayment } from "@/lib/stripe-provider";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -48,7 +48,7 @@ export default function ActiveMeditationScreen() {
   const [donationLoading, setDonationLoading] = useState(false);
   const [donationSuccess, setDonationSuccess] = useState(false);
 
-  const { initPaymentSheet, presentPaymentSheet } = usePaymentSheet();
+  const { initPaymentSheet, presentPaymentSheet } = useStripePayment();
   
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const startTimeRef = useRef<number>(Date.now());
