@@ -373,7 +373,7 @@ export default function ActiveMeditationScreen() {
               >
                 <Feather 
                   name={isPlaying ? "pause" : "play"} 
-                  size={36} 
+                  size={isPlaying ? 28 : 36} 
                   color="#FFFFFF" 
                   style={isPlaying ? undefined : styles.playIconOffset}
                 />
@@ -584,7 +584,7 @@ const styles = StyleSheet.create({
   playButtonFloating: {
     position: "absolute",
     right: Spacing.md,
-    top: -60,
+    top: -80,
     zIndex: 20,
   },
   playButtonContainer: {
