@@ -7,7 +7,7 @@ A React Native Expo meditation app centered on Shiva mantras with immersive audi
 - 2026-03-01: Major visual redesign — bright glowing gold sanctuary theme replacing dark cosmic theme
 - 2026-03-01: Added Hindi/English lyrics toggle during active meditation sessions
 - 2026-03-01: Added Shiva image background during active meditation (ImageBackground)
-- 2026-03-01: Redesigned splash screen with golden temple door animation
+- 2026-03-01: Redesigned splash screen — glowing Shiva silhouette with dramatic golden light rays, 5-second hold
 - 2026-03-01: Updated all screens (Meditate, Progress, Wisdom, Settings) with warm gold/saffron palette
 - 2026-02-18: Added Stripe payment integration for donations (Apple Pay on native, payment sheet)
 - 2026-02-18: Added session complete modal with donation prompt
@@ -23,7 +23,8 @@ A React Native Expo meditation app centered on Shiva mantras with immersive audi
 - `client/screens/MeditateScreen.tsx` - Meditation home with duration selection, golden glow symbol
 - `client/screens/ProgressScreen.tsx` - Streaks, levels, badges with white cards on gold bg
 - `client/screens/WisdomScreen.tsx` - Spiritual wisdom + Maha Mrityunjaya Mantra
-- `client/screens/SplashScreen.tsx` - Golden temple door opening animation
+- `client/screens/SplashScreen.tsx` - Glowing Shiva silhouette splash with animated golden light rays, 5s hold
+- `client/assets/shiva-silhouette-splash.png` - Shiva silhouette image for splash screen
 - `client/screens/SettingsScreen.tsx` - Notifications, volume, about
 - `client/constants/theme.ts` - Gold/saffron/warm brown color palette
 - `client/lib/storage.ts` - AsyncStorage persistence

@@ -1,38 +1,39 @@
 import React, { useEffect } from "react";
-import { View, StyleSheet, Image } from "react-native";
+import { View, StyleSheet, Image, Dimensions } from "react-native";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withTiming,
   withSequence,
   withDelay,
+  withRepeat,
   Easing,
   runOnJS,
 } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 
 import { ThemedText } from "@/components/ThemedText";
-import { AppColors } from "@/constants/theme";
+
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 interface SplashScreenProps {
   onAnimationComplete: () => void;
 }
 
 export default function SplashScreen({ onAnimationComplete }: SplashScreenProps) {
-  const insets = useSafeAreaInsets();
   
-  const logoScale = useSharedValue(0.5);
-  const logoOpacity = useSharedValue(0);
+  const silhouetteOpacity = useSharedValue(0);
+  const silhouetteScale = useSharedValue(0.85);
+  const glowIntensity = useSharedValue(0);
+  const raysScale = useSharedValue(0.8);
+  const raysOpacity = useSharedValue(0);
+  const raysPulse = useSharedValue(1);
   const textOpacity = useSharedValue(0);
-  const glowOpacity = useSharedValue(0);
-  const doorLeftX = useSharedValue(0);
-  const doorRightX = useSharedValue(0);
-  const doorsOpacity = useSharedValue(1);
+  const fadeOut = useSharedValue(1);
 
   const triggerHaptic = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
   };
 
   const completeAnimation = () => {
@@ -40,225 +41,223 @@ export default function SplashScreen({ onAnimationComplete }: SplashScreenProps)
   };
 
   useEffect(() => {
-    logoOpacity.value = withTiming(1, { duration: 800, easing: Easing.out(Easing.cubic) });
-    logoScale.value = withSequence(
-      withTiming(1.1, { duration: 600, easing: Easing.out(Easing.cubic) }),
-      withTiming(1, { duration: 400, easing: Easing.inOut(Easing.cubic) })
-    );
-    
-    glowOpacity.value = withDelay(
-      400,
-      withSequence(
-        withTiming(1, { duration: 600 }),
-        withTiming(0.6, { duration: 400 }),
-        withTiming(1, { duration: 400 })
-      )
-    );
+    silhouetteOpacity.value = withTiming(1, { duration: 1200, easing: Easing.out(Easing.cubic) });
+    silhouetteScale.value = withTiming(1, { duration: 1500, easing: Easing.out(Easing.cubic) });
 
-    textOpacity.value = withDelay(800, withTiming(1, { duration: 600 }));
-
-    doorLeftX.value = withDelay(
-      2000,
-      withTiming(-200, { duration: 1000, easing: Easing.inOut(Easing.cubic) }, () => {
+    raysOpacity.value = withDelay(
+      600,
+      withTiming(1, { duration: 1000, easing: Easing.out(Easing.cubic) }, () => {
         runOnJS(triggerHaptic)();
       })
     );
-    doorRightX.value = withDelay(
-      2000,
-      withTiming(200, { duration: 1000, easing: Easing.inOut(Easing.cubic) })
+    raysScale.value = withDelay(
+      600,
+      withTiming(1.1, { duration: 1500, easing: Easing.out(Easing.cubic) })
     );
-    doorsOpacity.value = withDelay(
-      2800,
-      withTiming(0, { duration: 400 }, () => {
+
+    glowIntensity.value = withDelay(
+      800,
+      withSequence(
+        withTiming(1, { duration: 800, easing: Easing.out(Easing.cubic) }),
+        withRepeat(
+          withSequence(
+            withTiming(0.7, { duration: 1500, easing: Easing.inOut(Easing.ease) }),
+            withTiming(1, { duration: 1500, easing: Easing.inOut(Easing.ease) })
+          ),
+          -1,
+          true
+        )
+      )
+    );
+
+    raysPulse.value = withDelay(
+      1200,
+      withRepeat(
+        withSequence(
+          withTiming(1.05, { duration: 2000, easing: Easing.inOut(Easing.ease) }),
+          withTiming(0.98, { duration: 2000, easing: Easing.inOut(Easing.ease) })
+        ),
+        -1,
+        true
+      )
+    );
+
+    textOpacity.value = withDelay(1500, withTiming(1, { duration: 800 }));
+
+    fadeOut.value = withDelay(
+      4500,
+      withTiming(0, { duration: 500, easing: Easing.inOut(Easing.cubic) }, () => {
         runOnJS(completeAnimation)();
       })
     );
   }, []);
 
-  const logoAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: logoScale.value }],
-    opacity: logoOpacity.value,
+  const silhouetteStyle = useAnimatedStyle(() => ({
+    opacity: silhouetteOpacity.value * fadeOut.value,
+    transform: [{ scale: silhouetteScale.value }],
   }));
 
-  const textAnimatedStyle = useAnimatedStyle(() => ({
-    opacity: textOpacity.value,
+  const raysStyle = useAnimatedStyle(() => ({
+    opacity: raysOpacity.value * fadeOut.value,
+    transform: [{ scale: raysScale.value * raysPulse.value }],
   }));
 
-  const glowAnimatedStyle = useAnimatedStyle(() => ({
-    opacity: glowOpacity.value,
+  const glowStyle = useAnimatedStyle(() => ({
+    opacity: glowIntensity.value * 0.6 * fadeOut.value,
   }));
 
-  const leftDoorStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: doorLeftX.value }],
-    opacity: doorsOpacity.value,
+  const outerGlowStyle = useAnimatedStyle(() => ({
+    opacity: glowIntensity.value * 0.3 * fadeOut.value,
+    transform: [{ scale: raysPulse.value }],
   }));
 
-  const rightDoorStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: doorRightX.value }],
-    opacity: doorsOpacity.value,
+  const textStyle = useAnimatedStyle(() => ({
+    opacity: textOpacity.value * fadeOut.value,
+  }));
+
+  const containerFadeStyle = useAnimatedStyle(() => ({
+    opacity: fadeOut.value,
   }));
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-      <LinearGradient
-        colors={["#E8C96A", "#D4A843", "#B8922E"]}
-        style={StyleSheet.absoluteFill}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
-      />
+    <Animated.View style={[styles.container, containerFadeStyle]}>
+      <View style={styles.backgroundFill} />
 
-      <View style={styles.content}>
-        <Animated.View style={[styles.glowContainer, glowAnimatedStyle]}>
-          <View style={styles.glow} />
-        </Animated.View>
+      <Animated.View style={[styles.outerGlow, outerGlowStyle]} />
 
-        <Animated.View style={[styles.logoContainer, logoAnimatedStyle]}>
-          <Image
-            source={require("../assets/shiva-symbol.png")}
-            style={styles.logo}
-            resizeMode="contain"
-          />
-        </Animated.View>
-
-        <Animated.View style={textAnimatedStyle}>
-          <ThemedText style={styles.title}>Shiva Meditation</ThemedText>
-          <ThemedText style={styles.subtitle}>Enter the Sacred Sanctuary</ThemedText>
-        </Animated.View>
-      </View>
-
-      <Animated.View style={[styles.doorLeft, leftDoorStyle]}>
+      <Animated.View style={[styles.raysContainer, raysStyle]}>
         <LinearGradient
-          colors={["#8B6914", "#5C3D1E", "#3A2510"]}
-          style={styles.doorGradient}
-          start={{ x: 0, y: 0 }}
+          colors={["rgba(255, 255, 255, 0.9)", "rgba(232, 201, 106, 0.6)", "rgba(212, 168, 67, 0.2)", "transparent"]}
+          style={styles.rayGradient}
+          start={{ x: 0.5, y: 0.45 }}
+          end={{ x: 0.5, y: 0 }}
+        />
+        <LinearGradient
+          colors={["rgba(255, 255, 255, 0.9)", "rgba(232, 201, 106, 0.6)", "rgba(212, 168, 67, 0.2)", "transparent"]}
+          style={styles.rayGradient}
+          start={{ x: 0.5, y: 0.45 }}
+          end={{ x: 0.5, y: 1 }}
+        />
+        <LinearGradient
+          colors={["rgba(255, 255, 255, 0.7)", "rgba(232, 201, 106, 0.4)", "transparent"]}
+          style={styles.rayGradient}
+          start={{ x: 0.5, y: 0.45 }}
+          end={{ x: 0, y: 0 }}
+        />
+        <LinearGradient
+          colors={["rgba(255, 255, 255, 0.7)", "rgba(232, 201, 106, 0.4)", "transparent"]}
+          style={styles.rayGradient}
+          start={{ x: 0.5, y: 0.45 }}
           end={{ x: 1, y: 0 }}
         />
-        <View style={styles.doorPattern}>
-          {Array.from({ length: 5 }).map((_, i) => (
-            <View key={i} style={styles.doorLine} />
-          ))}
-        </View>
-        <View style={styles.doorOrnament} />
+        <LinearGradient
+          colors={["rgba(255, 255, 255, 0.7)", "rgba(232, 201, 106, 0.4)", "transparent"]}
+          style={styles.rayGradient}
+          start={{ x: 0.5, y: 0.45 }}
+          end={{ x: 0, y: 1 }}
+        />
+        <LinearGradient
+          colors={["rgba(255, 255, 255, 0.7)", "rgba(232, 201, 106, 0.4)", "transparent"]}
+          style={styles.rayGradient}
+          start={{ x: 0.5, y: 0.45 }}
+          end={{ x: 1, y: 1 }}
+        />
       </Animated.View>
 
-      <Animated.View style={[styles.doorRight, rightDoorStyle]}>
-        <LinearGradient
-          colors={["#3A2510", "#5C3D1E", "#8B6914"]}
-          style={styles.doorGradient}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
+      <Animated.View style={[styles.centralGlow, glowStyle]} />
+
+      <Animated.View style={[styles.silhouetteContainer, silhouetteStyle]}>
+        <Image
+          source={require("../assets/shiva-silhouette-splash.png")}
+          style={styles.silhouetteImage}
+          resizeMode="contain"
         />
-        <View style={styles.doorPattern}>
-          {Array.from({ length: 5 }).map((_, i) => (
-            <View key={i} style={styles.doorLine} />
-          ))}
-        </View>
-        <View style={styles.doorOrnament} />
       </Animated.View>
-    </View>
+
+      <Animated.View style={[styles.textContainer, textStyle]}>
+        <ThemedText style={styles.title}>Shiva Meditation</ThemedText>
+        <ThemedText style={styles.subtitle}>Enter the Sacred Sanctuary</ThemedText>
+      </Animated.View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: AppColors.gold,
+    backgroundColor: "#000000",
   },
-  content: {
-    flex: 1,
+  backgroundFill: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "#1A1000",
+  },
+  outerGlow: {
+    position: "absolute",
+    width: SCREEN_WIDTH * 2,
+    height: SCREEN_HEIGHT * 2,
+    left: -SCREEN_WIDTH * 0.5,
+    top: -SCREEN_HEIGHT * 0.5,
+    borderRadius: SCREEN_WIDTH,
+    backgroundColor: "rgba(212, 168, 67, 0.15)",
+  },
+  raysContainer: {
+    ...StyleSheet.absoluteFillObject,
     justifyContent: "center",
     alignItems: "center",
-    zIndex: 10,
   },
-  glowContainer: {
+  rayGradient: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  centralGlow: {
     position: "absolute",
     width: 300,
     height: 300,
+    left: SCREEN_WIDTH / 2 - 150,
+    top: SCREEN_HEIGHT * 0.35 - 150,
+    borderRadius: 150,
+    backgroundColor: "#FFFFFF",
+    shadowColor: "#FFD700",
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 1,
+    shadowRadius: 80,
+    elevation: 30,
+  },
+  silhouetteContainer: {
+    ...StyleSheet.absoluteFillObject,
     justifyContent: "center",
     alignItems: "center",
   },
-  glow: {
-    width: 280,
-    height: 280,
-    borderRadius: 140,
-    backgroundColor: "#FFFFFF",
-    opacity: 0.4,
-    shadowColor: AppColors.gold,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 60,
-    elevation: 20,
+  silhouetteImage: {
+    width: SCREEN_WIDTH * 0.95,
+    height: SCREEN_HEIGHT * 0.75,
+    marginTop: -SCREEN_HEIGHT * 0.05,
   },
-  logoContainer: {
-    marginBottom: 32,
-  },
-  logo: {
-    width: 180,
-    height: 180,
-    borderRadius: 90,
+  textContainer: {
+    position: "absolute",
+    bottom: 100,
+    left: 0,
+    right: 0,
+    alignItems: "center",
   },
   title: {
-    fontSize: 32,
+    fontSize: 34,
     fontWeight: "700",
     color: "#FFFFFF",
     textAlign: "center",
     marginBottom: 8,
-    letterSpacing: 1,
-    textShadowColor: "rgba(92, 61, 30, 0.5)",
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 8,
+    letterSpacing: 2,
+    textShadowColor: "rgba(212, 168, 67, 0.8)",
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 20,
   },
   subtitle: {
-    fontSize: 18,
-    color: "rgba(255, 255, 255, 0.9)",
+    fontSize: 16,
+    color: "rgba(232, 201, 106, 0.9)",
     textAlign: "center",
     fontStyle: "italic",
-    letterSpacing: 2,
-    textShadowColor: "rgba(92, 61, 30, 0.3)",
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 4,
-  },
-  doorLeft: {
-    position: "absolute",
-    left: 0,
-    top: 0,
-    bottom: 0,
-    width: "50%",
-    zIndex: 20,
-    overflow: "hidden",
-  },
-  doorRight: {
-    position: "absolute",
-    right: 0,
-    top: 0,
-    bottom: 0,
-    width: "50%",
-    zIndex: 20,
-    overflow: "hidden",
-  },
-  doorGradient: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  doorPattern: {
-    ...StyleSheet.absoluteFillObject,
-    justifyContent: "space-evenly",
-    paddingVertical: 60,
-    paddingHorizontal: 20,
-  },
-  doorLine: {
-    height: 2,
-    backgroundColor: AppColors.gold,
-    opacity: 0.4,
-    borderRadius: 1,
-  },
-  doorOrnament: {
-    position: "absolute",
-    top: "45%",
-    right: 10,
-    width: 20,
-    height: 40,
-    borderRadius: 10,
-    backgroundColor: AppColors.gold,
-    opacity: 0.6,
+    letterSpacing: 3,
+    textShadowColor: "rgba(212, 168, 67, 0.5)",
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 10,
   },
 });
