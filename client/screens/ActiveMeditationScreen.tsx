@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { View, StyleSheet, Pressable, AppState, Platform, Modal, ScrollView, Alert } from "react-native";
+import { View, StyleSheet, Pressable, AppState, Platform, Modal, ScrollView, Alert, ImageBackground, Dimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -27,7 +27,9 @@ import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 const DONATION_AMOUNTS = [1, 3, 5, 10];
 
-const MANTRA_ENGLISH = "I bow to Lord Shiva, the auspicious one, the source of all that is good, the destroyer of all sins and suffering.";
+const MANTRA_HINDI = "\u0913\u092E \u0928\u092E\u0903 \u0936\u093F\u0935\u093E\u092F\n\u0936\u093F\u0935 \u0915\u094B \u092A\u094D\u0930\u0923\u093E\u092E, \u091C\u094B \u0938\u092C\u0938\u0947 \u0936\u0941\u092D \u0939\u0948\u0902,\n\u0938\u092D\u0940 \u092A\u093E\u092A\u094B\u0902 \u0914\u0930 \u0926\u0941\u0916\u094B\u0902 \u0915\u093E \u0928\u093E\u0936 \u0915\u0930\u0928\u0947 \u0935\u093E\u0932\u0947\u0964";
+
+const MANTRA_ENGLISH = "Om Namah Shivaya\nI bow to Lord Shiva, the auspicious one,\nthe source of all that is good,\nthe destroyer of all sins and suffering.";
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -47,6 +49,7 @@ export default function ActiveMeditationScreen() {
   const [selectedAmount, setSelectedAmount] = useState(5);
   const [donationLoading, setDonationLoading] = useState(false);
   const [donationSuccess, setDonationSuccess] = useState(false);
+  const [lyricsLanguage, setLyricsLanguage] = useState<"hindi" | "english">("hindi");
 
   const { initPaymentSheet, presentPaymentSheet } = useStripePayment();
   
@@ -254,6 +257,11 @@ export default function ActiveMeditationScreen() {
     });
   }, [startPulseAnimations, stopPulseAnimations]);
 
+  const toggleLyricsLanguage = useCallback(() => {
+    Haptics.selectionAsync();
+    setLyricsLanguage(prev => prev === "hindi" ? "english" : "hindi");
+  }, []);
+
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
@@ -292,41 +300,28 @@ export default function ActiveMeditationScreen() {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-      <LinearGradient
-        colors={["#0D1526", AppColors.background, "#050810"]}
+    <View style={styles.container}>
+      <ImageBackground
+        source={require("../assets/shiva-meditation-bg.png")}
         style={StyleSheet.absoluteFill}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
-      />
-
-      <View style={styles.starsContainer}>
-        {Array.from({ length: 40 }).map((_, i) => (
-          <View
-            key={i}
-            style={[
-              styles.star,
-              {
-                left: `${Math.random() * 100}%`,
-                top: `${Math.random() * 100}%`,
-                width: Math.random() * 3 + 1,
-                height: Math.random() * 3 + 1,
-                opacity: Math.random() * 0.6 + 0.2,
-              },
-            ]}
-          />
-        ))}
-      </View>
-
-      <Pressable
-        onPress={handleClose}
-        style={[styles.closeButton, { top: insets.top + Spacing.lg }]}
+        resizeMode="cover"
       >
-        <Feather name="x" size={24} color={AppColors.textSecondary} />
-      </Pressable>
+        <LinearGradient
+          colors={["rgba(0, 0, 0, 0.3)", "rgba(0, 0, 0, 0.1)", "rgba(212, 168, 67, 0.6)", "rgba(212, 168, 67, 0.85)"]}
+          style={StyleSheet.absoluteFill}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
+        />
+      </ImageBackground>
 
-      <View style={styles.content}>
-        <ThemedText style={styles.mantraTitle}>Shiva Meditation</ThemedText>
+      <View style={[styles.topBar, { paddingTop: insets.top + Spacing.sm }]}>
+        <Pressable
+          onPress={handleClose}
+          style={styles.closeButton}
+          testID="button-close-meditation"
+        >
+          <Feather name="x" size={22} color="#FFFFFF" />
+        </Pressable>
 
         <View style={styles.timerContainer}>
           {duration ? (
@@ -342,6 +337,12 @@ export default function ActiveMeditationScreen() {
           )}
         </View>
 
+        <View style={{ width: 44 }} />
+      </View>
+
+      <View style={styles.content}>
+        <ThemedText style={styles.mantraTitle}>Shiva Meditation</ThemedText>
+
         <View style={styles.playButtonContainer}>
           <Animated.View style={[styles.ring, styles.ring3, ring3Style]} />
           <Animated.View style={[styles.ring, styles.ring2, ring2Style]} />
@@ -354,16 +355,17 @@ export default function ActiveMeditationScreen() {
             onPressIn={handlePressIn}
             onPressOut={handlePressOut}
             style={[styles.playButton, playButtonAnimatedStyle]}
+            testID="button-play-pause"
           >
             <LinearGradient
-              colors={[AppColors.saffron, "#E55A2B"]}
+              colors={[AppColors.saffron, "#D46A15"]}
               style={styles.playButtonGradient}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
             >
               <Feather 
                 name={isPlaying ? "pause" : "play"} 
-                size={48} 
+                size={44} 
                 color="#FFFFFF" 
                 style={isPlaying ? undefined : styles.playIconOffset}
               />
@@ -376,13 +378,36 @@ export default function ActiveMeditationScreen() {
         </ThemedText>
       </View>
 
-      <View style={[styles.mantraContainer, { paddingBottom: insets.bottom + Spacing.md }]}>
-        <ThemedText style={styles.mantraEnglish}>{MANTRA_ENGLISH}</ThemedText>
-      </View>
+      <View style={[styles.bottomPanel, { paddingBottom: insets.bottom + Spacing.md }]}>
+        <View style={styles.lyricsToggleRow}>
+          <Pressable
+            onPress={() => { Haptics.selectionAsync(); setLyricsLanguage("hindi"); }}
+            style={[styles.lyricsTab, lyricsLanguage === "hindi" ? styles.lyricsTabActive : null]}
+            testID="button-hindi-lyrics"
+          >
+            <ThemedText style={[styles.lyricsTabText, lyricsLanguage === "hindi" ? styles.lyricsTabTextActive : null]}>
+              Hindi Lyrics
+            </ThemedText>
+          </Pressable>
+          <Pressable
+            onPress={() => { Haptics.selectionAsync(); setLyricsLanguage("english"); }}
+            style={[styles.lyricsTab, lyricsLanguage === "english" ? styles.lyricsTabActive : null]}
+            testID="button-english-lyrics"
+          >
+            <ThemedText style={[styles.lyricsTabText, lyricsLanguage === "english" ? styles.lyricsTabTextActive : null]}>
+              English Lyrics
+            </ThemedText>
+          </Pressable>
+        </View>
 
-      <Pressable onPress={handleClose} style={styles.endButton}>
-        <ThemedText style={styles.endButtonText}>End Session</ThemedText>
-      </Pressable>
+        <ThemedText style={styles.lyricsText}>
+          {lyricsLanguage === "hindi" ? MANTRA_HINDI : MANTRA_ENGLISH}
+        </ThemedText>
+
+        <Pressable onPress={handleClose} style={styles.endButton} testID="button-end-session">
+          <ThemedText style={styles.endButtonText}>End Session</ThemedText>
+        </Pressable>
+      </View>
 
       <Modal
         visible={showCompleteModal}
@@ -393,7 +418,7 @@ export default function ActiveMeditationScreen() {
         <View style={styles.modalOverlay}>
           <Animated.View entering={FadeIn.duration(400)} style={styles.modalCard}>
             <LinearGradient
-              colors={["rgba(255, 107, 53, 0.1)", "transparent"]}
+              colors={["rgba(212, 168, 67, 0.15)", "transparent"]}
               style={styles.modalGradient}
               start={{ x: 0.5, y: 0 }}
               end={{ x: 0.5, y: 1 }}
@@ -431,6 +456,7 @@ export default function ActiveMeditationScreen() {
                         styles.amountChip,
                         selectedAmount === amt ? styles.amountChipSelected : null,
                       ]}
+                      testID={`button-donate-${amt}`}
                     >
                       <ThemedText
                         style={[
@@ -448,9 +474,10 @@ export default function ActiveMeditationScreen() {
                   onPress={handleDonate}
                   disabled={donationLoading}
                   style={[styles.donateButton, donationLoading ? { opacity: 0.6 } : null]}
+                  testID="button-donate"
                 >
                   <LinearGradient
-                    colors={["rgba(255, 107, 53, 0.15)", "rgba(255, 107, 53, 0.05)"]}
+                    colors={["rgba(232, 117, 26, 0.12)", "rgba(232, 117, 26, 0.05)"]}
                     style={styles.donateGradient}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 1 }}
@@ -467,9 +494,9 @@ export default function ActiveMeditationScreen() {
               </>
             )}
 
-            <Pressable onPress={handleDismissComplete} style={styles.modalCloseButton}>
+            <Pressable onPress={handleDismissComplete} style={styles.modalCloseButton} testID="button-continue">
               <LinearGradient
-                colors={[AppColors.saffron, "#E55A2B"]}
+                colors={[AppColors.saffron, "#D46A15"]}
                 style={styles.modalCloseGradient}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
@@ -484,29 +511,45 @@ export default function ActiveMeditationScreen() {
   );
 }
 
+const { width: SCREEN_WIDTH } = Dimensions.get("window");
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: AppColors.background,
+    backgroundColor: "#000",
   },
-  starsContainer: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  star: {
-    position: "absolute",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 10,
+  topBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: Spacing.lg,
+    zIndex: 10,
   },
   closeButton: {
-    position: "absolute",
-    right: Spacing.lg,
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "rgba(255, 255, 255, 0.1)",
+    backgroundColor: "rgba(0, 0, 0, 0.4)",
     justifyContent: "center",
     alignItems: "center",
-    zIndex: 10,
+  },
+  timerContainer: {
+    alignItems: "center",
+  },
+  timerLabel: {
+    fontSize: 11,
+    color: "rgba(255, 255, 255, 0.7)",
+    textTransform: "uppercase",
+    letterSpacing: 2,
+  },
+  timerText: {
+    fontSize: 36,
+    fontWeight: "300",
+    color: "#FFFFFF",
+    letterSpacing: 4,
+    textShadowColor: "rgba(0, 0, 0, 0.5)",
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 6,
   },
   content: {
     flex: 1,
@@ -515,115 +558,133 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
   },
   mantraTitle: {
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: "700",
-    color: AppColors.textPrimary,
+    color: "#FFFFFF",
     textAlign: "center",
-    marginBottom: Spacing["4xl"],
+    marginBottom: Spacing["3xl"],
     letterSpacing: 1,
-  },
-  timerContainer: {
-    alignItems: "center",
-    marginBottom: Spacing["4xl"],
-  },
-  timerLabel: {
-    fontSize: 14,
-    color: AppColors.textSecondary,
-    marginBottom: Spacing.xs,
-    textTransform: "uppercase",
-    letterSpacing: 2,
-  },
-  timerText: {
-    fontSize: 56,
-    fontWeight: "300",
-    color: AppColors.textPrimary,
-    letterSpacing: 4,
+    textShadowColor: "rgba(0, 0, 0, 0.5)",
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 8,
   },
   playButtonContainer: {
-    width: 200,
-    height: 200,
+    width: 180,
+    height: 180,
     justifyContent: "center",
     alignItems: "center",
-    marginBottom: Spacing["4xl"],
+    marginBottom: Spacing["2xl"],
   },
   ring: {
     position: "absolute",
     borderRadius: 100,
-    borderWidth: 1,
-    borderColor: AppColors.saffron,
+    borderWidth: 1.5,
+    borderColor: "rgba(255, 255, 255, 0.3)",
   },
   ring1: {
+    width: 120,
+    height: 120,
+  },
+  ring2: {
     width: 140,
     height: 140,
   },
-  ring2: {
+  ring3: {
     width: 160,
     height: 160,
   },
-  ring3: {
-    width: 180,
-    height: 180,
-  },
   glowPulse: {
     position: "absolute",
-    width: 130,
-    height: 130,
-    borderRadius: 65,
-    backgroundColor: AppColors.saffron,
-    opacity: 0.2,
+    width: 110,
+    height: 110,
+    borderRadius: 55,
+    backgroundColor: AppColors.gold,
+    opacity: 0.25,
   },
   playButton: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
+    width: 90,
+    height: 90,
+    borderRadius: 45,
     ...Shadows.saffronGlow,
   },
   playButtonGradient: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
+    width: 90,
+    height: 90,
+    borderRadius: 45,
     justifyContent: "center",
     alignItems: "center",
   },
   playIconOffset: {
-    marginLeft: 6,
+    marginLeft: 5,
   },
   instructionText: {
-    fontSize: 16,
-    color: AppColors.textSecondary,
+    fontSize: 15,
+    color: "rgba(255, 255, 255, 0.8)",
     textAlign: "center",
     fontStyle: "italic",
+    textShadowColor: "rgba(0, 0, 0, 0.3)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 4,
+  },
+  bottomPanel: {
+    backgroundColor: "rgba(253, 245, 230, 0.92)",
+    borderTopLeftRadius: BorderRadius.lg,
+    borderTopRightRadius: BorderRadius.lg,
+    paddingTop: Spacing.lg,
+    paddingHorizontal: Spacing.xl,
+  },
+  lyricsToggleRow: {
+    flexDirection: "row",
+    marginBottom: Spacing.md,
+    borderRadius: BorderRadius.sm,
+    backgroundColor: "rgba(212, 168, 67, 0.1)",
+    padding: 3,
+  },
+  lyricsTab: {
+    flex: 1,
+    paddingVertical: Spacing.sm,
+    alignItems: "center",
+    borderRadius: BorderRadius.xs,
+  },
+  lyricsTabActive: {
+    backgroundColor: AppColors.surface,
+    shadowColor: "rgba(0,0,0,0.1)",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.3,
+    shadowRadius: 3,
+    elevation: 2,
+  },
+  lyricsTabText: {
+    fontSize: 14,
+    fontWeight: "500",
+    color: AppColors.textSecondary,
+  },
+  lyricsTabTextActive: {
+    color: AppColors.saffron,
+    fontWeight: "700",
+  },
+  lyricsText: {
+    fontSize: 16,
+    color: AppColors.textPrimary,
+    textAlign: "center",
+    lineHeight: 26,
+    marginBottom: Spacing.md,
+    fontWeight: "500",
+    minHeight: 80,
   },
   endButton: {
-    marginBottom: Spacing["2xl"],
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing["2xl"],
+    paddingVertical: Spacing.sm,
     alignSelf: "center",
+    marginBottom: Spacing.xs,
   },
   endButtonText: {
-    fontSize: 16,
+    fontSize: 14,
     color: AppColors.textSecondary,
     textDecorationLine: "underline",
   },
-  mantraContainer: {
-    position: "absolute",
-    bottom: 80,
-    left: 0,
-    right: 0,
-    paddingHorizontal: Spacing["2xl"],
-    alignItems: "center",
-  },
-  mantraEnglish: {
-    fontSize: 14,
-    color: "rgba(255, 255, 255, 0.5)",
-    textAlign: "center",
-    lineHeight: 20,
-    fontStyle: "italic",
-    letterSpacing: 0.3,
-  },
   modalOverlay: {
     flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.75)",
+    backgroundColor: "rgba(0, 0, 0, 0.55)",
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: Spacing["2xl"],
@@ -634,9 +695,8 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.lg,
     padding: Spacing["2xl"],
     alignItems: "center",
-    borderWidth: 1,
-    borderColor: AppColors.border,
     overflow: "hidden",
+    ...Shadows.card,
   },
   modalGradient: {
     position: "absolute",
@@ -649,7 +709,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: "rgba(255, 107, 53, 0.15)",
+    backgroundColor: "rgba(232, 117, 26, 0.12)",
     justifyContent: "center",
     alignItems: "center",
     marginBottom: Spacing.lg,
@@ -686,7 +746,7 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     borderRadius: BorderRadius.md,
     borderWidth: 1,
-    borderColor: "rgba(255, 107, 53, 0.25)",
+    borderColor: "rgba(232, 117, 26, 0.2)",
   },
   donateText: {
     fontSize: 16,
@@ -730,32 +790,32 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.lg,
     borderRadius: BorderRadius.full,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: AppColors.border,
     backgroundColor: "transparent",
   },
   amountChipSelected: {
     borderColor: AppColors.saffron,
-    backgroundColor: "rgba(255, 107, 53, 0.15)",
+    backgroundColor: "rgba(232, 117, 26, 0.08)",
   },
   amountChipText: {
-    fontSize: 15,
-    fontWeight: "600",
+    fontSize: 16,
     color: AppColors.textSecondary,
+    fontWeight: "500",
   },
   amountChipTextSelected: {
     color: AppColors.saffron,
+    fontWeight: "600",
   },
   donationSuccessContainer: {
     alignItems: "center",
-    paddingVertical: Spacing.lg,
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.xl,
   },
   donationSuccessText: {
     fontSize: 16,
-    color: AppColors.saffron,
-    textAlign: "center",
+    color: AppColors.textPrimary,
     fontWeight: "600",
     marginTop: Spacing.md,
+    textAlign: "center",
   },
 });

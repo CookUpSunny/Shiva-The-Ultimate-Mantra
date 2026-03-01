@@ -27,18 +27,18 @@ export default function MainTabNavigator() {
         tabBarStyle: {
           position: "absolute",
           backgroundColor: Platform.select({
-            ios: "transparent",
+            ios: "rgba(253, 245, 230, 0.85)",
             android: AppColors.background,
           }),
-          borderTopWidth: 0,
+          borderTopWidth: 1,
           borderTopColor: AppColors.border,
           elevation: 0,
         },
         tabBarBackground: () =>
           Platform.OS === "ios" ? (
             <BlurView
-              intensity={100}
-              tint="dark"
+              intensity={80}
+              tint="light"
               style={StyleSheet.absoluteFill}
             />
           ) : null,

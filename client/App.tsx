@@ -88,7 +88,7 @@ export default function App() {
               <RootStackNavigator />
             </NavigationContainer>
           )}
-          <StatusBar style="light" />
+          <StatusBar style="dark" />
         </KeyboardProvider>
       </GestureHandlerRootView>
     </SafeAreaProvider>

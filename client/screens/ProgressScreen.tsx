@@ -13,7 +13,7 @@ import Animated, {
 
 import { ThemedText } from "@/components/ThemedText";
 import { Card } from "@/components/Card";
-import { AppColors, Spacing, BorderRadius } from "@/constants/theme";
+import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
 import { getUserProgress, getLevelInfo, LEVELS, UserProgress } from "@/lib/storage";
 
 const BADGE_IMAGES = {
@@ -59,7 +59,7 @@ export default function ProgressScreen() {
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={[AppColors.deepBlue, AppColors.background, "#050810"]}
+        colors={[AppColors.background, AppColors.backgroundDark, "#F0D89A"]}
         style={StyleSheet.absoluteFill}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
@@ -101,7 +101,7 @@ export default function ProgressScreen() {
                 <View style={styles.progressBarContainer}>
                   <View style={styles.progressBarBackground}>
                     <LinearGradient
-                      colors={[AppColors.saffron, "#E55A2B"]}
+                      colors={[AppColors.gold, AppColors.saffron]}
                       style={[styles.progressBarFill, { width: `${levelInfo.progress * 100}%` }]}
                       start={{ x: 0, y: 0 }}
                       end={{ x: 1, y: 0 }}
@@ -120,57 +120,45 @@ export default function ProgressScreen() {
 
             <Animated.View entering={FadeInDown.delay(200).duration(500)} style={styles.statsGrid}>
               <View style={styles.statCard}>
-                <LinearGradient
-                  colors={["rgba(255, 107, 53, 0.15)", "rgba(255, 107, 53, 0.05)"]}
-                  style={styles.statCardGradient}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 0, y: 1 }}
-                >
-                  <Feather name="zap" size={24} color={AppColors.saffron} />
+                <View style={styles.statCardInner}>
+                  <View style={[styles.statIconContainer, { backgroundColor: "rgba(232, 117, 26, 0.12)" }]}>
+                    <Feather name="zap" size={22} color={AppColors.saffron} />
+                  </View>
                   <ThemedText style={styles.statValue}>{progress.currentStreak}</ThemedText>
                   <ThemedText style={styles.statLabel}>Day Streak</ThemedText>
-                </LinearGradient>
+                </View>
               </View>
 
               <View style={styles.statCard}>
-                <LinearGradient
-                  colors={["rgba(76, 175, 80, 0.15)", "rgba(76, 175, 80, 0.05)"]}
-                  style={styles.statCardGradient}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 0, y: 1 }}
-                >
-                  <Feather name="check-circle" size={24} color={AppColors.success} />
+                <View style={styles.statCardInner}>
+                  <View style={[styles.statIconContainer, { backgroundColor: "rgba(76, 175, 80, 0.12)" }]}>
+                    <Feather name="check-circle" size={22} color={AppColors.success} />
+                  </View>
                   <ThemedText style={styles.statValue}>{progress.totalSessions}</ThemedText>
                   <ThemedText style={styles.statLabel}>Sessions</ThemedText>
-                </LinearGradient>
+                </View>
               </View>
 
               <View style={styles.statCard}>
-                <LinearGradient
-                  colors={["rgba(26, 42, 78, 0.8)", "rgba(26, 42, 78, 0.4)"]}
-                  style={styles.statCardGradient}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 0, y: 1 }}
-                >
-                  <Feather name="clock" size={24} color={AppColors.textSecondary} />
+                <View style={styles.statCardInner}>
+                  <View style={[styles.statIconContainer, { backgroundColor: "rgba(212, 168, 67, 0.12)" }]}>
+                    <Feather name="clock" size={22} color={AppColors.gold} />
+                  </View>
                   <ThemedText style={styles.statValue}>
                     {formatMinutes(progress.totalMinutes)}
                   </ThemedText>
                   <ThemedText style={styles.statLabel}>Total Time</ThemedText>
-                </LinearGradient>
+                </View>
               </View>
 
               <View style={styles.statCard}>
-                <LinearGradient
-                  colors={["rgba(26, 42, 78, 0.8)", "rgba(26, 42, 78, 0.4)"]}
-                  style={styles.statCardGradient}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 0, y: 1 }}
-                >
-                  <Feather name="award" size={24} color={AppColors.textSecondary} />
+                <View style={styles.statCardInner}>
+                  <View style={[styles.statIconContainer, { backgroundColor: "rgba(212, 168, 67, 0.12)" }]}>
+                    <Feather name="award" size={22} color={AppColors.gold} />
+                  </View>
                   <ThemedText style={styles.statValue}>{progress.longestStreak}</ThemedText>
                   <ThemedText style={styles.statLabel}>Best Streak</ThemedText>
-                </LinearGradient>
+                </View>
               </View>
             </Animated.View>
 
@@ -182,14 +170,14 @@ export default function ProgressScreen() {
                   return (
                     <View 
                       key={level.level} 
-                      style={[styles.badgeItem, !isUnlocked && styles.badgeLocked]}
+                      style={[styles.badgeItem, !isUnlocked ? styles.badgeLocked : null]}
                     >
                       <Image
                         source={BADGE_IMAGES[level.badge as keyof typeof BADGE_IMAGES]}
-                        style={[styles.badgeImage, !isUnlocked && styles.badgeImageLocked]}
+                        style={[styles.badgeImage, !isUnlocked ? styles.badgeImageLocked : null]}
                         resizeMode="contain"
                       />
-                      <ThemedText style={[styles.badgeName, !isUnlocked && styles.badgeNameLocked]}>
+                      <ThemedText style={[styles.badgeName, !isUnlocked ? styles.badgeNameLocked : null]}>
                         {level.name}
                       </ThemedText>
                       <ThemedText style={styles.badgeRequirement}>
@@ -204,7 +192,9 @@ export default function ProgressScreen() {
             {progress.lastMeditationDate ? (
               <Animated.View entering={FadeInUp.delay(400).duration(500)} style={styles.lastSessionCard}>
                 <View style={styles.lastSessionContent}>
-                  <Feather name="calendar" size={20} color={AppColors.saffron} />
+                  <View style={[styles.statIconContainer, { backgroundColor: "rgba(232, 117, 26, 0.12)" }]}>
+                    <Feather name="calendar" size={20} color={AppColors.saffron} />
+                  </View>
                   <View style={styles.lastSessionText}>
                     <ThemedText style={styles.lastSessionLabel}>Last meditation</ThemedText>
                     <ThemedText style={styles.lastSessionDate}>
@@ -256,10 +246,11 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: "rgba(255, 107, 53, 0.1)",
+    backgroundColor: "rgba(212, 168, 67, 0.12)",
     justifyContent: "center",
     alignItems: "center",
     marginBottom: Spacing.lg,
+    ...Shadows.goldGlow,
   },
   levelBadge: {
     width: 80,
@@ -286,7 +277,7 @@ const styles = StyleSheet.create({
   progressBarBackground: {
     width: "80%",
     height: 8,
-    backgroundColor: AppColors.surface,
+    backgroundColor: "rgba(212, 168, 67, 0.15)",
     borderRadius: 4,
     overflow: "hidden",
     marginBottom: Spacing.sm,
@@ -301,7 +292,7 @@ const styles = StyleSheet.create({
   },
   enlightenedText: {
     fontSize: 14,
-    color: AppColors.saffron,
+    color: AppColors.gold,
     fontStyle: "italic",
   },
   statsGrid: {
@@ -315,19 +306,26 @@ const styles = StyleSheet.create({
     width: "47%",
     borderRadius: BorderRadius.lg,
     overflow: "hidden",
+    backgroundColor: AppColors.surface,
+    ...Shadows.card,
   },
-  statCardGradient: {
+  statCardInner: {
     padding: Spacing.lg,
     alignItems: "center",
     borderRadius: BorderRadius.lg,
-    borderWidth: 1,
-    borderColor: AppColors.border,
+  },
+  statIconContainer: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: Spacing.sm,
   },
   statValue: {
-    fontSize: 32,
+    fontSize: 30,
     fontWeight: "700",
     color: AppColors.textPrimary,
-    marginTop: Spacing.sm,
   },
   statLabel: {
     fontSize: 13,
@@ -353,8 +351,7 @@ const styles = StyleSheet.create({
     padding: Spacing.md,
     backgroundColor: AppColors.surface,
     borderRadius: BorderRadius.lg,
-    borderWidth: 1,
-    borderColor: AppColors.border,
+    ...Shadows.subtle,
   },
   badgeLocked: {
     opacity: 0.5,
@@ -386,8 +383,7 @@ const styles = StyleSheet.create({
     backgroundColor: AppColors.surface,
     borderRadius: BorderRadius.lg,
     padding: Spacing.lg,
-    borderWidth: 1,
-    borderColor: AppColors.border,
+    ...Shadows.subtle,
   },
   lastSessionContent: {
     flexDirection: "row",

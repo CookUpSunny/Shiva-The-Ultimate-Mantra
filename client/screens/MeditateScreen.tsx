@@ -83,29 +83,11 @@ export default function MeditateScreen() {
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={[AppColors.deepBlue, AppColors.background, "#050810"]}
+        colors={[AppColors.background, AppColors.backgroundDark, "#F0D89A"]}
         style={StyleSheet.absoluteFill}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
       />
-
-      <View style={styles.starsContainer}>
-        {Array.from({ length: 20 }).map((_, i) => (
-          <View
-            key={i}
-            style={[
-              styles.star,
-              {
-                left: `${Math.random() * 100}%`,
-                top: `${Math.random() * 100}%`,
-                width: Math.random() * 2 + 1,
-                height: Math.random() * 2 + 1,
-                opacity: Math.random() * 0.4 + 0.2,
-              },
-            ]}
-          />
-        ))}
-      </View>
 
       <ScrollView
         style={styles.scrollView}
@@ -138,9 +120,10 @@ export default function MeditateScreen() {
           onPressIn={handlePressIn}
           onPressOut={handlePressOut}
           style={[styles.playButton, playButtonAnimatedStyle]}
+          testID="button-play-mantra"
         >
           <LinearGradient
-            colors={[AppColors.saffron, "#E55A2B"]}
+            colors={[AppColors.saffron, "#D46A15"]}
             style={styles.playButtonGradient}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
@@ -161,13 +144,14 @@ export default function MeditateScreen() {
               onPress={() => handlePresetPress(preset.value)}
               style={[
                 styles.presetChip,
-                selectedDuration === preset.value && styles.presetChipSelected,
+                selectedDuration === preset.value ? styles.presetChipSelected : null,
               ]}
+              testID={`button-duration-${preset.value}`}
             >
               <ThemedText
                 style={[
                   styles.presetText,
-                  selectedDuration === preset.value && styles.presetTextSelected,
+                  selectedDuration === preset.value ? styles.presetTextSelected : null,
                 ]}
               >
                 {preset.label}
@@ -184,14 +168,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: AppColors.background,
-  },
-  starsContainer: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  star: {
-    position: "absolute",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 10,
   },
   scrollView: {
     flex: 1,
@@ -212,9 +188,9 @@ const styles = StyleSheet.create({
     width: 220,
     height: 220,
     borderRadius: 110,
-    backgroundColor: AppColors.saffron,
+    backgroundColor: AppColors.gold,
     opacity: 0.35,
-    shadowColor: AppColors.saffron,
+    shadowColor: AppColors.gold,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.6,
     shadowRadius: 40,
@@ -226,8 +202,8 @@ const styles = StyleSheet.create({
     borderRadius: 80,
   },
   mantraText: {
-    fontSize: 24,
-    fontWeight: "600",
+    fontSize: 26,
+    fontWeight: "700",
     color: AppColors.textPrimary,
     textAlign: "center",
     marginBottom: Spacing.sm,
@@ -238,6 +214,7 @@ const styles = StyleSheet.create({
     color: AppColors.textSecondary,
     textAlign: "center",
     marginBottom: Spacing["4xl"],
+    fontStyle: "italic",
   },
   playButton: {
     borderRadius: BorderRadius.full,
@@ -278,11 +255,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     borderRadius: BorderRadius.full,
     backgroundColor: AppColors.surface,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: AppColors.border,
+    ...Shadows.subtle,
   },
   presetChipSelected: {
-    backgroundColor: "rgba(255, 107, 53, 0.15)",
+    backgroundColor: "rgba(232, 117, 26, 0.12)",
     borderColor: AppColors.saffron,
   },
   presetText: {
@@ -292,5 +270,6 @@ const styles = StyleSheet.create({
   },
   presetTextSelected: {
     color: AppColors.saffron,
+    fontWeight: "600",
   },
 });

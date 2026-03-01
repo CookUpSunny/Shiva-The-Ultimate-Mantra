@@ -14,7 +14,7 @@ import Animated, {
 import * as Haptics from "expo-haptics";
 
 import { ThemedText } from "@/components/ThemedText";
-import { AppColors, Spacing, BorderRadius } from "@/constants/theme";
+import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
 import { WISDOM_DATA, MANTRA_DATA, WisdomCard as WisdomCardType } from "@/lib/wisdom-data";
 
 interface WisdomCardProps {
@@ -75,7 +75,7 @@ function MantraSection() {
   return (
     <Animated.View entering={FadeInDown.delay(50).duration(500)} style={styles.mantraContainer}>
       <LinearGradient
-        colors={["rgba(255, 107, 53, 0.12)", "rgba(255, 107, 53, 0.03)", "transparent"]}
+        colors={["rgba(212, 168, 67, 0.12)", "rgba(212, 168, 67, 0.03)", "transparent"]}
         style={styles.mantraGradient}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
@@ -189,7 +189,7 @@ export default function WisdomScreen() {
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={[AppColors.deepBlue, AppColors.background, "#050810"]}
+        colors={[AppColors.background, AppColors.backgroundDark, "#F0D89A"]}
         style={StyleSheet.absoluteFill}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
@@ -279,10 +279,9 @@ const styles = StyleSheet.create({
     backgroundColor: AppColors.surface,
     borderRadius: BorderRadius.lg,
     padding: Spacing.lg,
-    borderWidth: 1,
-    borderColor: AppColors.border,
     borderLeftWidth: 3,
-    borderLeftColor: AppColors.saffron,
+    borderLeftColor: AppColors.gold,
+    ...Shadows.subtle,
   },
   cardHeader: {
     flexDirection: "row",
@@ -291,7 +290,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.sm,
   },
   categoryBadge: {
-    backgroundColor: "rgba(255, 107, 53, 0.15)",
+    backgroundColor: "rgba(212, 168, 67, 0.12)",
     paddingVertical: Spacing.xs,
     paddingHorizontal: Spacing.sm,
     borderRadius: BorderRadius.xs,
@@ -299,7 +298,7 @@ const styles = StyleSheet.create({
   categoryText: {
     fontSize: 11,
     fontWeight: "600",
-    color: AppColors.saffron,
+    color: AppColors.gold,
     textTransform: "uppercase",
     letterSpacing: 1,
   },
@@ -326,8 +325,9 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.lg,
     padding: Spacing.xl,
     borderWidth: 1,
-    borderColor: "rgba(255, 107, 53, 0.3)",
+    borderColor: AppColors.border,
     overflow: "hidden",
+    ...Shadows.card,
   },
   mantraGradient: {
     position: "absolute",
@@ -362,12 +362,12 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xl,
   },
   sanskritBox: {
-    backgroundColor: "rgba(255, 107, 53, 0.08)",
+    backgroundColor: "rgba(212, 168, 67, 0.08)",
     borderRadius: BorderRadius.md,
     padding: Spacing.lg,
     marginBottom: Spacing.lg,
     borderWidth: 1,
-    borderColor: "rgba(255, 107, 53, 0.15)",
+    borderColor: AppColors.border,
   },
   sanskritText: {
     fontSize: 20,
@@ -377,7 +377,7 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   transliterationBox: {
-    backgroundColor: "rgba(26, 42, 78, 0.5)",
+    backgroundColor: "rgba(212, 168, 67, 0.05)",
     borderRadius: BorderRadius.md,
     padding: Spacing.lg,
     marginBottom: Spacing.xl,
@@ -411,7 +411,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
     paddingLeft: Spacing.sm,
     borderLeftWidth: 2,
-    borderLeftColor: "rgba(255, 107, 53, 0.3)",
+    borderLeftColor: AppColors.gold,
     paddingVertical: Spacing.xs,
   },
   meaningLabel: {
@@ -447,7 +447,7 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: "rgba(255, 107, 53, 0.12)",
+    backgroundColor: "rgba(232, 117, 26, 0.1)",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -470,7 +470,7 @@ const styles = StyleSheet.create({
     width: 5,
     height: 5,
     borderRadius: 3,
-    backgroundColor: AppColors.saffron,
+    backgroundColor: AppColors.gold,
     marginTop: 8,
     flexShrink: 0,
   },

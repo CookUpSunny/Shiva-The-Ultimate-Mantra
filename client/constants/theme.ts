@@ -1,42 +1,48 @@
 import { Platform } from "react-native";
 
 export const AppColors = {
-  saffron: "#FF6B35",
-  saffronGlow: "rgba(255, 107, 53, 0.4)",
-  deepBlue: "#1A2A4E",
-  background: "#0A0E1A",
-  surface: "#1C2541",
-  textPrimary: "#F5F5F5",
-  textSecondary: "#B8B8B8",
+  gold: "#D4A843",
+  goldLight: "#E8C96A",
+  goldGlow: "rgba(212, 168, 67, 0.4)",
+  goldDeep: "#B8922E",
+  saffron: "#E8751A",
+  saffronGlow: "rgba(232, 117, 26, 0.4)",
+  warmBrown: "#5C3D1E",
+  background: "#FDF5E6",
+  backgroundDark: "#F5E6C8",
+  surface: "#FFFFFF",
+  surfaceGold: "rgba(212, 168, 67, 0.08)",
+  textPrimary: "#2C1810",
+  textSecondary: "#7A6652",
   success: "#4CAF50",
-  border: "#2D3561",
+  border: "rgba(212, 168, 67, 0.25)",
+  borderStrong: "rgba(212, 168, 67, 0.5)",
 };
 
-const tintColorLight = AppColors.saffron;
-const tintColorDark = AppColors.saffron;
+const tintColor = AppColors.saffron;
 
 export const Colors = {
   light: {
     text: AppColors.textPrimary,
     buttonText: "#FFFFFF",
     tabIconDefault: AppColors.textSecondary,
-    tabIconSelected: tintColorLight,
+    tabIconSelected: tintColor,
     link: AppColors.saffron,
     backgroundRoot: AppColors.background,
     backgroundDefault: AppColors.surface,
-    backgroundSecondary: AppColors.deepBlue,
-    backgroundTertiary: "#2D3561",
+    backgroundSecondary: AppColors.backgroundDark,
+    backgroundTertiary: "rgba(212, 168, 67, 0.12)",
   },
   dark: {
     text: AppColors.textPrimary,
     buttonText: "#FFFFFF",
     tabIconDefault: AppColors.textSecondary,
-    tabIconSelected: tintColorDark,
+    tabIconSelected: tintColor,
     link: AppColors.saffron,
     backgroundRoot: AppColors.background,
     backgroundDefault: AppColors.surface,
-    backgroundSecondary: AppColors.deepBlue,
-    backgroundTertiary: "#2D3561",
+    backgroundSecondary: AppColors.backgroundDark,
+    backgroundTertiary: "rgba(212, 168, 67, 0.12)",
   },
 };
 
@@ -104,6 +110,13 @@ export const Typography = {
 };
 
 export const Shadows = {
+  goldGlow: {
+    shadowColor: AppColors.gold,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 12,
+    elevation: 8,
+  },
   saffronGlow: {
     shadowColor: AppColors.saffron,
     shadowOffset: { width: 0, height: 4 },
@@ -112,11 +125,18 @@ export const Shadows = {
     elevation: 8,
   },
   subtle: {
-    shadowColor: "#000",
+    shadowColor: "rgba(92, 61, 30, 0.15)",
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
     elevation: 4,
+  },
+  card: {
+    shadowColor: "rgba(92, 61, 30, 0.1)",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    elevation: 6,
   },
 };
 

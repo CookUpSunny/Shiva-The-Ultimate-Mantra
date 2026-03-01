@@ -25,7 +25,7 @@ function SettingsButton() {
       onPress={() => navigation.navigate("Settings")}
       style={{ padding: 8 }}
     >
-      <Feather name="settings" size={22} color={AppColors.textSecondary} />
+      <Feather name="settings" size={22} color={AppColors.warmBrown} />
     </Pressable>
   );
 }

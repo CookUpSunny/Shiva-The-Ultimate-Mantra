@@ -11,7 +11,7 @@ import * as Notifications from "expo-notifications";
 
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { ThemedText } from "@/components/ThemedText";
-import { AppColors, Spacing, BorderRadius } from "@/constants/theme";
+import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
 import { getSettings, saveSettings, AppSettings } from "@/lib/storage";
 
 export default function SettingsScreen() {
@@ -99,7 +99,7 @@ export default function SettingsScreen() {
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={[AppColors.deepBlue, AppColors.background, "#050810"]}
+        colors={[AppColors.background, AppColors.backgroundDark, "#F0D89A"]}
         style={StyleSheet.absoluteFill}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
@@ -133,9 +133,9 @@ export default function SettingsScreen() {
             <Switch
               value={settings.dailyReminderEnabled}
               onValueChange={handleReminderToggle}
-              trackColor={{ false: AppColors.border, true: "rgba(255, 107, 53, 0.4)" }}
-              thumbColor={settings.dailyReminderEnabled ? AppColors.saffron : AppColors.textSecondary}
-              ios_backgroundColor={AppColors.border}
+              trackColor={{ false: "rgba(212, 168, 67, 0.2)", true: "rgba(232, 117, 26, 0.4)" }}
+              thumbColor={settings.dailyReminderEnabled ? AppColors.saffron : "#ccc"}
+              ios_backgroundColor="rgba(212, 168, 67, 0.2)"
             />
           </View>
 
@@ -171,7 +171,7 @@ export default function SettingsScreen() {
               minimumValue={0}
               maximumValue={1}
               minimumTrackTintColor={AppColors.saffron}
-              maximumTrackTintColor={AppColors.border}
+              maximumTrackTintColor="rgba(212, 168, 67, 0.2)"
               thumbTintColor={AppColors.saffron}
             />
           </View>
@@ -224,15 +224,13 @@ const styles = StyleSheet.create({
     backgroundColor: AppColors.surface,
     borderRadius: BorderRadius.lg,
     padding: Spacing.lg,
-    borderWidth: 1,
-    borderColor: AppColors.border,
+    ...Shadows.subtle,
   },
   settingRowVertical: {
     backgroundColor: AppColors.surface,
     borderRadius: BorderRadius.lg,
     padding: Spacing.lg,
-    borderWidth: 1,
-    borderColor: AppColors.border,
+    ...Shadows.subtle,
   },
   settingInfo: {
     flexDirection: "row",
@@ -243,7 +241,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "rgba(255, 107, 53, 0.15)",
+    backgroundColor: "rgba(232, 117, 26, 0.1)",
     justifyContent: "center",
     alignItems: "center",
     marginRight: Spacing.md,
@@ -281,9 +279,8 @@ const styles = StyleSheet.create({
     backgroundColor: AppColors.surface,
     borderRadius: BorderRadius.lg,
     padding: Spacing.xl,
-    borderWidth: 1,
-    borderColor: AppColors.border,
     alignItems: "center",
+    ...Shadows.card,
   },
   aboutTitle: {
     fontSize: 20,

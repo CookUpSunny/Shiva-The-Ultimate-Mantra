@@ -14,7 +14,7 @@ export function useScreenOptions({
   return {
     headerTitleAlign: "center",
     headerTransparent: transparent,
-    headerBlurEffect: "dark",
+    headerBlurEffect: "light",
     headerTintColor: AppColors.textPrimary,
     headerStyle: {
       backgroundColor: Platform.select({
