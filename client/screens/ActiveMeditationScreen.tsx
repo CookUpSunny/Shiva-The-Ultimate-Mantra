@@ -324,6 +324,12 @@ export default function ActiveMeditationScreen() {
           <Feather name="x" size={22} color="#FFFFFF" />
         </Pressable>
 
+        <View style={{ width: 44 }} />
+      </View>
+
+      <View style={styles.content}>
+        <ThemedText style={styles.mantraTitle}>Shiva Meditation</ThemedText>
+
         <View style={styles.timerContainer}>
           {duration ? (
             <>
@@ -338,48 +344,44 @@ export default function ActiveMeditationScreen() {
           )}
         </View>
 
-        <View style={{ width: 44 }} />
-      </View>
-
-      <View style={styles.content}>
-        <ThemedText style={styles.mantraTitle}>Shiva Meditation</ThemedText>
-
-        <View style={styles.playButtonContainer}>
-          <Animated.View style={[styles.ring, styles.ring3, ring3Style]} />
-          <Animated.View style={[styles.ring, styles.ring2, ring2Style]} />
-          <Animated.View style={[styles.ring, styles.ring1, ring1Style]} />
-          
-          <Animated.View style={[styles.glowPulse, pulseAnimatedStyle]} />
-          
-          <AnimatedPressable
-            onPress={togglePlayPause}
-            onPressIn={handlePressIn}
-            onPressOut={handlePressOut}
-            style={[styles.playButton, playButtonAnimatedStyle]}
-            testID="button-play-pause"
-          >
-            <LinearGradient
-              colors={[AppColors.saffron, "#D46A15"]}
-              style={styles.playButtonGradient}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-            >
-              <Feather 
-                name={isPlaying ? "pause" : "play"} 
-                size={44} 
-                color="#FFFFFF" 
-                style={isPlaying ? undefined : styles.playIconOffset}
-              />
-            </LinearGradient>
-          </AnimatedPressable>
-        </View>
-
         <ThemedText style={styles.instructionText}>
           {isPlaying ? "Breathe deeply and focus on the mantra" : "Tap to resume your meditation"}
         </ThemedText>
       </View>
 
       <View style={[styles.bottomPanel, { paddingBottom: insets.bottom + Spacing.md }]}>
+        <View style={styles.playButtonFloating}>
+          <View style={styles.playButtonContainer}>
+            <Animated.View style={[styles.ring, styles.ring3, ring3Style]} />
+            <Animated.View style={[styles.ring, styles.ring2, ring2Style]} />
+            <Animated.View style={[styles.ring, styles.ring1, ring1Style]} />
+            
+            <Animated.View style={[styles.glowPulse, pulseAnimatedStyle]} />
+            
+            <AnimatedPressable
+              onPress={togglePlayPause}
+              onPressIn={handlePressIn}
+              onPressOut={handlePressOut}
+              style={[styles.playButton, playButtonAnimatedStyle]}
+              testID="button-play-pause"
+            >
+              <LinearGradient
+                colors={[AppColors.saffron, "#D46A15"]}
+                style={styles.playButtonGradient}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+              >
+                <Feather 
+                  name={isPlaying ? "pause" : "play"} 
+                  size={36} 
+                  color="#FFFFFF" 
+                  style={isPlaying ? undefined : styles.playIconOffset}
+                />
+              </LinearGradient>
+            </AnimatedPressable>
+          </View>
+        </View>
+
         <View style={styles.lyricsToggleRow}>
           <Pressable
             onPress={() => { Haptics.selectionAsync(); setLyricsLanguage("hindi"); }}
@@ -545,6 +547,7 @@ const styles = StyleSheet.create({
   },
   timerContainer: {
     alignItems: "center",
+    marginBottom: Spacing.xl,
   },
   timerLabel: {
     fontSize: 11,
@@ -572,18 +575,23 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: "#FFFFFF",
     textAlign: "center",
-    marginBottom: Spacing["3xl"],
+    marginBottom: Spacing.xl,
     letterSpacing: 1,
     textShadowColor: "rgba(0, 0, 0, 0.5)",
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 8,
   },
+  playButtonFloating: {
+    position: "absolute",
+    right: Spacing.md,
+    top: -60,
+    zIndex: 20,
+  },
   playButtonContainer: {
-    width: 180,
-    height: 180,
+    width: 120,
+    height: 120,
     justifyContent: "center",
     alignItems: "center",
-    marginBottom: Spacing["2xl"],
   },
   ring: {
     position: "absolute",
@@ -592,40 +600,40 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255, 255, 255, 0.3)",
   },
   ring1: {
-    width: 120,
-    height: 120,
+    width: 80,
+    height: 80,
   },
   ring2: {
-    width: 140,
-    height: 140,
+    width: 95,
+    height: 95,
   },
   ring3: {
-    width: 160,
-    height: 160,
+    width: 110,
+    height: 110,
   },
   glowPulse: {
     position: "absolute",
-    width: 110,
-    height: 110,
-    borderRadius: 55,
+    width: 70,
+    height: 70,
+    borderRadius: 35,
     backgroundColor: AppColors.gold,
     opacity: 0.25,
   },
   playButton: {
-    width: 90,
-    height: 90,
-    borderRadius: 45,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     ...Shadows.saffronGlow,
   },
   playButtonGradient: {
-    width: 90,
-    height: 90,
-    borderRadius: 45,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     justifyContent: "center",
     alignItems: "center",
   },
   playIconOffset: {
-    marginLeft: 5,
+    marginLeft: 3,
   },
   instructionText: {
     fontSize: 15,
