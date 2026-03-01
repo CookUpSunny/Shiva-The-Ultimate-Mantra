@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { View, StyleSheet, Pressable, AppState, Platform, Modal, ScrollView, Alert, ImageBackground, Dimensions } from "react-native";
+import { View, StyleSheet, Pressable, AppState, Platform, Modal, ScrollView, Alert, Image, Dimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -301,18 +301,19 @@ export default function ActiveMeditationScreen() {
 
   return (
     <View style={styles.container}>
-      <ImageBackground
-        source={require("../assets/shiva-meditation-bg.png")}
-        style={StyleSheet.absoluteFill}
-        resizeMode="cover"
-      >
+      <View style={styles.bgImageWrapper}>
+        <Image
+          source={require("../assets/shiva-meditation-bg.png")}
+          style={styles.bgImage}
+          resizeMode="contain"
+        />
         <LinearGradient
-          colors={["rgba(0, 0, 0, 0.3)", "rgba(0, 0, 0, 0.1)", "rgba(212, 168, 67, 0.6)", "rgba(212, 168, 67, 0.85)"]}
+          colors={["rgba(0, 0, 0, 0.3)", "rgba(0, 0, 0, 0.05)", "rgba(212, 168, 67, 0.5)", "rgba(212, 168, 67, 0.85)"]}
           style={StyleSheet.absoluteFill}
           start={{ x: 0.5, y: 0 }}
           end={{ x: 0.5, y: 1 }}
         />
-      </ImageBackground>
+      </View>
 
       <View style={[styles.topBar, { paddingTop: insets.top + Spacing.sm }]}>
         <Pressable
@@ -517,6 +518,15 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#000",
+  },
+  bgImageWrapper: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  bgImage: {
+    width: "100%",
+    height: "100%",
   },
   topBar: {
     flexDirection: "row",
