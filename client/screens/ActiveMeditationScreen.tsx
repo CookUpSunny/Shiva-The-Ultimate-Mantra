@@ -324,12 +324,6 @@ export default function ActiveMeditationScreen() {
           <Feather name="x" size={22} color="#FFFFFF" />
         </Pressable>
 
-        <View style={{ width: 44 }} />
-      </View>
-
-      <View style={styles.content}>
-        <ThemedText style={styles.mantraTitle}>Shiva Meditation</ThemedText>
-
         <View style={styles.timerContainer}>
           {duration ? (
             <>
@@ -343,6 +337,12 @@ export default function ActiveMeditationScreen() {
             </>
           )}
         </View>
+
+        <View style={{ width: 44 }} />
+      </View>
+
+      <View style={styles.content}>
+        <ThemedText style={styles.mantraTitle}>Shiva Meditation</ThemedText>
 
         <ThemedText style={styles.instructionText}>
           {isPlaying ? "Breathe deeply and focus on the mantra" : "Tap to resume your meditation"}
@@ -547,7 +547,6 @@ const styles = StyleSheet.create({
   },
   timerContainer: {
     alignItems: "center",
-    marginBottom: Spacing.xl,
   },
   timerLabel: {
     fontSize: 11,
