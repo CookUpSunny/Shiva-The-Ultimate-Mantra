@@ -444,7 +444,7 @@ export default function ActiveMeditationScreen() {
                   <Feather name="heart" size={28} color={AppColors.saffron} />
                 </View>
                 <ThemedText style={styles.donationSuccessText}>
-                  Thank you for your generous donation
+                  Thank you for your generous offering
                 </ThemedText>
               </View>
             ) : (
@@ -487,12 +487,12 @@ export default function ActiveMeditationScreen() {
                   >
                     <Feather name="heart" size={18} color={AppColors.saffron} />
                     <ThemedText style={styles.donateText}>
-                      {donationLoading ? "Processing..." : `Donate $${selectedAmount}`}
+                      {donationLoading ? "Processing..." : `Offering $${selectedAmount}`}
                     </ThemedText>
                   </LinearGradient>
                 </Pressable>
                 <ThemedText style={styles.donateHint}>
-                  Your generosity helps keep this app free for all seekers
+                  Your offering helps keep this app free for all seekers
                 </ThemedText>
               </>
             )}

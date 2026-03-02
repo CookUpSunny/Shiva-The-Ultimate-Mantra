@@ -1,0 +1,94 @@
+Create a React Native Expo app update that adds the PREMIUM version features for an existing Shiva Mantra Meditation app. Assume ~90% of the core app is already built (main Shiva/door home screen, Play button, mantra playback, timer presets, background video carousel, info screen, streak tracking basics). Your task is to implement premium gating, subscriptions, and premium-only UI/UX upgrades WITHOUT changing the existing core meditation flow.
+
+Include:
+1) Premium Subscription + Entitlements
+- Add a “Go Premium” paywall screen and a “Premium” badge in the app header.
+- Premium tiers: Monthly ($10), Annual ($80), Lifetime (one-time).
+- After purchase, unlock premium entitlements across the app immediately.
+- Add a “Restore Purchases” button.
+- Persist premium status locally and re-check on app launch.
+- If user is not premium, show locked states with an elegant tooltip describing what’s included.
+
+2) Premium Visual Packs (NO expanded audio)
+- Create premium-only background visual packs that can be selected (e.g., Cosmic Shiva, Himalaya Dawn, Mandala Loop, Temple Atmosphere).
+- Free users only get the default carousel.
+- Premium users can:
+  - Choose a pack
+  - Enable “Auto-rotate”
+  - Favorite visuals
+- Implement a “Visual Settings” screen accessible from the meditation screen.
+- Store user preferences (selected pack, favorites, auto-rotate) using AsyncStorage.
+
+3) Sacred Mode + Advanced Gamification
+- Add “Sacred Mode” toggle (premium-only):
+  - Hides all non-essential UI during meditation (only timer + minimal controls)
+  - Disables any promotional banners
+  - Uses a dramatic “Sanctuary Roar of Silence” presentation (see UI section below)
+- Add advanced stats dashboard (premium-only):
+  - Lifetime minutes meditated
+  - Longest streak
+  - Weekly/monthly heatmap
+  - Milestone unlock animations (e.g., 1 hour total, 7-day streak, 30 sessions)
+- Add premium-only badges: Sage+, Mystic, Ascended.
+- Make sure free users can still see basic streak + session count, but premium sees the enhanced dashboard.
+
+Use:
+- Expo (React Native)
+- `@react-navigation/native` for navigation
+- `@react-native-async-storage/async-storage` for entitlements + preferences + streak/stats persistence
+- RevenueCat for subscriptions (recommended):
+  - `react-native-purchases` (RevenueCat SDK)
+  - Configure offering identifiers for monthly, annual, lifetime
+  - Implement purchase + restore flows
+- `react-native-video` for background visuals (already in app, reuse it)
+- `lottie-react-native` for milestone animations (confetti, aura burst, divine flare)
+- (Optional) `react-native-svg` for gradients, glow borders, and a custom heatmap UI
+
+Make the UI:
+BRIGHT MODE, spiritually dynamic, rich and cinematic — NOT minimal.
+
+Overall Visual Direction:
+- Backgrounds: luminous white + soft pearl gradients, with radiant overlays.
+- Accent palette: rich orange, gold, and sacred red (use them boldly).
+- UI should feel “alive”: glows, gradients, shine, depth, and movement.
+
+Buttons:
+- Rounded buttons with a visible glow halo.
+- Press states: glow intensifies + slight scale down (micro-bounce).
+- Primary CTA buttons (Play / Start / Go Premium) should look like “divine tech”: gold/orange gradient fill + red edge highlight + outer glow.
+
+Text + Typography:
+- Use a bold, modern sans font for readability.
+- Headings can use a spiritually-inspired font (only for headers).
+- Text should have subtle shadow/embossing for depth against bright backgrounds.
+
+Cards / Panels:
+- Use glassy white panels with gold borders and faint inner glow.
+- Add red/orange corner accents to feel premium and “temple UI” futuristic.
+
+Icons:
+- Use gold line icons with glow or drop shadow so they pop on white.
+
+Animations:
+- Home screen: Shiva/door animation should feel ceremonial (slow entrance, light bloom).
+- Navigation transitions: smooth fade + slight slide.
+
+Sacred Mode (“Sanctuary Roar of Silence”):
+- Sacred Mode should NOT be minimalist; it should feel powerful and quiet at the same time.
+- During meditation:
+  - Reduce UI clutter but keep a bold sacred presence: timer + a single glowing control cluster.
+  - Add a slow-moving radiant aura overlay (subtle animated gradient / bloom).
+  - Add “silence pressure”: dim the edges with a vignette while the center remains luminous.
+  - Keep the video carousel running, but add a soft gold/amber light-bloom filter overlay.
+  - Use subtle particle drift (tiny, slow, gold dust) to imply sacred air.
+
+Premium Locked States:
+- Locked items should still look beautiful:
+  - Gold lock icon, red/orange shimmer border
+  - “Unlock in Premium” label with gentle glow, not aggressive.
+
+Implementation Notes:
+- Create an `entitlements` module that exposes `isPremium`, `purchaseMonthly()`, `purchaseAnnual()`, `purchaseLifetime()`, and `restorePurchases()`.
+- Add a `PremiumContext` (React Context) so premium state is available globally.
+- Ensure the meditation session never breaks if RevenueCat fails; default to free mode safely.
+- Provide clear file edits / new files and integrate with the existing navigation routes.
