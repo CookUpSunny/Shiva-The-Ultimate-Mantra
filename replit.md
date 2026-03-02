@@ -1,39 +1,52 @@
 # Shiva Meditation App
 
 ## Overview
-A React Native Expo meditation app centered on Shiva mantras with immersive audio-visual experience, meditation timer, gamified progress tracking, and spiritual wisdom content. Uses bright glowing gold sanctuary theme evoking a divine sacred hallway of Lord Shiva.
+A React Native Expo meditation app centered on Shiva mantras with immersive audio-visual experience, meditation timer, gamified progress tracking, spiritual wisdom content, and premium subscription system. Uses bright glowing gold sanctuary theme evoking a divine sacred hallway of Lord Shiva.
 
 ## Recent Changes
+- 2026-03-02: Added premium subscription system (monthly $10, annual $80, lifetime $200) via Stripe
+- 2026-03-02: Added Go Premium paywall screen with tier cards and feature list
+- 2026-03-02: Added Visual Packs system (Sacred Gold free, Cosmic Shiva/Himalaya Dawn/Mandala Loop/Temple Atmosphere premium)
+- 2026-03-02: Added Sacred Mode — distraction-free meditation with rotating aura overlay, edge vignette, minimal UI
+- 2026-03-02: Enhanced Progress screen with premium advanced stats (weekly heatmap, milestones, premium badges)
+- 2026-03-02: Added Premium badge in MeditateScreen header (star icon for free users, PRO badge for premium)
+- 2026-03-02: Added Sacred Mode toggle and Go Premium card to Settings screen
 - 2026-03-01: Major visual redesign — bright glowing gold sanctuary theme replacing dark cosmic theme
 - 2026-03-01: Added Hindi/English lyrics toggle during active meditation sessions
 - 2026-03-01: Added Shiva image background during active meditation (ImageBackground)
 - 2026-03-01: Redesigned splash screen — glowing Shiva silhouette with dramatic golden light rays, 5-second hold
 - 2026-03-01: Updated all screens (Meditate, Progress, Wisdom, Settings) with warm gold/saffron palette
-- 2026-02-18: Added Stripe payment integration for donations (Apple Pay on native, payment sheet)
-- 2026-02-18: Added session complete modal with donation prompt
+- 2026-02-18: Added Stripe payment integration for offerings (Apple Pay on native, payment sheet)
+- 2026-02-18: Added session complete modal with offering prompt
 
 ## Project Architecture
 - **Frontend**: Expo/React Native app in `client/` directory
 - **Backend**: Express server in `server/` directory on port 5000
 - **Database**: PostgreSQL (Neon-backed) for Stripe integration
 - **Payments**: Stripe integration via `@stripe/stripe-react-native` (native) with web fallback
+- **Premium**: AsyncStorage-based premium state management with Stripe payments
 
 ### Key Files
-- `client/screens/ActiveMeditationScreen.tsx` - Main meditation screen with Shiva bg image, Hindi/English lyrics toggle, timer, play/pause, session complete modal with donation
+- `client/screens/ActiveMeditationScreen.tsx` - Main meditation screen with Shiva bg image, Hindi/English lyrics toggle, timer, play/pause, Sacred Mode support, session complete modal with offering
 - `client/screens/MeditateScreen.tsx` - Meditation home with duration selection, golden glow symbol
-- `client/screens/ProgressScreen.tsx` - Streaks, levels, badges with white cards on gold bg
+- `client/screens/ProgressScreen.tsx` - Streaks, levels, badges; premium users get weekly heatmap, milestones, premium badges
 - `client/screens/WisdomScreen.tsx` - Spiritual wisdom + Maha Mrityunjaya Mantra
 - `client/screens/SplashScreen.tsx` - Glowing Shiva silhouette splash with animated golden light rays, 5s hold
-- `client/assets/shiva-silhouette-splash.png` - Shiva silhouette image for splash screen
-- `client/screens/SettingsScreen.tsx` - Notifications, volume, about
-- `client/constants/theme.ts` - Gold/saffron/warm brown color palette
-- `client/lib/storage.ts` - AsyncStorage persistence
+- `client/screens/PremiumScreen.tsx` - Go Premium paywall with 3 tier cards, feature list, purchase flow
+- `client/screens/VisualSettingsScreen.tsx` - Visual packs selection (5 packs, 4 premium-gated)
+- `client/screens/SettingsScreen.tsx` - Notifications, volume, Sacred Mode toggle, Go Premium card, about
+- `client/lib/premium.tsx` - PremiumContext provider (isPremium, purchaseMonthly/Annual/Lifetime, restorePurchases)
+- `client/lib/storage.ts` - AsyncStorage persistence (settings, meditation history, visual prefs, premium status)
 - `client/lib/stripe-provider.tsx` - Web stub (no-op) for Stripe
 - `client/lib/stripe-provider.native.tsx` - Native Stripe provider and payment sheet hook
+- `client/constants/theme.ts` - Gold/saffron/warm brown color palette
+- `client/navigation/RootStackNavigator.tsx` - Root stack with Premium and VisualSettings modal screens
+- `client/navigation/MeditateStackNavigator.tsx` - Meditate stack with Premium badge in header
 - `client/assets/shiva-meditation-bg.png` - Shiva image for meditation background
+- `client/assets/shiva-silhouette-splash.png` - Shiva silhouette image for splash screen
 - `server/stripeClient.ts` - Stripe client credentials via Replit connector
 - `server/webhookHandlers.ts` - Stripe webhook processing
-- `server/routes.ts` - API routes (/api/donate, /api/stripe/publishable-key)
+- `server/routes.ts` - API routes (/api/donate, /api/subscribe, /api/stripe/publishable-key)
 
 ### Design
 - Bright gold sanctuary theme (divine hallway of Lord Shiva)
@@ -42,9 +55,17 @@ A React Native Expo meditation app centered on Shiva mantras with immersive audi
 - Custom fonts: Cinzel, Quicksand, Poppins
 - StatusBar: dark (for light background)
 
+### Premium System
+- 3 tiers: Monthly ($10/mo), Annual ($80/yr, 33% savings), Lifetime ($200 one-time)
+- Features: Visual Packs, Sacred Mode, Advanced Stats, Premium Badges
+- Premium state stored in AsyncStorage key `@shiva_premium_status`
+- PremiumProvider wraps App.tsx inside AppStripeProvider
+- Server route POST /api/subscribe creates Stripe PaymentIntent
+
 ### Important Notes
 - `@stripe/stripe-react-native` is native-only; uses platform-specific files (.native.tsx vs .tsx) to avoid web import crashes
 - Stripe webhook route registered BEFORE express.json() middleware
 - App name: "Shiva Meditation" (not "Om Namah Shivaya")
 - Hindi lyrics use Unicode Devanagari characters inline
-- Shiva meditation background image copied from attached_assets to client/assets/
+- "Donate" renamed to "Offering" throughout user-facing UI
+- Sacred Mode: hides titles/lyrics/instructions, shows minimal timer + play button + rotating aura overlay

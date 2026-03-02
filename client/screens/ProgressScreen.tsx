@@ -1,9 +1,10 @@
 import React, { useState, useCallback } from "react";
-import { View, StyleSheet, Image, ScrollView, RefreshControl } from "react-native";
+import { View, StyleSheet, Image, ScrollView, RefreshControl, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
 import Animated, {
@@ -14,7 +15,9 @@ import Animated, {
 import { ThemedText } from "@/components/ThemedText";
 import { Card } from "@/components/Card";
 import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
-import { getUserProgress, getLevelInfo, LEVELS, UserProgress } from "@/lib/storage";
+import { getUserProgress, getLevelInfo, LEVELS, UserProgress, getMeditationHistory, MeditationSession } from "@/lib/storage";
+import { usePremium } from "@/lib/premium";
+import { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 const BADGE_IMAGES = {
   seeker: require("../assets/badge-seeker.png"),
@@ -22,17 +25,53 @@ const BADGE_IMAGES = {
   sage: require("../assets/badge-sage.png"),
 };
 
+const PREMIUM_LEVELS = [
+  { level: 5, name: "Sage+", minSessions: 200, badge: "sage" },
+  { level: 6, name: "Mystic", minSessions: 500, badge: "sage" },
+  { level: 7, name: "Ascended", minSessions: 1000, badge: "sage" },
+];
+
+const MILESTONES = [
+  { id: "1hr", title: "First Hour", description: "Meditate for 1 hour total", target: 60, unit: "minutes", icon: "clock" as const },
+  { id: "7streak", title: "Week Warrior", description: "7-day meditation streak", target: 7, unit: "streak", icon: "zap" as const },
+  { id: "30sessions", title: "Devoted Practitioner", description: "Complete 30 sessions", target: 30, unit: "sessions", icon: "award" as const },
+  { id: "100sessions", title: "Sacred Master", description: "Complete 100 sessions", target: 100, unit: "sessions", icon: "star" as const },
+];
+
+const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+function getLast7Days(): string[] {
+  const days: string[] = [];
+  const today = new Date();
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    days.push(d.toISOString().split("T")[0]);
+  }
+  return days;
+}
+
+function getDayAbbreviation(dateStr: string): string {
+  const d = new Date(dateStr);
+  return DAY_LABELS[d.getDay()];
+}
+
 export default function ProgressScreen() {
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const tabBarHeight = useBottomTabBarHeight();
+  const { isPremium } = usePremium();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const [progress, setProgress] = useState<UserProgress | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [history, setHistory] = useState<MeditationSession[]>([]);
 
   const loadProgress = useCallback(async () => {
     const data = await getUserProgress();
     setProgress(data);
+    const hist = await getMeditationHistory();
+    setHistory(hist);
   }, []);
 
   useFocusEffect(
@@ -54,6 +93,37 @@ export default function ProgressScreen() {
     const hours = Math.floor(mins / 60);
     const remaining = mins % 60;
     return remaining > 0 ? `${hours}h ${remaining}m` : `${hours}h`;
+  };
+
+  const last7Days = getLast7Days();
+  const historyDates = new Set(history.map((s) => s.date.split("T")[0]));
+
+  const getMilestoneProgress = (milestone: typeof MILESTONES[number]): number => {
+    if (!progress) return 0;
+    switch (milestone.unit) {
+      case "minutes":
+        return Math.min(progress.totalMinutes / milestone.target, 1);
+      case "streak":
+        return Math.min(progress.longestStreak / milestone.target, 1);
+      case "sessions":
+        return Math.min(progress.totalSessions / milestone.target, 1);
+      default:
+        return 0;
+    }
+  };
+
+  const getMilestoneCurrentValue = (milestone: typeof MILESTONES[number]): number => {
+    if (!progress) return 0;
+    switch (milestone.unit) {
+      case "minutes":
+        return progress.totalMinutes;
+      case "streak":
+        return progress.longestStreak;
+      case "sessions":
+        return progress.totalSessions;
+      default:
+        return 0;
+    }
   };
 
   return (
@@ -208,6 +278,134 @@ export default function ProgressScreen() {
                 </View>
               </Animated.View>
             ) : null}
+
+            {isPremium ? (
+              <>
+                <Animated.View entering={FadeInDown.delay(500).duration(500)} style={styles.premiumBadgesSection}>
+                  <ThemedText style={styles.sectionTitle}>Premium Achievements</ThemedText>
+                  <View style={styles.badgesGrid}>
+                    {PREMIUM_LEVELS.map((level) => {
+                      const isUnlocked = progress.totalSessions >= level.minSessions;
+                      return (
+                        <View
+                          key={level.level}
+                          style={[
+                            styles.badgeItem,
+                            styles.premiumBadgeItem,
+                            !isUnlocked ? styles.badgeLocked : null,
+                          ]}
+                        >
+                          {isUnlocked ? (
+                            <Image
+                              source={BADGE_IMAGES[level.badge as keyof typeof BADGE_IMAGES]}
+                              style={[styles.badgeImage, styles.premiumBadgeImage]}
+                              resizeMode="contain"
+                            />
+                          ) : (
+                            <View style={styles.premiumLockContainer}>
+                              <Feather name="lock" size={24} color={AppColors.gold} />
+                            </View>
+                          )}
+                          <ThemedText style={[styles.badgeName, !isUnlocked ? styles.badgeNameLocked : null]}>
+                            {level.name}
+                          </ThemedText>
+                          <ThemedText style={styles.badgeRequirement}>
+                            {isUnlocked ? "Unlocked" : `${level.minSessions} sessions`}
+                          </ThemedText>
+                        </View>
+                      );
+                    })}
+                  </View>
+                </Animated.View>
+
+                <Animated.View entering={FadeInDown.delay(600).duration(500)} style={styles.weeklySection}>
+                  <ThemedText style={styles.sectionTitle}>Weekly Activity</ThemedText>
+                  <View style={styles.weeklyRow}>
+                    {last7Days.map((day) => {
+                      const hadSession = historyDates.has(day);
+                      return (
+                        <View key={day} style={styles.weeklyDayContainer}>
+                          {hadSession ? (
+                            <LinearGradient
+                              colors={[AppColors.saffron, AppColors.gold]}
+                              style={styles.weeklyCircle}
+                              start={{ x: 0, y: 0 }}
+                              end={{ x: 1, y: 1 }}
+                            />
+                          ) : (
+                            <View style={styles.weeklyCircleInactive} />
+                          )}
+                          <ThemedText style={styles.weeklyDayLabel}>
+                            {getDayAbbreviation(day)}
+                          </ThemedText>
+                        </View>
+                      );
+                    })}
+                  </View>
+                </Animated.View>
+
+                <Animated.View entering={FadeInDown.delay(700).duration(500)} style={styles.milestonesSection}>
+                  <ThemedText style={styles.sectionTitle}>Milestones</ThemedText>
+                  {MILESTONES.map((milestone) => {
+                    const milestoneProgress = getMilestoneProgress(milestone);
+                    const isAchieved = milestoneProgress >= 1;
+                    const currentValue = getMilestoneCurrentValue(milestone);
+                    return (
+                      <View
+                        key={milestone.id}
+                        style={[
+                          styles.milestoneCard,
+                          isAchieved ? styles.milestoneCardAchieved : null,
+                        ]}
+                      >
+                        <View style={styles.milestoneHeader}>
+                          <View style={[styles.milestoneIconContainer, isAchieved ? styles.milestoneIconAchieved : null]}>
+                            {isAchieved ? (
+                              <Feather name="check-circle" size={22} color={AppColors.saffron} />
+                            ) : (
+                              <Feather name={milestone.icon} size={22} color={AppColors.gold} />
+                            )}
+                          </View>
+                          <View style={styles.milestoneInfo}>
+                            <ThemedText style={styles.milestoneTitle}>{milestone.title}</ThemedText>
+                            <ThemedText style={styles.milestoneDescription}>{milestone.description}</ThemedText>
+                          </View>
+                        </View>
+                        <View style={styles.milestoneProgressContainer}>
+                          <View style={styles.milestoneProgressBar}>
+                            <LinearGradient
+                              colors={[AppColors.gold, AppColors.saffron]}
+                              style={[styles.milestoneProgressFill, { width: `${milestoneProgress * 100}%` }]}
+                              start={{ x: 0, y: 0 }}
+                              end={{ x: 1, y: 0 }}
+                            />
+                          </View>
+                          <ThemedText style={styles.milestoneProgressText}>
+                            {isAchieved ? "Completed" : `${currentValue}/${milestone.target} ${milestone.unit}`}
+                          </ThemedText>
+                        </View>
+                      </View>
+                    );
+                  })}
+                </Animated.View>
+              </>
+            ) : (
+              <Animated.View entering={FadeInDown.delay(500).duration(500)} style={styles.premiumTeaser}>
+                <Pressable
+                  style={styles.premiumTeaserCard}
+                  onPress={() => navigation.navigate("Premium")}
+                  testID="button-go-premium"
+                >
+                  <View style={styles.premiumTeaserIconContainer}>
+                    <Feather name="lock" size={28} color={AppColors.gold} />
+                  </View>
+                  <ThemedText style={styles.premiumTeaserTitle}>Unlock Advanced Stats</ThemedText>
+                  <ThemedText style={styles.premiumTeaserDescription}>
+                    View heatmaps, milestones, and premium badges
+                  </ThemedText>
+                </Pressable>
+              </Animated.View>
+            )}
           </>
         ) : (
           <View style={styles.emptyState}>
@@ -425,5 +623,154 @@ const styles = StyleSheet.create({
     color: AppColors.textSecondary,
     textAlign: "center",
     paddingHorizontal: Spacing["2xl"],
+  },
+  premiumBadgesSection: {
+    marginTop: Spacing["3xl"],
+    marginBottom: Spacing["3xl"],
+  },
+  premiumBadgeItem: {
+    borderWidth: 2,
+    borderColor: AppColors.gold,
+  },
+  premiumBadgeImage: {
+    borderWidth: 2,
+    borderColor: AppColors.goldLight,
+  },
+  premiumLockContainer: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: "rgba(212, 168, 67, 0.12)",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: Spacing.sm,
+  },
+  weeklySection: {
+    marginBottom: Spacing["3xl"],
+  },
+  weeklyRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    backgroundColor: AppColors.surface,
+    borderRadius: BorderRadius.lg,
+    padding: Spacing.lg,
+    ...Shadows.subtle,
+  },
+  weeklyDayContainer: {
+    alignItems: "center",
+    gap: Spacing.sm,
+  },
+  weeklyCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+  },
+  weeklyCircleInactive: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "rgba(212, 168, 67, 0.15)",
+  },
+  weeklyDayLabel: {
+    fontSize: 11,
+    color: AppColors.textSecondary,
+    fontWeight: "500",
+  },
+  milestonesSection: {
+    marginBottom: Spacing["3xl"],
+    gap: Spacing.md,
+  },
+  milestoneCard: {
+    backgroundColor: AppColors.surface,
+    borderRadius: BorderRadius.lg,
+    padding: Spacing.lg,
+    borderWidth: 1,
+    borderColor: "transparent",
+    ...Shadows.subtle,
+  },
+  milestoneCardAchieved: {
+    borderColor: AppColors.gold,
+    ...Shadows.goldGlow,
+  },
+  milestoneHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: Spacing.md,
+  },
+  milestoneIconContainer: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "rgba(212, 168, 67, 0.12)",
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: Spacing.md,
+  },
+  milestoneIconAchieved: {
+    backgroundColor: "rgba(232, 117, 26, 0.12)",
+  },
+  milestoneInfo: {
+    flex: 1,
+  },
+  milestoneTitle: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: AppColors.textPrimary,
+  },
+  milestoneDescription: {
+    fontSize: 12,
+    color: AppColors.textSecondary,
+    marginTop: 2,
+  },
+  milestoneProgressContainer: {
+    gap: Spacing.xs,
+  },
+  milestoneProgressBar: {
+    height: 6,
+    backgroundColor: "rgba(212, 168, 67, 0.15)",
+    borderRadius: 3,
+    overflow: "hidden",
+  },
+  milestoneProgressFill: {
+    height: "100%",
+    borderRadius: 3,
+  },
+  milestoneProgressText: {
+    fontSize: 11,
+    color: AppColors.textSecondary,
+    textAlign: "right",
+  },
+  premiumTeaser: {
+    marginTop: Spacing["3xl"],
+  },
+  premiumTeaserCard: {
+    backgroundColor: "rgba(255, 255, 255, 0.85)",
+    borderRadius: BorderRadius.lg,
+    padding: Spacing["2xl"],
+    borderWidth: 2,
+    borderColor: AppColors.gold,
+    alignItems: "center",
+    ...Shadows.subtle,
+  },
+  premiumTeaserIconContainer: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: "rgba(212, 168, 67, 0.12)",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: Spacing.md,
+  },
+  premiumTeaserTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: AppColors.textPrimary,
+    marginBottom: Spacing.xs,
+  },
+  premiumTeaserDescription: {
+    fontSize: 14,
+    color: AppColors.textSecondary,
+    textAlign: "center",
   },
 });

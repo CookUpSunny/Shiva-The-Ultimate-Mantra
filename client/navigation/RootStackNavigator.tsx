@@ -6,6 +6,8 @@ import { Feather } from "@expo/vector-icons";
 import MainTabNavigator from "@/navigation/MainTabNavigator";
 import ActiveMeditationScreen from "@/screens/ActiveMeditationScreen";
 import SettingsScreen from "@/screens/SettingsScreen";
+import PremiumScreen from "@/screens/PremiumScreen";
+import VisualSettingsScreen from "@/screens/VisualSettingsScreen";
 import { useScreenOptions } from "@/hooks/useScreenOptions";
 import { AppColors } from "@/constants/theme";
 
@@ -13,6 +15,8 @@ export type RootStackParamList = {
   Main: undefined;
   ActiveMeditation: { duration: number | null };
   Settings: undefined;
+  Premium: undefined;
+  VisualSettings: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -42,6 +46,32 @@ export default function RootStackNavigator() {
         options={({ navigation }) => ({
           presentation: "modal",
           headerTitle: "Settings",
+          headerLeft: () => (
+            <Pressable onPress={() => navigation.goBack()} style={{ padding: 8 }}>
+              <Feather name="x" size={22} color={AppColors.textPrimary} />
+            </Pressable>
+          ),
+        })}
+      />
+      <Stack.Screen
+        name="Premium"
+        component={PremiumScreen}
+        options={({ navigation }) => ({
+          presentation: "modal",
+          headerTitle: "Go Premium",
+          headerLeft: () => (
+            <Pressable onPress={() => navigation.goBack()} style={{ padding: 8 }}>
+              <Feather name="x" size={22} color={AppColors.textPrimary} />
+            </Pressable>
+          ),
+        })}
+      />
+      <Stack.Screen
+        name="VisualSettings"
+        component={VisualSettingsScreen}
+        options={({ navigation }) => ({
+          presentation: "modal",
+          headerTitle: "Visual Settings",
           headerLeft: () => (
             <Pressable onPress={() => navigation.goBack()} style={{ padding: 8 }}>
               <Feather name="x" size={22} color={AppColors.textPrimary} />

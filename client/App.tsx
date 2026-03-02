@@ -7,6 +7,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { AppStripeProvider } from "@/lib/stripe-provider";
+import { PremiumProvider } from "@/lib/premium";
 import {
   useFonts,
   Cinzel_400Regular,
@@ -99,10 +100,14 @@ export default function App() {
       <QueryClientProvider client={queryClient}>
         {stripeKey ? (
           <AppStripeProvider publishableKey={stripeKey}>
-            {appContent}
+            <PremiumProvider>
+              {appContent}
+            </PremiumProvider>
           </AppStripeProvider>
         ) : (
-          appContent
+          <PremiumProvider>
+            {appContent}
+          </PremiumProvider>
         )}
       </QueryClientProvider>
     </ErrorBoundary>

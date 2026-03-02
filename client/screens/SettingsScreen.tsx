@@ -3,6 +3,7 @@ import { View, StyleSheet, Switch, Pressable, Platform, Linking } from "react-na
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
 import Slider from "@react-native-community/slider";
@@ -13,16 +14,20 @@ import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollV
 import { ThemedText } from "@/components/ThemedText";
 import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
 import { getSettings, saveSettings, AppSettings } from "@/lib/storage";
+import { usePremium } from "@/lib/premium";
+import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { isPremium } = usePremium();
 
   const [settings, setSettings] = useState<AppSettings>({
     dailyReminderEnabled: false,
     reminderTime: "08:00",
     audioVolume: 0.8,
+    sacredMode: false,
   });
   const [notificationPermission, setNotificationPermission] = useState<string>("undetermined");
 
@@ -76,6 +81,17 @@ export default function SettingsScreen() {
     setSettings(newSettings);
     await saveSettings(newSettings);
   }, [settings]);
+
+  const handleSacredModeToggle = useCallback(async (value: boolean) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (!isPremium) {
+      navigation.navigate("Premium");
+      return;
+    }
+    const newSettings = { ...settings, sacredMode: value };
+    setSettings(newSettings);
+    await saveSettings(newSettings);
+  }, [settings, isPremium, navigation]);
 
   const scheduleDailyReminder = async (time: string) => {
     const [hours, minutes] = time.split(":").map(Number);
@@ -176,6 +192,68 @@ export default function SettingsScreen() {
             />
           </View>
         </View>
+
+        <View style={styles.section}>
+          <ThemedText style={styles.sectionTitle}>Meditation</ThemedText>
+
+          <View style={styles.settingRow}>
+            <View style={styles.settingInfo}>
+              <View style={[styles.settingIconContainer, { backgroundColor: "rgba(212, 168, 67, 0.15)" }]}>
+                <Feather name="sun" size={20} color={AppColors.gold} />
+              </View>
+              <View style={styles.settingText}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                  <ThemedText style={styles.settingLabel}>Sacred Mode</ThemedText>
+                  {isPremium ? null : (
+                    <View style={styles.premiumBadge}>
+                      <Feather name="lock" size={10} color={AppColors.gold} />
+                      <ThemedText style={styles.premiumBadgeText}>PRO</ThemedText>
+                    </View>
+                  )}
+                </View>
+                <ThemedText style={styles.settingDescription}>
+                  Minimal distraction-free meditation
+                </ThemedText>
+              </View>
+            </View>
+            <Switch
+              value={isPremium ? (settings.sacredMode || false) : false}
+              onValueChange={handleSacredModeToggle}
+              trackColor={{ false: "rgba(212, 168, 67, 0.2)", true: "rgba(212, 168, 67, 0.5)" }}
+              thumbColor={(isPremium && settings.sacredMode) ? AppColors.gold : "#ccc"}
+              ios_backgroundColor="rgba(212, 168, 67, 0.2)"
+            />
+          </View>
+        </View>
+
+        {isPremium ? null : (
+          <View style={styles.section}>
+            <Pressable
+              style={styles.goPremiumCard}
+              onPress={() => navigation.navigate("Premium")}
+              testID="button-go-premium"
+            >
+              <LinearGradient
+                colors={["rgba(212, 168, 67, 0.1)", "rgba(232, 117, 26, 0.08)"]}
+                style={StyleSheet.absoluteFill}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+              />
+              <View style={styles.goPremiumContent}>
+                <View style={[styles.settingIconContainer, { backgroundColor: "rgba(212, 168, 67, 0.2)" }]}>
+                  <Feather name="star" size={20} color={AppColors.gold} />
+                </View>
+                <View style={styles.settingText}>
+                  <ThemedText style={[styles.settingLabel, { color: AppColors.gold }]}>Go Premium</ThemedText>
+                  <ThemedText style={styles.settingDescription}>
+                    Unlock Sacred Mode, Visual Packs, and more
+                  </ThemedText>
+                </View>
+                <Feather name="chevron-right" size={20} color={AppColors.gold} />
+              </View>
+            </Pressable>
+          </View>
+        )}
 
         <View style={styles.section}>
           <ThemedText style={styles.sectionTitle}>About</ThemedText>
@@ -305,5 +383,34 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: AppColors.saffron,
     fontStyle: "italic",
+  },
+  premiumBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+    backgroundColor: "rgba(212, 168, 67, 0.15)",
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: BorderRadius.sm,
+    borderWidth: 1,
+    borderColor: "rgba(212, 168, 67, 0.3)",
+  },
+  premiumBadgeText: {
+    fontSize: 9,
+    fontWeight: "700",
+    color: AppColors.gold,
+    letterSpacing: 0.5,
+  },
+  goPremiumCard: {
+    backgroundColor: AppColors.surface,
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
+    borderColor: "rgba(212, 168, 67, 0.3)",
+    overflow: "hidden",
+  },
+  goPremiumContent: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: Spacing.lg,
   },
 });

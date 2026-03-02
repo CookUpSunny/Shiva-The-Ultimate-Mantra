@@ -21,7 +21,8 @@ import * as Haptics from "expo-haptics";
 
 import { ThemedText } from "@/components/ThemedText";
 import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
-import { recordMeditationSession, addMeditationToHistory } from "@/lib/storage";
+import { recordMeditationSession, addMeditationToHistory, getSettings } from "@/lib/storage";
+import { usePremium } from "@/lib/premium";
 import { apiRequest } from "@/lib/query-client";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
@@ -50,8 +51,13 @@ export default function ActiveMeditationScreen() {
   const [donationLoading, setDonationLoading] = useState(false);
   const [donationSuccess, setDonationSuccess] = useState(false);
   const [lyricsLanguage, setLyricsLanguage] = useState<"hindi" | "english">("hindi");
+  const [sacredMode, setSacredMode] = useState(false);
 
+  const { isPremium } = usePremium();
   const { initPaymentSheet, presentPaymentSheet } = useStripePayment();
+
+  const auraRotation = useSharedValue(0);
+  const auraOpacity = useSharedValue(0);
   
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const startTimeRef = useRef<number>(Date.now());
@@ -109,7 +115,30 @@ export default function ActiveMeditationScreen() {
       }
     }
     setupAudio();
-  }, []);
+
+    async function loadSacredMode() {
+      try {
+        const settings = await getSettings();
+        if (settings.sacredMode && isPremium) {
+          setSacredMode(true);
+        }
+      } catch {}
+    }
+    loadSacredMode();
+  }, [isPremium]);
+
+  useEffect(() => {
+    if (sacredMode) {
+      auraOpacity.value = withTiming(1, { duration: 1500 });
+      auraRotation.value = withRepeat(
+        withTiming(360, { duration: 30000, easing: Easing.linear }),
+        -1,
+        false
+      );
+    } else {
+      auraOpacity.value = withTiming(0, { duration: 500 });
+    }
+  }, [sacredMode]);
 
   useEffect(() => {
     startPulseAnimations();
@@ -287,6 +316,11 @@ export default function ActiveMeditationScreen() {
     opacity: 2 - ring3Scale.value,
   }));
 
+  const auraAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: auraOpacity.value * 0.4,
+    transform: [{ rotate: `${auraRotation.value}deg` }],
+  }));
+
   const playButtonAnimatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: playButtonScale.value }],
   }));
@@ -308,12 +342,33 @@ export default function ActiveMeditationScreen() {
           resizeMode="contain"
         />
         <LinearGradient
-          colors={["rgba(0, 0, 0, 0.3)", "rgba(0, 0, 0, 0.05)", "rgba(212, 168, 67, 0.5)", "rgba(212, 168, 67, 0.85)"]}
+          colors={sacredMode
+            ? ["rgba(0, 0, 0, 0.4)", "rgba(0, 0, 0, 0.15)", "rgba(212, 168, 67, 0.3)", "rgba(0, 0, 0, 0.5)"]
+            : ["rgba(0, 0, 0, 0.3)", "rgba(0, 0, 0, 0.05)", "rgba(212, 168, 67, 0.5)", "rgba(212, 168, 67, 0.85)"]}
           style={StyleSheet.absoluteFill}
           start={{ x: 0.5, y: 0 }}
           end={{ x: 0.5, y: 1 }}
         />
+        {sacredMode ? (
+          <LinearGradient
+            colors={["rgba(0,0,0,0.6)", "transparent", "transparent", "rgba(0,0,0,0.6)"]}
+            style={StyleSheet.absoluteFill}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+          />
+        ) : null}
       </View>
+
+      {sacredMode ? (
+        <Animated.View style={[styles.sacredAuraOverlay, auraAnimatedStyle]}>
+          <LinearGradient
+            colors={["rgba(212, 168, 67, 0.3)", "transparent", "rgba(232, 117, 26, 0.2)", "transparent"]}
+            style={StyleSheet.absoluteFill}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+          />
+        </Animated.View>
+      ) : null}
 
       <View style={[styles.topBar, { paddingTop: insets.top + Spacing.sm }]}>
         <Pressable
@@ -327,13 +382,17 @@ export default function ActiveMeditationScreen() {
         <View style={styles.timerContainer}>
           {duration ? (
             <>
-              <ThemedText style={styles.timerLabel}>Time Remaining</ThemedText>
-              <ThemedText style={styles.timerText}>{formatTime(timeRemaining)}</ThemedText>
+              {sacredMode ? null : <ThemedText style={styles.timerLabel}>Time Remaining</ThemedText>}
+              <ThemedText style={[styles.timerText, sacredMode ? styles.sacredTimerText : null]}>
+                {formatTime(timeRemaining)}
+              </ThemedText>
             </>
           ) : (
             <>
-              <ThemedText style={styles.timerLabel}>Elapsed Time</ThemedText>
-              <ThemedText style={styles.timerText}>{formatTime(elapsedTime)}</ThemedText>
+              {sacredMode ? null : <ThemedText style={styles.timerLabel}>Elapsed Time</ThemedText>}
+              <ThemedText style={[styles.timerText, sacredMode ? styles.sacredTimerText : null]}>
+                {formatTime(elapsedTime)}
+              </ThemedText>
             </>
           )}
         </View>
@@ -341,23 +400,23 @@ export default function ActiveMeditationScreen() {
         <View style={{ width: 44 }} />
       </View>
 
-      <View style={styles.content}>
-        <ThemedText style={styles.mantraTitle}>Shiva Meditation</ThemedText>
+      {sacredMode ? null : (
+        <View style={styles.content}>
+          <ThemedText style={styles.mantraTitle}>Shiva Meditation</ThemedText>
 
-        <ThemedText style={styles.instructionText}>
-          {isPlaying ? "Breathe deeply and focus on the mantra" : "Tap to resume your meditation"}
-        </ThemedText>
-      </View>
+          <ThemedText style={styles.instructionText}>
+            {isPlaying ? "Breathe deeply and focus on the mantra" : "Tap to resume your meditation"}
+          </ThemedText>
+        </View>
+      )}
 
-      <View style={[styles.bottomPanel, { paddingBottom: insets.bottom + Spacing.md }]}>
-        <View style={styles.playButtonFloating}>
+      {sacredMode ? (
+        <View style={styles.sacredCenterControl}>
           <View style={styles.playButtonContainer}>
             <Animated.View style={[styles.ring, styles.ring3, ring3Style]} />
             <Animated.View style={[styles.ring, styles.ring2, ring2Style]} />
             <Animated.View style={[styles.ring, styles.ring1, ring1Style]} />
-            
             <Animated.View style={[styles.glowPulse, pulseAnimatedStyle]} />
-            
             <AnimatedPressable
               onPress={togglePlayPause}
               onPressIn={handlePressIn}
@@ -371,18 +430,49 @@ export default function ActiveMeditationScreen() {
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
               >
-                <Feather 
-                  name={isPlaying ? "pause" : "play"} 
-                  size={isPlaying ? 28 : 36} 
-                  color="#FFFFFF" 
+                <Feather
+                  name={isPlaying ? "pause" : "play"}
+                  size={isPlaying ? 28 : 36}
+                  color="#FFFFFF"
                   style={isPlaying ? undefined : styles.playIconOffset}
                 />
               </LinearGradient>
             </AnimatedPressable>
           </View>
         </View>
+      ) : (
+        <View style={[styles.bottomPanel, { paddingBottom: insets.bottom + Spacing.md }]}>
+          <View style={styles.playButtonFloating}>
+            <View style={styles.playButtonContainer}>
+              <Animated.View style={[styles.ring, styles.ring3, ring3Style]} />
+              <Animated.View style={[styles.ring, styles.ring2, ring2Style]} />
+              <Animated.View style={[styles.ring, styles.ring1, ring1Style]} />
+              <Animated.View style={[styles.glowPulse, pulseAnimatedStyle]} />
+              <AnimatedPressable
+                onPress={togglePlayPause}
+                onPressIn={handlePressIn}
+                onPressOut={handlePressOut}
+                style={[styles.playButton, playButtonAnimatedStyle]}
+                testID="button-play-pause"
+              >
+                <LinearGradient
+                  colors={[AppColors.saffron, "#D46A15"]}
+                  style={styles.playButtonGradient}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                >
+                  <Feather
+                    name={isPlaying ? "pause" : "play"}
+                    size={isPlaying ? 28 : 36}
+                    color="#FFFFFF"
+                    style={isPlaying ? undefined : styles.playIconOffset}
+                  />
+                </LinearGradient>
+              </AnimatedPressable>
+            </View>
+          </View>
 
-        <View style={styles.lyricsToggleRow}>
+          <View style={styles.lyricsToggleRow}>
           <Pressable
             onPress={() => { Haptics.selectionAsync(); setLyricsLanguage("hindi"); }}
             style={[styles.lyricsTab, lyricsLanguage === "hindi" ? styles.lyricsTabActive : null]}
@@ -411,6 +501,7 @@ export default function ActiveMeditationScreen() {
           <ThemedText style={styles.endButtonText}>End Session</ThemedText>
         </Pressable>
       </View>
+      )}
 
       <Modal
         visible={showCompleteModal}
@@ -834,5 +925,24 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     marginTop: Spacing.md,
     textAlign: "center",
+  },
+  sacredAuraOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 2,
+    pointerEvents: "none",
+  },
+  sacredCenterControl: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    zIndex: 10,
+  },
+  sacredTimerText: {
+    fontSize: 42,
+    fontWeight: "200",
+    letterSpacing: 6,
+    textShadowColor: "rgba(212, 168, 67, 0.6)",
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 20,
   },
 });

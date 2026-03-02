@@ -4,6 +4,7 @@ const STORAGE_KEYS = {
   USER_PROGRESS: "@shiva_meditation_progress",
   SETTINGS: "@shiva_meditation_settings",
   MEDITATION_HISTORY: "@shiva_meditation_history",
+  VISUAL_PREFS: "@shiva_visual_prefs",
 };
 
 export interface UserProgress {
@@ -27,6 +28,13 @@ export interface AppSettings {
   dailyReminderEnabled: boolean;
   reminderTime: string;
   audioVolume: number;
+  sacredMode: boolean;
+}
+
+export interface VisualPrefs {
+  selectedPack: string;
+  favorites: string[];
+  autoRotate: boolean;
 }
 
 const DEFAULT_PROGRESS: UserProgress = {
@@ -43,6 +51,13 @@ const DEFAULT_SETTINGS: AppSettings = {
   dailyReminderEnabled: false,
   reminderTime: "08:00",
   audioVolume: 0.8,
+  sacredMode: false,
+};
+
+const DEFAULT_VISUAL_PREFS: VisualPrefs = {
+  selectedPack: "default",
+  favorites: [],
+  autoRotate: false,
 };
 
 export const LEVELS = [
@@ -174,5 +189,25 @@ export async function addMeditationToHistory(session: MeditationSession): Promis
     await AsyncStorage.setItem(STORAGE_KEYS.MEDITATION_HISTORY, JSON.stringify(trimmedHistory));
   } catch (error) {
     console.error("Failed to save meditation history:", error);
+  }
+}
+
+export async function getVisualPrefs(): Promise<VisualPrefs> {
+  try {
+    const data = await AsyncStorage.getItem(STORAGE_KEYS.VISUAL_PREFS);
+    if (data) {
+      return { ...DEFAULT_VISUAL_PREFS, ...JSON.parse(data) };
+    }
+    return DEFAULT_VISUAL_PREFS;
+  } catch {
+    return DEFAULT_VISUAL_PREFS;
+  }
+}
+
+export async function saveVisualPrefs(prefs: VisualPrefs): Promise<void> {
+  try {
+    await AsyncStorage.setItem(STORAGE_KEYS.VISUAL_PREFS, JSON.stringify(prefs));
+  } catch (error) {
+    console.error("Failed to save visual prefs:", error);
   }
 }
