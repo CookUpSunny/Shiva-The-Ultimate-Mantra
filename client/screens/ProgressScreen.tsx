@@ -19,6 +19,7 @@ import { getUserProgress, getLevelInfo, LEVELS, UserProgress, getMeditationHisto
 import { usePremium, PREMIUM_PRICES } from "@/lib/premium";
 import { useTheme } from "@/lib/theme-context";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
+import { ProgressStackParamList } from "@/navigation/ProgressStackNavigator";
 
 const BADGE_IMAGES = {
   seeker: require("../assets/badge-seeker.png"),
@@ -243,6 +244,32 @@ export default function ProgressScreen() {
                   <ThemedText style={[styles.statLabel, { color: colors.textSecondary }]}>Best Streak</ThemedText>
                 </View>
               </View>
+            </Animated.View>
+
+            {/* 28 Day Challenge card */}
+            <Animated.View entering={FadeInDown.delay(260).duration(500)}>
+              <Pressable
+                testID="button-28-day-challenge"
+                onPress={() => (navigation as any).navigate("Challenge")}
+                style={styles.challengeCard}
+              >
+                <LinearGradient
+                  colors={["#1a0a2e", "#3d1a7a", "#1a0a2e"]}
+                  style={StyleSheet.absoluteFill}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                />
+                <View style={styles.challengeLeft}>
+                  <View style={styles.challengeIconBubble}>
+                    <Feather name="calendar" size={22} color="#FFD580" />
+                  </View>
+                  <View>
+                    <ThemedText style={styles.challengeTitle}>28 Day Challenge</ThemedText>
+                    <ThemedText style={styles.challengeSub}>Build a lasting daily practice</ThemedText>
+                  </View>
+                </View>
+                <Feather name="chevron-right" size={20} color="rgba(255,213,128,0.7)" />
+              </Pressable>
             </Animated.View>
 
             <Animated.View entering={FadeInDown.delay(300).duration(500)} style={styles.badgesSection}>
@@ -619,6 +646,41 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: AppColors.textSecondary,
     marginTop: Spacing.xs,
+  },
+  challengeCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    borderRadius: BorderRadius.xl,
+    padding: Spacing.lg,
+    marginBottom: Spacing.lg,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "rgba(100,60,220,0.4)",
+  },
+  challengeLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.md,
+    flex: 1,
+  },
+  challengeIconBubble: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "rgba(255,213,128,0.15)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  challengeTitle: {
+    fontSize: 17,
+    fontWeight: "700",
+    color: "#FFD580",
+  },
+  challengeSub: {
+    fontSize: 12,
+    color: "rgba(255,255,255,0.6)",
+    marginTop: 2,
   },
   badgesSection: {
     marginBottom: Spacing["3xl"],

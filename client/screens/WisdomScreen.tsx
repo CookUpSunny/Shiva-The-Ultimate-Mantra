@@ -1,5 +1,7 @@
 import React, { useState, useCallback } from "react";
 import { View, StyleSheet, Image, ScrollView, Pressable } from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
@@ -190,6 +192,7 @@ export default function WisdomScreen() {
   const headerHeight = useHeaderHeight();
   const tabBarHeight = useBottomTabBarHeight();
   const { colors } = useTheme();
+  const navigation = useNavigation<NativeStackNavigationProp<any>>();
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -217,6 +220,32 @@ export default function WisdomScreen() {
           <ThemedText style={[styles.pageSubtitle, { color: colors.textSecondary }]}>
             Deepen your understanding of Lord Shiva and meditation practice
           </ThemedText>
+        </Animated.View>
+
+        {/* Journal entry point */}
+        <Animated.View entering={FadeInDown.delay(80).duration(400)}>
+          <Pressable
+            testID="button-open-journal"
+            onPress={() => navigation.navigate("Journal")}
+            style={styles.journalBanner}
+          >
+            <LinearGradient
+              colors={["#0d1a2e", "#163356", "#0d1a2e"]}
+              style={StyleSheet.absoluteFill}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+            />
+            <View style={styles.journalBannerLeft}>
+              <View style={styles.journalIconBubble}>
+                <Feather name="edit-3" size={20} color="#7EAFFF" />
+              </View>
+              <View>
+                <ThemedText style={styles.journalBannerTitle}>My Journal</ThemedText>
+                <ThemedText style={styles.journalBannerSub}>Record your spiritual reflections</ThemedText>
+              </View>
+            </View>
+            <Feather name="chevron-right" size={20} color="rgba(126,175,255,0.7)" />
+          </Pressable>
         </Animated.View>
 
         <MantraSection />
@@ -269,6 +298,41 @@ const styles = StyleSheet.create({
     color: AppColors.textSecondary,
     marginBottom: Spacing["2xl"],
     lineHeight: 22,
+  },
+  journalBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    borderRadius: BorderRadius.xl,
+    padding: Spacing.lg,
+    marginBottom: Spacing.lg,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "rgba(60,100,220,0.35)",
+  },
+  journalBannerLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.md,
+    flex: 1,
+  },
+  journalIconBubble: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: "rgba(126,175,255,0.15)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  journalBannerTitle: {
+    fontSize: 17,
+    fontWeight: "700",
+    color: "#7EAFFF",
+  },
+  journalBannerSub: {
+    fontSize: 12,
+    color: "rgba(255,255,255,0.6)",
+    marginTop: 2,
   },
   insightsSectionTitle: {
     fontSize: 20,

@@ -71,7 +71,8 @@ export default function ActiveMeditationScreen() {
   const [donationSuccess, setDonationSuccess] = useState(false);
   const [lyricsLanguage, setLyricsLanguage] = useState<"hindi" | "english">("hindi");
   const [sacredMode, setSacredMode] = useState(false);
-  const [bgImage] = useState(() => SHIVA_IMAGES[Math.floor(Math.random() * SHIVA_IMAGES.length)]);
+  const [bgImageIndex, setBgImageIndex] = useState(() => Math.floor(Math.random() * SHIVA_IMAGES.length));
+  const bgImage = SHIVA_IMAGES[bgImageIndex];
 
   const { isPremium } = usePremium();
   const { initPaymentSheet, presentPaymentSheet } = useStripePayment();
@@ -266,6 +267,15 @@ export default function ActiveMeditationScreen() {
     navigation.goBack();
   }, [navigation]);
 
+  const handleChangeImage = useCallback(() => {
+    if (!isPremium) {
+      navigation.navigate("Premium");
+      return;
+    }
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setBgImageIndex(prev => (prev + 1) % SHIVA_IMAGES.length);
+  }, [isPremium, navigation]);
+
   const handleDonate = useCallback(async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setDonationLoading(true);
@@ -419,6 +429,17 @@ export default function ActiveMeditationScreen() {
           <Feather name="x" size={22} color="#FFFFFF" />
         </Pressable>
         <View style={{ flex: 1 }} />
+        <Pressable
+          onPress={handleChangeImage}
+          style={styles.changeImageButton}
+          testID="button-change-bg-image"
+        >
+          {isPremium ? (
+            <Feather name="image" size={18} color="#FFFFFF" />
+          ) : (
+            <Feather name="lock" size={16} color="rgba(255,213,128,0.8)" />
+          )}
+        </Pressable>
       </View>
 
       <View style={styles.timerContainer}>
@@ -703,6 +724,16 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.4,
     shadowRadius: 6,
     elevation: 6,
+  },
+  changeImageButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "rgba(0, 0, 0, 0.50)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.28)",
+    justifyContent: "center",
+    alignItems: "center",
   },
   timerContainer: {
     alignItems: "center",

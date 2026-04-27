@@ -5,6 +5,8 @@ const STORAGE_KEYS = {
   SETTINGS: "@shiva_meditation_settings",
   MEDITATION_HISTORY: "@shiva_meditation_history",
   VISUAL_PREFS: "@shiva_visual_prefs",
+  JOURNAL: "@shiva_journal",
+  CHALLENGE: "@shiva_challenge",
 };
 
 export interface UserProgress {
@@ -210,4 +212,55 @@ export async function saveVisualPrefs(prefs: VisualPrefs): Promise<void> {
   } catch (error) {
     console.error("Failed to save visual prefs:", error);
   }
+}
+
+// ─── Journal ────────────────────────────────────────────────────────────────
+
+export interface JournalEntry {
+  id: string;
+  date: string;
+  title: string;
+  body: string;
+}
+
+export async function getJournalEntries(): Promise<JournalEntry[]> {
+  try {
+    const data = await AsyncStorage.getItem(STORAGE_KEYS.JOURNAL);
+    return data ? JSON.parse(data) : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function saveJournalEntries(entries: JournalEntry[]): Promise<void> {
+  try {
+    await AsyncStorage.setItem(STORAGE_KEYS.JOURNAL, JSON.stringify(entries));
+  } catch {}
+}
+
+// ─── 28-Day Challenge ────────────────────────────────────────────────────────
+
+export interface ChallengeProgress {
+  completedDays: number[];
+  startDate: string | null;
+}
+
+const DEFAULT_CHALLENGE: ChallengeProgress = {
+  completedDays: [],
+  startDate: null,
+};
+
+export async function getChallengeProgress(): Promise<ChallengeProgress> {
+  try {
+    const data = await AsyncStorage.getItem(STORAGE_KEYS.CHALLENGE);
+    return data ? { ...DEFAULT_CHALLENGE, ...JSON.parse(data) } : DEFAULT_CHALLENGE;
+  } catch {
+    return DEFAULT_CHALLENGE;
+  }
+}
+
+export async function saveChallengeProgress(progress: ChallengeProgress): Promise<void> {
+  try {
+    await AsyncStorage.setItem(STORAGE_KEYS.CHALLENGE, JSON.stringify(progress));
+  } catch {}
 }

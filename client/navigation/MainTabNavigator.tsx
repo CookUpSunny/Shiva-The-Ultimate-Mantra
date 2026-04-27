@@ -2,16 +2,16 @@ import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Feather } from "@expo/vector-icons";
 
-
 import MeditateStackNavigator from "@/navigation/MeditateStackNavigator";
 import ProgressStackNavigator from "@/navigation/ProgressStackNavigator";
 import WisdomStackNavigator from "@/navigation/WisdomStackNavigator";
-
+import GalleryStackNavigator from "@/navigation/GalleryStackNavigator";
 
 export type MainTabParamList = {
   ProgressTab: undefined;
   MeditateTab: undefined;
   WisdomTab: undefined;
+  GalleryTab: undefined;
 };
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -63,6 +63,16 @@ export default function MainTabNavigator() {
           title: "Wisdom",
           tabBarIcon: ({ color, size }) => (
             <Feather name="book-open" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="GalleryTab"
+        component={GalleryStackNavigator}
+        options={{
+          title: "Gallery",
+          tabBarIcon: ({ color, size }) => (
+            <Feather name="image" size={size} color={color} />
           ),
         }}
       />

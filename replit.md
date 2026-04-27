@@ -4,6 +4,12 @@
 A React Native Expo meditation app centered on Shiva mantras with immersive audio-visual experience, meditation timer, gamified progress tracking, spiritual wisdom content, and premium subscription system. Uses bright glowing gold sanctuary theme evoking a divine sacred hallway of Lord Shiva.
 
 ## Recent Changes
+- 2026-04-27: Added 5 new premium features: 28 Day Challenge (ProgressTab), Meditation Journal (WisdomTab), Sacred Gallery with downloads (new GalleryTab), Change Image button during session, Sacred Mode properly gated
+- 2026-04-27: Created ChallengeScreen.tsx (28-day grid, progress tracking), JournalScreen.tsx (CRUD entries, modal editor), GalleryScreen.tsx (5 images, download via expo-media-library)
+- 2026-04-27: Added GalleryStackNavigator and GalleryTab to MainTabNavigator (4 tabs total)
+- 2026-04-27: Added challenge card to ProgressScreen (navigates to ChallengeScreen), journal banner to WisdomScreen (navigates to JournalScreen)
+- 2026-04-27: ActiveMeditationScreen: cycling background images (bgImageIndex state, SHIVA_IMAGES[1-15]), change-image button in top bar (premium: cycles images; free: navigates to Premium)
+- 2026-04-27: Installed expo-media-library for gallery image downloads
 - 2026-04-27: Added dark/light mode toggle in Settings (ThemeContext, persisted to AsyncStorage `@shiva_color_scheme`)
 - 2026-04-27: MeditateScreen — all elements shifted to lower portion of screen (flex spacer + bottom tab clearance)
 - 2026-03-02: Added premium subscription system (monthly $10, annual $80, lifetime $200) via Stripe
