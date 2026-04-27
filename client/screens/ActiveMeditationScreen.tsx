@@ -78,6 +78,7 @@ export default function ActiveMeditationScreen() {
 
   const auraRotation = useSharedValue(0);
   const auraOpacity = useSharedValue(0);
+  const contentOpacity = useSharedValue(1);
   
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const startTimeRef = useRef<number>(Date.now());
@@ -216,6 +217,21 @@ export default function ActiveMeditationScreen() {
     };
   }, [sound]);
 
+  useEffect(() => {
+    let fadeTimer: ReturnType<typeof setTimeout> | null = null;
+    if (isPlaying) {
+      contentOpacity.value = withTiming(1, { duration: 400 });
+      fadeTimer = setTimeout(() => {
+        contentOpacity.value = withTiming(0, { duration: 1500 });
+      }, 15000);
+    } else {
+      contentOpacity.value = withTiming(1, { duration: 600 });
+    }
+    return () => {
+      if (fadeTimer) clearTimeout(fadeTimer);
+    };
+  }, [isPlaying]);
+
   const saveAndShowComplete = useCallback(async (completed: boolean) => {
     setIsPlaying(false);
     stopPulseAnimations();
@@ -336,6 +352,10 @@ export default function ActiveMeditationScreen() {
     opacity: 2 - ring3Scale.value,
   }));
 
+  const contentAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: contentOpacity.value,
+  }));
+
   const auraAnimatedStyle = useAnimatedStyle(() => ({
     opacity: auraOpacity.value * 0.4,
     transform: [{ rotate: `${auraRotation.value}deg` }],
@@ -420,13 +440,13 @@ export default function ActiveMeditationScreen() {
       </View>
 
       {sacredMode ? null : (
-        <View style={styles.content}>
+        <Animated.View style={[styles.content, contentAnimatedStyle]}>
           <ThemedText style={styles.mantraTitle}>Shiva Meditation</ThemedText>
 
           <ThemedText style={styles.instructionText}>
             {isPlaying ? "Breathe deeply and focus on the mantra" : "Tap to resume your meditation"}
           </ThemedText>
-        </View>
+        </Animated.View>
       )}
 
       {sacredMode ? (
