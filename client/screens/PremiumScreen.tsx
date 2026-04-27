@@ -472,6 +472,7 @@ const styles = StyleSheet.create({
   },
   restoreButton: {
     marginTop: Spacing.lg,
+    marginBottom: Spacing["3xl"],
     alignItems: "center",
     paddingVertical: Spacing.sm,
   },
