@@ -56,14 +56,14 @@ export default function MeditateScreen() {
 
     // Slow clockwise spin
     raysRotation.value = withRepeat(
-      withTiming(360, { duration: 45000, easing: Easing.linear }),
+      withTiming(360, { duration: 18000, easing: Easing.linear }),
       -1,
       false
     );
 
     // Slightly faster counter spin for second layer
     rays2Rotation.value = withRepeat(
-      withTiming(-360, { duration: 28000, easing: Easing.linear }),
+      withTiming(-360, { duration: 11000, easing: Easing.linear }),
       -1,
       false
     );

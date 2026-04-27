@@ -27,8 +27,8 @@ const FEATURES = [
 ];
 
 const TIERS: { key: TierKey; title: string; price: string; sub: string; badge?: string }[] = [
-  { key: "monthly", title: "Monthly", price: "$10", sub: "/month" },
-  { key: "annual", title: "Annual", price: "$80", sub: "/year", badge: "Save 33%" },
+  { key: "monthly", title: "Monthly", price: "$4.99", sub: "/month" },
+  { key: "annual", title: "Annual", price: "$60", sub: "/year", badge: "Save 17%" },
   { key: "lifetime", title: "Lifetime", price: "$200", sub: "one-time", badge: "Best Value" },
 ];
 
