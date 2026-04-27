@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from "react";
-import { View, StyleSheet, Image, ScrollView, RefreshControl, Pressable } from "react-native";
+import { View, StyleSheet, Image, ScrollView, RefreshControl, Pressable, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
@@ -16,7 +16,7 @@ import { ThemedText } from "@/components/ThemedText";
 import { Card } from "@/components/Card";
 import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
 import { getUserProgress, getLevelInfo, LEVELS, UserProgress, getMeditationHistory, MeditationSession } from "@/lib/storage";
-import { usePremium } from "@/lib/premium";
+import { usePremium, PREMIUM_PRICES } from "@/lib/premium";
 import { useTheme } from "@/lib/theme-context";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
 
@@ -61,13 +61,14 @@ export default function ProgressScreen() {
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const tabBarHeight = useBottomTabBarHeight();
-  const { isPremium } = usePremium();
+  const { isPremium, purchaseMonthly, purchaseAnnual } = usePremium();
   const { colors } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const [progress, setProgress] = useState<UserProgress | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [history, setHistory] = useState<MeditationSession[]>([]);
+  const [purchaseLoading, setPurchaseLoading] = useState<"monthly" | "annual" | null>(null);
 
   const loadProgress = useCallback(async () => {
     const data = await getUserProgress();
@@ -127,6 +128,16 @@ export default function ProgressScreen() {
         return 0;
     }
   };
+
+  const handleUpgrade = useCallback(async (tier: "monthly" | "annual") => {
+    setPurchaseLoading(tier);
+    try {
+      const fn = tier === "monthly" ? purchaseMonthly : purchaseAnnual;
+      await fn();
+    } finally {
+      setPurchaseLoading(null);
+    }
+  }, [purchaseMonthly, purchaseAnnual]);
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -394,21 +405,96 @@ export default function ProgressScreen() {
                 </Animated.View>
               </>
             ) : (
-              <Animated.View entering={FadeInDown.delay(500).duration(500)} style={styles.premiumTeaser}>
-                <Pressable
-                  style={styles.premiumTeaserCard}
-                  onPress={() => navigation.navigate("Premium")}
-                  testID="button-go-premium"
-                >
-                  <View style={styles.premiumTeaserIconContainer}>
-                    <Feather name="lock" size={28} color={AppColors.gold} />
+              <>
+                <Animated.View entering={FadeInDown.delay(500).duration(500)} style={styles.premiumTeaser}>
+                  <Pressable
+                    style={[styles.premiumTeaserCard, { backgroundColor: colors.surface }]}
+                    onPress={() => navigation.navigate("Premium")}
+                    testID="button-go-premium"
+                  >
+                    <View style={styles.premiumTeaserIconContainer}>
+                      <Feather name="lock" size={28} color={AppColors.gold} />
+                    </View>
+                    <ThemedText style={[styles.premiumTeaserTitle, { color: colors.textPrimary }]}>Unlock Advanced Stats</ThemedText>
+                    <ThemedText style={[styles.premiumTeaserDescription, { color: colors.textSecondary }]}>
+                      View heatmaps, milestones, and premium badges
+                    </ThemedText>
+                  </Pressable>
+                </Animated.View>
+
+                <Animated.View entering={FadeInDown.delay(600).duration(500)} style={styles.upgradeSection}>
+                  <ThemedText style={[styles.upgradeSectionTitle, { color: colors.textPrimary }]}>Choose a Plan</ThemedText>
+                  <View style={styles.upgradeTiersRow}>
+
+                    {/* Monthly */}
+                    <View style={[styles.upgradeTierCard, { backgroundColor: colors.surface }]}>
+                      <ThemedText style={[styles.tierPeriod, { color: colors.textSecondary }]}>Monthly</ThemedText>
+                      <View style={styles.tierPriceRow}>
+                        <ThemedText style={[styles.tierPrice, { color: colors.textPrimary }]}>$4.99</ThemedText>
+                        <ThemedText style={[styles.tierPriceSuffix, { color: colors.textSecondary }]}>/mo</ThemedText>
+                      </View>
+                      <Pressable
+                        onPress={() => handleUpgrade("monthly")}
+                        disabled={purchaseLoading !== null}
+                        style={styles.tierButton}
+                        testID="button-upgrade-monthly"
+                      >
+                        <LinearGradient
+                          colors={["rgba(212,168,67,0.22)", "rgba(232,117,26,0.18)"]}
+                          style={styles.tierButtonGradient}
+                          start={{ x: 0, y: 0 }}
+                          end={{ x: 1, y: 1 }}
+                        >
+                          {purchaseLoading === "monthly" ? (
+                            <ActivityIndicator size="small" color={AppColors.gold} />
+                          ) : (
+                            <ThemedText style={styles.tierButtonText}>Subscribe</ThemedText>
+                          )}
+                        </LinearGradient>
+                      </Pressable>
+                    </View>
+
+                    {/* Annual — highlighted */}
+                    <View style={[styles.upgradeTierCard, styles.upgradeTierCardFeatured]}>
+                      <LinearGradient
+                        colors={["rgba(212,168,67,0.18)", "rgba(232,117,26,0.10)"]}
+                        style={StyleSheet.absoluteFill}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 1 }}
+                      />
+                      <View style={styles.bestValueBadge}>
+                        <ThemedText style={styles.bestValueText}>Best Value</ThemedText>
+                      </View>
+                      <ThemedText style={[styles.tierPeriod, { color: AppColors.gold }]}>Annual</ThemedText>
+                      <View style={styles.tierPriceRow}>
+                        <ThemedText style={[styles.tierPrice, { color: colors.textPrimary }]}>$60</ThemedText>
+                        <ThemedText style={[styles.tierPriceSuffix, { color: colors.textSecondary }]}>/yr</ThemedText>
+                      </View>
+                      <ThemedText style={styles.tierSavings}>Save 17%</ThemedText>
+                      <Pressable
+                        onPress={() => handleUpgrade("annual")}
+                        disabled={purchaseLoading !== null}
+                        style={styles.tierButton}
+                        testID="button-upgrade-annual"
+                      >
+                        <LinearGradient
+                          colors={[AppColors.gold, AppColors.saffron]}
+                          style={styles.tierButtonGradient}
+                          start={{ x: 0, y: 0 }}
+                          end={{ x: 1, y: 1 }}
+                        >
+                          {purchaseLoading === "annual" ? (
+                            <ActivityIndicator size="small" color="#fff" />
+                          ) : (
+                            <ThemedText style={[styles.tierButtonText, styles.tierButtonTextFeatured]}>Subscribe</ThemedText>
+                          )}
+                        </LinearGradient>
+                      </Pressable>
+                    </View>
+
                   </View>
-                  <ThemedText style={styles.premiumTeaserTitle}>Unlock Advanced Stats</ThemedText>
-                  <ThemedText style={styles.premiumTeaserDescription}>
-                    View heatmaps, milestones, and premium badges
-                  </ThemedText>
-                </Pressable>
-              </Animated.View>
+                </Animated.View>
+              </>
             )}
           </>
         ) : (
@@ -776,5 +862,103 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: AppColors.textSecondary,
     textAlign: "center",
+  },
+  upgradeSection: {
+    marginTop: Spacing.xl,
+    marginBottom: Spacing["3xl"],
+  },
+  upgradeSectionTitle: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: AppColors.textPrimary,
+    textAlign: "center",
+    marginBottom: Spacing.md,
+  },
+  upgradeTiersRow: {
+    flexDirection: "row",
+    gap: Spacing.md,
+  },
+  upgradeTierCard: {
+    flex: 1,
+    borderRadius: BorderRadius.lg,
+    padding: Spacing.lg,
+    alignItems: "center",
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "rgba(212,168,67,0.18)",
+    ...Shadows.subtle,
+  },
+  upgradeTierCardFeatured: {
+    borderColor: AppColors.gold,
+    borderWidth: 2,
+    ...Shadows.goldGlow,
+  },
+  bestValueBadge: {
+    backgroundColor: AppColors.gold,
+    borderRadius: 10,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 2,
+    marginBottom: Spacing.sm,
+  },
+  bestValueText: {
+    fontSize: 10,
+    fontWeight: "700",
+    color: "#fff",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
+  tierPeriod: {
+    fontSize: 12,
+    fontWeight: "600",
+    textTransform: "uppercase",
+    letterSpacing: 1,
+    color: AppColors.textSecondary,
+    marginBottom: Spacing.xs,
+  },
+  tierPriceRow: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    marginBottom: Spacing.xs,
+  },
+  tierPrice: {
+    fontSize: 28,
+    fontWeight: "800",
+    color: AppColors.textPrimary,
+    lineHeight: 34,
+  },
+  tierPriceSuffix: {
+    fontSize: 13,
+    color: AppColors.textSecondary,
+    marginBottom: 4,
+    marginLeft: 2,
+  },
+  tierSavings: {
+    fontSize: 11,
+    color: AppColors.saffron,
+    fontWeight: "600",
+    marginBottom: Spacing.md,
+  },
+  tierButton: {
+    width: "100%",
+    borderRadius: BorderRadius.md,
+    overflow: "hidden",
+    marginTop: Spacing.sm,
+  },
+  tierButtonGradient: {
+    paddingVertical: Spacing.sm,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    borderColor: "rgba(212,168,67,0.3)",
+    minHeight: 36,
+  },
+  tierButtonText: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: AppColors.gold,
+  },
+  tierButtonTextFeatured: {
+    color: "#fff",
   },
 });

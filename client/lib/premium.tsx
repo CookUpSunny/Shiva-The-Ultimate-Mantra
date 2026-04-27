@@ -42,8 +42,8 @@ const PremiumContext = createContext<PremiumContextType>({
 });
 
 export const PREMIUM_PRICES = {
-  monthly: { amount: 10, label: "$10/month", description: "Monthly" },
-  annual: { amount: 80, label: "$80/year", description: "Annual", savings: "Save 33%" },
+  monthly: { amount: 4.99, label: "$4.99/mo", description: "Monthly" },
+  annual: { amount: 60, label: "$60/year", description: "Annual", savings: "Save 17%" },
   lifetime: { amount: 200, label: "$200 once", description: "Lifetime", savings: "Best Value" },
 };
 
