@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from "react";
 import { View, StyleSheet, Image, Pressable, Dimensions } from "react-native";
+import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
@@ -34,6 +35,7 @@ const TIMER_PRESETS = [
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 export default function MeditateScreen() {
+  const tabBarHeight = useBottomTabBarHeight();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [selectedDuration, setSelectedDuration] = useState<number | null>(null);
 
@@ -155,7 +157,8 @@ export default function MeditateScreen() {
         end={{ x: 0.7, y: 1 }}
       />
 
-      {/* Single centered column — all elements vertically centered on screen */}
+      {/* Top spacer pushes all content to lower portion of screen */}
+      <View style={styles.topSpacer} />
       <View style={styles.centerColumn}>
 
         {/* Logo */}
@@ -275,6 +278,7 @@ export default function MeditateScreen() {
         </View>
 
       </View>
+      <View style={{ height: tabBarHeight + Spacing.xl }} />
     </View>
   );
 }
@@ -284,10 +288,11 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#050508",
   },
-  centerColumn: {
+  topSpacer: {
     flex: 1,
+  },
+  centerColumn: {
     alignItems: "center",
-    justifyContent: "center",
     paddingHorizontal: Spacing.lg,
     gap: Spacing.md,
   },

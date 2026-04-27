@@ -2,7 +2,7 @@ import { Platform } from "react-native";
 import { NativeStackNavigationOptions } from "@react-navigation/native-stack";
 import { isLiquidGlassAvailable } from "expo-glass-effect";
 
-import { AppColors } from "@/constants/theme";
+import { useTheme } from "@/lib/theme-context";
 
 interface UseScreenOptionsParams {
   transparent?: boolean;
@@ -11,23 +11,25 @@ interface UseScreenOptionsParams {
 export function useScreenOptions({
   transparent = true,
 }: UseScreenOptionsParams = {}): NativeStackNavigationOptions {
+  const { isDark, colors } = useTheme();
+
   return {
     headerTitleAlign: "center",
     headerTransparent: transparent,
-    headerBlurEffect: "light",
-    headerTintColor: AppColors.textPrimary,
+    headerBlurEffect: isDark ? "dark" : "light",
+    headerTintColor: colors.headerTint,
     headerStyle: {
       backgroundColor: Platform.select({
         ios: undefined,
-        android: AppColors.background,
-        web: AppColors.background,
+        android: colors.headerBg,
+        web: colors.headerBg,
       }),
     },
     gestureEnabled: true,
     gestureDirection: "horizontal",
     fullScreenGestureEnabled: isLiquidGlassAvailable() ? false : true,
     contentStyle: {
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.background,
     },
   };
 }

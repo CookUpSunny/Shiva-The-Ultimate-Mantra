@@ -8,6 +8,7 @@ import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { AppStripeProvider } from "@/lib/stripe-provider";
 import { PremiumProvider } from "@/lib/premium";
+import { ThemeProvider, useTheme } from "@/lib/theme-context";
 import {
   useFonts,
   Cinzel_400Regular,
@@ -32,6 +33,16 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AppColors } from "@/constants/theme";
 
 SplashScreen.preventAutoHideAsync();
+
+function AppInner() {
+  const { isDark } = useTheme();
+  return (
+    <>
+      <RootStackNavigator />
+      <StatusBar style={isDark ? "light" : "dark"} />
+    </>
+  );
+}
 
 export default function App() {
   const [showSplash, setShowSplash] = useState(true);
@@ -86,10 +97,9 @@ export default function App() {
             <SplashScreenComponent onAnimationComplete={handleSplashComplete} />
           ) : (
             <NavigationContainer>
-              <RootStackNavigator />
+              <AppInner />
             </NavigationContainer>
           )}
-          <StatusBar style="dark" />
         </KeyboardProvider>
       </GestureHandlerRootView>
     </SafeAreaProvider>
@@ -98,17 +108,19 @@ export default function App() {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        {stripeKey ? (
-          <AppStripeProvider publishableKey={stripeKey}>
+        <ThemeProvider>
+          {stripeKey ? (
+            <AppStripeProvider publishableKey={stripeKey}>
+              <PremiumProvider>
+                {appContent}
+              </PremiumProvider>
+            </AppStripeProvider>
+          ) : (
             <PremiumProvider>
               {appContent}
             </PremiumProvider>
-          </AppStripeProvider>
-        ) : (
-          <PremiumProvider>
-            {appContent}
-          </PremiumProvider>
-        )}
+          )}
+        </ThemeProvider>
       </QueryClientProvider>
     </ErrorBoundary>
   );

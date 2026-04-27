@@ -15,6 +15,7 @@ import { ThemedText } from "@/components/ThemedText";
 import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
 import { getSettings, saveSettings, AppSettings } from "@/lib/storage";
 import { usePremium } from "@/lib/premium";
+import { useTheme } from "@/lib/theme-context";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 export default function SettingsScreen() {
@@ -22,6 +23,7 @@ export default function SettingsScreen() {
   const headerHeight = useHeaderHeight();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { isPremium } = usePremium();
+  const { isDark, colors, toggleTheme } = useTheme();
 
   const [settings, setSettings] = useState<AppSettings>({
     dailyReminderEnabled: false,
@@ -48,11 +50,11 @@ export default function SettingsScreen() {
 
   const handleReminderToggle = useCallback(async (value: boolean) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    
+
     if (value) {
       const { status } = await Notifications.requestPermissionsAsync();
       setNotificationPermission(status);
-      
+
       if (status !== "granted") {
         if (Platform.OS !== "web") {
           try {
@@ -64,11 +66,11 @@ export default function SettingsScreen() {
         return;
       }
     }
-    
+
     const newSettings = { ...settings, dailyReminderEnabled: value };
     setSettings(newSettings);
     await saveSettings(newSettings);
-    
+
     if (value) {
       await scheduleDailyReminder(settings.reminderTime);
     } else {
@@ -93,11 +95,16 @@ export default function SettingsScreen() {
     await saveSettings(newSettings);
   }, [settings, isPremium, navigation]);
 
+  const handleThemeToggle = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    toggleTheme();
+  }, [toggleTheme]);
+
   const scheduleDailyReminder = async (time: string) => {
     const [hours, minutes] = time.split(":").map(Number);
-    
+
     await Notifications.cancelAllScheduledNotificationsAsync();
-    
+
     await Notifications.scheduleNotificationAsync({
       content: {
         title: "Time for Meditation",
@@ -112,10 +119,14 @@ export default function SettingsScreen() {
     });
   };
 
+  const sectionTitleColor = { color: colors.sectionLabel };
+  const labelColor = { color: colors.textPrimary };
+  const descColor = { color: colors.textSecondary };
+
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <LinearGradient
-        colors={[AppColors.background, AppColors.backgroundDark, "#F0D89A"]}
+        colors={colors.backgroundGradient}
         style={StyleSheet.absoluteFill}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
@@ -131,17 +142,47 @@ export default function SettingsScreen() {
           },
         ]}
       >
+        {/* Appearance */}
         <View style={styles.section}>
-          <ThemedText style={styles.sectionTitle}>Notifications</ThemedText>
-          
-          <View style={styles.settingRow}>
+          <ThemedText style={[styles.sectionTitle, sectionTitleColor]}>Appearance</ThemedText>
+
+          <View style={[styles.settingRow, { backgroundColor: colors.surface }]}>
+            <View style={styles.settingInfo}>
+              <View style={[styles.settingIconContainer, { backgroundColor: isDark ? "rgba(123,95,255,0.15)" : "rgba(123,95,255,0.1)" }]}>
+                <Feather name={isDark ? "moon" : "sun"} size={20} color={isDark ? "#C4B0FF" : "#7B5FFF"} />
+              </View>
+              <View style={styles.settingText}>
+                <ThemedText style={[styles.settingLabel, labelColor]}>
+                  {isDark ? "Dark Mode" : "Light Mode"}
+                </ThemedText>
+                <ThemedText style={[styles.settingDescription, descColor]}>
+                  {isDark ? "Currently using dark theme" : "Currently using light theme"}
+                </ThemedText>
+              </View>
+            </View>
+            <Switch
+              value={isDark}
+              onValueChange={handleThemeToggle}
+              trackColor={{ false: "rgba(123,95,255,0.2)", true: "rgba(123,95,255,0.5)" }}
+              thumbColor={isDark ? "#C4B0FF" : "#f4f3f4"}
+              ios_backgroundColor="rgba(123,95,255,0.2)"
+              testID="toggle-dark-mode"
+            />
+          </View>
+        </View>
+
+        {/* Notifications */}
+        <View style={styles.section}>
+          <ThemedText style={[styles.sectionTitle, sectionTitleColor]}>Notifications</ThemedText>
+
+          <View style={[styles.settingRow, { backgroundColor: colors.surface }]}>
             <View style={styles.settingInfo}>
               <View style={styles.settingIconContainer}>
                 <Feather name="bell" size={20} color={AppColors.saffron} />
               </View>
               <View style={styles.settingText}>
-                <ThemedText style={styles.settingLabel}>Daily Reminder</ThemedText>
-                <ThemedText style={styles.settingDescription}>
+                <ThemedText style={[styles.settingLabel, labelColor]}>Daily Reminder</ThemedText>
+                <ThemedText style={[styles.settingDescription, descColor]}>
                   Get a gentle reminder to meditate
                 </ThemedText>
               </View>
@@ -157,25 +198,26 @@ export default function SettingsScreen() {
 
           {settings.dailyReminderEnabled ? (
             <View style={styles.timePickerContainer}>
-              <Feather name="clock" size={18} color={AppColors.textSecondary} />
-              <ThemedText style={styles.timeText}>
+              <Feather name="clock" size={18} color={colors.textSecondary} />
+              <ThemedText style={[styles.timeText, descColor]}>
                 Reminder at {settings.reminderTime}
               </ThemedText>
             </View>
           ) : null}
         </View>
 
+        {/* Audio */}
         <View style={styles.section}>
-          <ThemedText style={styles.sectionTitle}>Audio</ThemedText>
-          
-          <View style={styles.settingRowVertical}>
+          <ThemedText style={[styles.sectionTitle, sectionTitleColor]}>Audio</ThemedText>
+
+          <View style={[styles.settingRowVertical, { backgroundColor: colors.surface }]}>
             <View style={styles.settingInfo}>
               <View style={styles.settingIconContainer}>
                 <Feather name="volume-2" size={20} color={AppColors.saffron} />
               </View>
               <View style={styles.settingText}>
-                <ThemedText style={styles.settingLabel}>Mantra Volume</ThemedText>
-                <ThemedText style={styles.settingDescription}>
+                <ThemedText style={[styles.settingLabel, labelColor]}>Mantra Volume</ThemedText>
+                <ThemedText style={[styles.settingDescription, descColor]}>
                   {Math.round(settings.audioVolume * 100)}%
                 </ThemedText>
               </View>
@@ -193,17 +235,18 @@ export default function SettingsScreen() {
           </View>
         </View>
 
+        {/* Meditation */}
         <View style={styles.section}>
-          <ThemedText style={styles.sectionTitle}>Meditation</ThemedText>
+          <ThemedText style={[styles.sectionTitle, sectionTitleColor]}>Meditation</ThemedText>
 
-          <View style={styles.settingRow}>
+          <View style={[styles.settingRow, { backgroundColor: colors.surface }]}>
             <View style={styles.settingInfo}>
               <View style={[styles.settingIconContainer, { backgroundColor: "rgba(212, 168, 67, 0.15)" }]}>
                 <Feather name="sun" size={20} color={AppColors.gold} />
               </View>
               <View style={styles.settingText}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                  <ThemedText style={styles.settingLabel}>Sacred Mode</ThemedText>
+                  <ThemedText style={[styles.settingLabel, labelColor]}>Sacred Mode</ThemedText>
                   {isPremium ? null : (
                     <View style={styles.premiumBadge}>
                       <Feather name="lock" size={10} color={AppColors.gold} />
@@ -211,7 +254,7 @@ export default function SettingsScreen() {
                     </View>
                   )}
                 </View>
-                <ThemedText style={styles.settingDescription}>
+                <ThemedText style={[styles.settingDescription, descColor]}>
                   Minimal distraction-free meditation
                 </ThemedText>
               </View>
@@ -229,7 +272,7 @@ export default function SettingsScreen() {
         {isPremium ? null : (
           <View style={styles.section}>
             <Pressable
-              style={styles.goPremiumCard}
+              style={[styles.goPremiumCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
               onPress={() => navigation.navigate("Premium")}
               testID="button-go-premium"
             >
@@ -245,7 +288,7 @@ export default function SettingsScreen() {
                 </View>
                 <View style={styles.settingText}>
                   <ThemedText style={[styles.settingLabel, { color: AppColors.gold }]}>Go Premium</ThemedText>
-                  <ThemedText style={styles.settingDescription}>
+                  <ThemedText style={[styles.settingDescription, descColor]}>
                     Unlock Sacred Mode, Visual Packs, and more
                   </ThemedText>
                 </View>
@@ -255,14 +298,15 @@ export default function SettingsScreen() {
           </View>
         )}
 
+        {/* About */}
         <View style={styles.section}>
-          <ThemedText style={styles.sectionTitle}>About</ThemedText>
-          
-          <View style={styles.aboutCard}>
-            <ThemedText style={styles.aboutTitle}>Shiva Meditation</ThemedText>
-            <ThemedText style={styles.aboutVersion}>Version 1.0.0</ThemedText>
-            <ThemedText style={styles.aboutDescription}>
-              A sacred space for daily meditation practice, centered on the divine energy of Lord Shiva. 
+          <ThemedText style={[styles.sectionTitle, sectionTitleColor]}>About</ThemedText>
+
+          <View style={[styles.aboutCard, { backgroundColor: colors.surface }]}>
+            <ThemedText style={[styles.aboutTitle, labelColor]}>Shiva Meditation</ThemedText>
+            <ThemedText style={[styles.aboutVersion, descColor]}>Version 1.0.0</ThemedText>
+            <ThemedText style={[styles.aboutDescription, descColor]}>
+              A sacred space for daily meditation practice, centered on the divine energy of Lord Shiva.
               May your journey bring peace, clarity, and spiritual growth.
             </ThemedText>
             <ThemedText style={styles.aboutMantra}>Om Namah Shivaya</ThemedText>
@@ -276,7 +320,6 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: AppColors.background,
   },
   scrollView: {
     flex: 1,
@@ -290,7 +333,6 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 14,
     fontWeight: "600",
-    color: AppColors.saffron,
     textTransform: "uppercase",
     letterSpacing: 1,
     marginBottom: Spacing.lg,
@@ -299,13 +341,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: AppColors.surface,
     borderRadius: BorderRadius.lg,
     padding: Spacing.lg,
     ...Shadows.subtle,
   },
   settingRowVertical: {
-    backgroundColor: AppColors.surface,
     borderRadius: BorderRadius.lg,
     padding: Spacing.lg,
     ...Shadows.subtle,
@@ -330,11 +370,9 @@ const styles = StyleSheet.create({
   settingLabel: {
     fontSize: 16,
     fontWeight: "600",
-    color: AppColors.textPrimary,
   },
   settingDescription: {
     fontSize: 13,
-    color: AppColors.textSecondary,
     marginTop: 2,
   },
   timePickerContainer: {
@@ -346,7 +384,6 @@ const styles = StyleSheet.create({
   },
   timeText: {
     fontSize: 14,
-    color: AppColors.textSecondary,
   },
   slider: {
     width: "100%",
@@ -354,7 +391,6 @@ const styles = StyleSheet.create({
     marginTop: Spacing.md,
   },
   aboutCard: {
-    backgroundColor: AppColors.surface,
     borderRadius: BorderRadius.lg,
     padding: Spacing.xl,
     alignItems: "center",
@@ -363,17 +399,14 @@ const styles = StyleSheet.create({
   aboutTitle: {
     fontSize: 20,
     fontWeight: "700",
-    color: AppColors.textPrimary,
     marginBottom: Spacing.xs,
   },
   aboutVersion: {
     fontSize: 13,
-    color: AppColors.textSecondary,
     marginBottom: Spacing.lg,
   },
   aboutDescription: {
     fontSize: 14,
-    color: AppColors.textSecondary,
     textAlign: "center",
     lineHeight: 22,
     marginBottom: Spacing.lg,
@@ -402,10 +435,8 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   goPremiumCard: {
-    backgroundColor: AppColors.surface,
     borderRadius: BorderRadius.lg,
     borderWidth: 1,
-    borderColor: "rgba(212, 168, 67, 0.3)",
     overflow: "hidden",
   },
   goPremiumContent: {

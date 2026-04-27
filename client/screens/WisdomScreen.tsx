@@ -16,6 +16,7 @@ import * as Haptics from "expo-haptics";
 import { ThemedText } from "@/components/ThemedText";
 import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
 import { WISDOM_DATA, MANTRA_DATA, WisdomCard as WisdomCardType } from "@/lib/wisdom-data";
+import { useTheme } from "@/lib/theme-context";
 
 interface WisdomCardProps {
   card: WisdomCardType;
@@ -25,6 +26,7 @@ interface WisdomCardProps {
 function WisdomCard({ card, index }: WisdomCardProps) {
   const [expanded, setExpanded] = useState(false);
   const rotateValue = useSharedValue(0);
+  const { colors } = useTheme();
 
   const toggleExpanded = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -40,19 +42,19 @@ function WisdomCard({ card, index }: WisdomCardProps) {
     <Animated.View
       entering={FadeInDown.delay(100 + index * 80).duration(400)}
     >
-      <Pressable onPress={toggleExpanded} style={styles.wisdomCard}>
+      <Pressable onPress={toggleExpanded} style={[styles.wisdomCard, { backgroundColor: colors.surface }]}>
         <View style={styles.cardHeader}>
           <View style={styles.categoryBadge}>
             <ThemedText style={styles.categoryText}>{card.category}</ThemedText>
           </View>
           <Animated.View style={chevronStyle}>
-            <Feather name="chevron-down" size={20} color={AppColors.textSecondary} />
+            <Feather name="chevron-down" size={20} color={colors.textSecondary} />
           </Animated.View>
         </View>
 
-        <ThemedText style={styles.cardTitle}>{card.title}</ThemedText>
+        <ThemedText style={[styles.cardTitle, { color: colors.textPrimary }]}>{card.title}</ThemedText>
         
-        <ThemedText style={styles.cardExcerpt} numberOfLines={expanded ? undefined : 2}>
+        <ThemedText style={[styles.cardExcerpt, { color: colors.textSecondary }]} numberOfLines={expanded ? undefined : 2}>
           {expanded ? card.fullText : card.excerpt}
         </ThemedText>
 
@@ -66,6 +68,7 @@ function WisdomCard({ card, index }: WisdomCardProps) {
 
 function MantraSection() {
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
+  const { colors } = useTheme();
 
   const toggleSection = useCallback((section: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -73,7 +76,7 @@ function MantraSection() {
   }, []);
 
   return (
-    <Animated.View entering={FadeInDown.delay(50).duration(500)} style={styles.mantraContainer}>
+    <Animated.View entering={FadeInDown.delay(50).duration(500)} style={[styles.mantraContainer, { backgroundColor: colors.surface }]}>
       <LinearGradient
         colors={["rgba(212, 168, 67, 0.12)", "rgba(212, 168, 67, 0.03)", "transparent"]}
         style={styles.mantraGradient}
@@ -86,20 +89,20 @@ function MantraSection() {
         <ThemedText style={styles.mantraSectionLabel}>Shiva Mantra</ThemedText>
       </View>
 
-      <ThemedText style={styles.mantraTitle}>{MANTRA_DATA.title}</ThemedText>
-      <ThemedText style={styles.mantraSubtitle}>{MANTRA_DATA.subtitle}</ThemedText>
+      <ThemedText style={[styles.mantraTitle, { color: colors.textPrimary }]}>{MANTRA_DATA.title}</ThemedText>
+      <ThemedText style={[styles.mantraSubtitle, { color: colors.textSecondary }]}>{MANTRA_DATA.subtitle}</ThemedText>
 
       <View style={styles.sanskritBox}>
         <ThemedText style={styles.sanskritText}>{MANTRA_DATA.sanskrit}</ThemedText>
       </View>
 
       <View style={styles.transliterationBox}>
-        <ThemedText style={styles.transliterationLabel}>Transliteration</ThemedText>
-        <ThemedText style={styles.transliterationText}>{MANTRA_DATA.transliteration}</ThemedText>
+        <ThemedText style={[styles.transliterationLabel, { color: colors.textSecondary }]}>Transliteration</ThemedText>
+        <ThemedText style={[styles.transliterationText, { color: colors.textPrimary }]}>{MANTRA_DATA.transliteration}</ThemedText>
       </View>
 
       <View style={styles.meaningSection}>
-        <ThemedText style={styles.subSectionTitle}>Word-by-Word Meaning</ThemedText>
+        <ThemedText style={[styles.subSectionTitle, { color: colors.textPrimary }]}>Word-by-Word Meaning</ThemedText>
         {MANTRA_DATA.meaning.map((verse, i) => (
           <View key={i} style={styles.meaningRow}>
             <ThemedText style={styles.meaningLabel}>{verse.label}</ThemedText>
@@ -145,6 +148,7 @@ interface CollapsibleListProps {
 
 function CollapsibleList({ title, icon, items, expanded, onToggle }: CollapsibleListProps) {
   const rotateValue = useSharedValue(expanded ? 1 : 0);
+  const { colors } = useTheme();
 
   React.useEffect(() => {
     rotateValue.value = withTiming(expanded ? 1 : 0, { duration: 200 });
@@ -161,10 +165,10 @@ function CollapsibleList({ title, icon, items, expanded, onToggle }: Collapsible
           <View style={styles.collapsibleIconContainer}>
             <Feather name={icon} size={16} color={AppColors.saffron} />
           </View>
-          <ThemedText style={styles.collapsibleTitle}>{title}</ThemedText>
+          <ThemedText style={[styles.collapsibleTitle, { color: colors.textPrimary }]}>{title}</ThemedText>
         </View>
         <Animated.View style={chevronStyle}>
-          <Feather name="chevron-down" size={18} color={AppColors.textSecondary} />
+          <Feather name="chevron-down" size={18} color={colors.textSecondary} />
         </Animated.View>
       </Pressable>
       {expanded ? (
@@ -172,7 +176,7 @@ function CollapsibleList({ title, icon, items, expanded, onToggle }: Collapsible
           {items.map((item, i) => (
             <View key={i} style={styles.bulletRow}>
               <View style={styles.bullet} />
-              <ThemedText style={styles.bulletText}>{item}</ThemedText>
+              <ThemedText style={[styles.bulletText, { color: colors.textSecondary }]}>{item}</ThemedText>
             </View>
           ))}
         </View>
@@ -185,11 +189,12 @@ export default function WisdomScreen() {
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const tabBarHeight = useBottomTabBarHeight();
+  const { colors } = useTheme();
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <LinearGradient
-        colors={[AppColors.background, AppColors.backgroundDark, "#F0D89A"]}
+        colors={colors.backgroundGradient}
         style={StyleSheet.absoluteFill}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
@@ -208,15 +213,15 @@ export default function WisdomScreen() {
         showsVerticalScrollIndicator={false}
       >
         <Animated.View entering={FadeInDown.delay(50).duration(400)}>
-          <ThemedText style={styles.pageTitle}>Sacred Wisdom</ThemedText>
-          <ThemedText style={styles.pageSubtitle}>
+          <ThemedText style={[styles.pageTitle, { color: colors.textPrimary }]}>Sacred Wisdom</ThemedText>
+          <ThemedText style={[styles.pageSubtitle, { color: colors.textSecondary }]}>
             Deepen your understanding of Lord Shiva and meditation practice
           </ThemedText>
         </Animated.View>
 
         <MantraSection />
 
-        <ThemedText style={styles.insightsSectionTitle}>Spiritual Insights</ThemedText>
+        <ThemedText style={[styles.insightsSectionTitle, { color: colors.textPrimary }]}>Spiritual Insights</ThemedText>
 
         {WISDOM_DATA.length > 0 ? (
           <View style={styles.cardsList}>
