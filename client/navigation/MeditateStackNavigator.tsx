@@ -53,7 +53,7 @@ function SettingsButton() {
         onPress={() => navigation.navigate("Settings")}
         style={{ padding: 8 }}
       >
-        <Feather name="settings" size={22} color={AppColors.warmBrown} />
+        <Feather name="settings" size={22} color="rgba(255,255,255,0.85)" />
       </Pressable>
     </View>
   );
@@ -100,6 +100,9 @@ export default function MeditateStackNavigator() {
         options={{
           headerTitle: () => <HeaderTitle title="Shiva Meditation" />,
           headerRight: () => <SettingsButton />,
+          headerBlurEffect: "dark",
+          headerTintColor: "#FFFFFF",
+          contentStyle: { backgroundColor: "#050508" },
         }}
       />
     </Stack.Navigator>

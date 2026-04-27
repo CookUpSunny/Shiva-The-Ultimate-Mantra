@@ -115,10 +115,10 @@ export default function MeditateScreen() {
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={[AppColors.background, AppColors.backgroundDark, "#F0D89A"]}
+        colors={["#050508", "#0A0A14", "#0F0A1E", "#180C28"]}
         style={StyleSheet.absoluteFill}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
+        start={{ x: 0.3, y: 0 }}
+        end={{ x: 0.7, y: 1 }}
       />
 
       <ScrollView
@@ -126,7 +126,7 @@ export default function MeditateScreen() {
         contentContainerStyle={[
           styles.content,
           {
-            paddingTop: headerHeight + Spacing.xl,
+            paddingTop: headerHeight + Spacing["4xl"] + 40,
             paddingBottom: tabBarHeight + Spacing["3xl"],
           },
         ]}
@@ -209,7 +209,7 @@ export default function MeditateScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: AppColors.background,
+    backgroundColor: "#050508",
   },
   scrollView: {
     flex: 1,
@@ -264,14 +264,17 @@ const styles = StyleSheet.create({
   mantraText: {
     fontSize: 26,
     fontWeight: "700",
-    color: AppColors.textPrimary,
+    color: "#FFFFFF",
     textAlign: "center",
     marginBottom: Spacing.sm,
     letterSpacing: 1,
+    textShadowColor: "rgba(212, 168, 67, 0.5)",
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 12,
   },
   subtitleText: {
     fontSize: 16,
-    color: AppColors.textSecondary,
+    color: "rgba(255,255,255,0.6)",
     textAlign: "center",
     marginBottom: Spacing["4xl"],
     fontStyle: "italic",
@@ -312,7 +315,7 @@ const styles = StyleSheet.create({
   },
   durationLabel: {
     fontSize: 14,
-    color: AppColors.textSecondary,
+    color: "rgba(255,255,255,0.55)",
     marginBottom: Spacing.lg,
   },
   presetsContainer: {
@@ -352,12 +355,12 @@ const styles = StyleSheet.create({
   },
   presetText: {
     fontSize: 15,
-    color: AppColors.textSecondary,
+    color: "rgba(255,255,255,0.75)",
     fontWeight: "500",
     textAlign: "center",
   },
   presetTextSelected: {
-    color: AppColors.saffron,
+    color: "#FFD580",
     fontWeight: "700",
   },
 });

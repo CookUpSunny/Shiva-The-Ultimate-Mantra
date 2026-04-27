@@ -22,16 +22,16 @@ export default function MainTabNavigator() {
     <Tab.Navigator
       initialRouteName="MeditateTab"
       screenOptions={{
-        tabBarActiveTintColor: AppColors.saffron,
-        tabBarInactiveTintColor: AppColors.textSecondary,
+        tabBarActiveTintColor: "#FFD580",
+        tabBarInactiveTintColor: "rgba(255,255,255,0.45)",
         tabBarStyle: {
           position: "absolute",
           backgroundColor: Platform.select({
-            ios: "rgba(253, 245, 230, 0.85)",
-            android: AppColors.background,
+            ios: "transparent",
+            android: "rgba(8, 8, 16, 0.92)",
           }),
           borderTopWidth: 1,
-          borderTopColor: AppColors.border,
+          borderTopColor: "rgba(255,255,255,0.08)",
           elevation: 0,
           paddingBottom: 16,
           paddingTop: 8,
@@ -40,8 +40,8 @@ export default function MainTabNavigator() {
         tabBarBackground: () =>
           Platform.OS === "ios" ? (
             <BlurView
-              intensity={80}
-              tint="light"
+              intensity={60}
+              tint="dark"
               style={StyleSheet.absoluteFill}
             />
           ) : null,
