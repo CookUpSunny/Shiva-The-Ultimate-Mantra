@@ -23,7 +23,7 @@ export default function MainTabNavigator() {
       initialRouteName="MeditateTab"
       screenOptions={{
         tabBarActiveTintColor: "#FFD580",
-        tabBarInactiveTintColor: "rgba(255,255,255,0.45)",
+        tabBarInactiveTintColor: "rgba(255,255,255,0.72)",
         tabBarStyle: {
           position: "absolute",
           backgroundColor: Platform.select({
