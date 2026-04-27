@@ -40,9 +40,9 @@ export default function SplashScreen({ onAnimationComplete }: SplashScreenProps)
     // Fade image in quickly
     imageOpacity.value = withTiming(1, { duration: 1200, easing: Easing.out(Easing.cubic) });
 
-    // Slow Ken Burns until 3s, then hyper-zoom blast
+    // Slow Ken Burns until 6s, then hyper-zoom blast
     imageScale.value = withSequence(
-      withTiming(1.0, { duration: 3000, easing: Easing.out(Easing.quad) }),
+      withTiming(1.0, { duration: 6000, easing: Easing.out(Easing.quad) }),
       withTiming(5.5, { duration: 480, easing: Easing.in(Easing.cubic) })
     );
 
@@ -70,9 +70,9 @@ export default function SplashScreen({ onAnimationComplete }: SplashScreenProps)
       )
     );
 
-    // At 3s: fade everything out as the zoom rockets in
+    // At 6s: fade everything out as the zoom rockets in
     fadeOut.value = withDelay(
-      3000,
+      6000,
       withTiming(0, { duration: 480, easing: Easing.in(Easing.cubic) }, () => {
         runOnJS(completeAnimation)();
       })
