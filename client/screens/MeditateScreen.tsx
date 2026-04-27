@@ -6,6 +6,7 @@ import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
+import { BlurView } from "expo-blur";
 import { Feather } from "@expo/vector-icons";
 import Animated, {
   useSharedValue,
@@ -39,15 +40,39 @@ export default function MeditateScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const [selectedDuration, setSelectedDuration] = useState<number | null>(null);
-  
+
   const playButtonScale = useSharedValue(1);
   const glowScale = useSharedValue(1);
+  const ringRotation = useSharedValue(0);
+  const ring2Rotation = useSharedValue(0);
+  const floatY = useSharedValue(0);
 
   React.useEffect(() => {
     glowScale.value = withRepeat(
       withSequence(
-        withTiming(1.15, { duration: 2000, easing: Easing.inOut(Easing.ease) }),
-        withTiming(1, { duration: 2000, easing: Easing.inOut(Easing.ease) })
+        withTiming(1.18, { duration: 2500, easing: Easing.inOut(Easing.ease) }),
+        withTiming(1, { duration: 2500, easing: Easing.inOut(Easing.ease) })
+      ),
+      -1,
+      true
+    );
+
+    ringRotation.value = withRepeat(
+      withTiming(360, { duration: 9000, easing: Easing.linear }),
+      -1,
+      false
+    );
+
+    ring2Rotation.value = withRepeat(
+      withTiming(-360, { duration: 13000, easing: Easing.linear }),
+      -1,
+      false
+    );
+
+    floatY.value = withRepeat(
+      withSequence(
+        withTiming(-8, { duration: 3000, easing: Easing.inOut(Easing.ease) }),
+        withTiming(0, { duration: 3000, easing: Easing.inOut(Easing.ease) })
       ),
       -1,
       true
@@ -72,13 +97,20 @@ export default function MeditateScreen() {
     transform: [{ scale: glowScale.value }],
   }));
 
-  const handlePressIn = () => {
-    playButtonScale.value = withSpring(0.95);
-  };
+  const ringAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${ringRotation.value}deg` }],
+  }));
 
-  const handlePressOut = () => {
-    playButtonScale.value = withSpring(1);
-  };
+  const ring2AnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${ring2Rotation.value}deg` }],
+  }));
+
+  const floatAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: floatY.value }],
+  }));
+
+  const handlePressIn = () => { playButtonScale.value = withSpring(0.95); };
+  const handlePressOut = () => { playButtonScale.value = withSpring(1); };
 
   return (
     <View style={styles.container}>
@@ -101,14 +133,16 @@ export default function MeditateScreen() {
         scrollIndicatorInsets={{ bottom: insets.bottom }}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.symbolContainer}>
+        <Animated.View style={[styles.symbolContainer, floatAnimatedStyle]}>
           <Animated.View style={[styles.glowCircle, glowAnimatedStyle]} />
+          <Animated.View style={[styles.orbitRing, ringAnimatedStyle]} />
+          <Animated.View style={[styles.orbitRing2, ring2AnimatedStyle]} />
           <Image
             source={require("../assets/shiva-symbol.png")}
             style={styles.shivaSymbol}
             resizeMode="contain"
           />
-        </View>
+        </Animated.View>
 
         <ThemedText style={styles.mantraText}>Shiva Meditation</ThemedText>
         <ThemedText style={styles.subtitleText}>
@@ -122,15 +156,18 @@ export default function MeditateScreen() {
           style={[styles.playButton, playButtonAnimatedStyle]}
           testID="button-play-mantra"
         >
-          <LinearGradient
-            colors={[AppColors.saffron, "#D46A15"]}
-            style={styles.playButtonGradient}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-          >
-            <Feather name="play" size={32} color="#FFFFFF" style={styles.playIcon} />
-            <ThemedText style={styles.playButtonText}>Play Mantra</ThemedText>
-          </LinearGradient>
+          <BlurView intensity={30} tint="light" style={styles.playButtonBlur}>
+            <View style={styles.playButtonInner}>
+              <LinearGradient
+                colors={["rgba(232, 117, 26, 0.85)", "rgba(212, 106, 21, 0.9)"]}
+                style={StyleSheet.absoluteFill}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+              />
+              <Feather name="play" size={28} color="#FFFFFF" style={styles.playIcon} />
+              <ThemedText style={styles.playButtonText}>Play Mantra</ThemedText>
+            </View>
+          </BlurView>
         </AnimatedPressable>
 
         <ThemedText style={styles.durationLabel}>
@@ -138,26 +175,31 @@ export default function MeditateScreen() {
         </ThemedText>
 
         <View style={styles.presetsContainer}>
-          {TIMER_PRESETS.map((preset) => (
-            <Pressable
-              key={preset.value}
-              onPress={() => handlePresetPress(preset.value)}
-              style={[
-                styles.presetChip,
-                selectedDuration === preset.value ? styles.presetChipSelected : null,
-              ]}
-              testID={`button-duration-${preset.value}`}
-            >
-              <ThemedText
-                style={[
-                  styles.presetText,
-                  selectedDuration === preset.value ? styles.presetTextSelected : null,
-                ]}
-              >
-                {preset.label}
-              </ThemedText>
-            </Pressable>
-          ))}
+          {TIMER_PRESETS.map((preset, index) => {
+            const isSelected = selectedDuration === preset.value;
+            const diagonalOffset = (index - 2) * 18;
+            return (
+              <View key={preset.value} style={[styles.presetRow, { marginLeft: diagonalOffset > 0 ? diagonalOffset : 0, marginRight: diagonalOffset < 0 ? -diagonalOffset : 0 }]}>
+                <Pressable
+                  onPress={() => handlePresetPress(preset.value)}
+                  style={styles.presetChipWrapper}
+                  testID={`button-duration-${preset.value}`}
+                >
+                  <BlurView
+                    intensity={isSelected ? 50 : 30}
+                    tint="light"
+                    style={[styles.presetChipBlur, isSelected ? styles.presetChipSelected : null]}
+                  >
+                    <View style={[styles.presetChipInner, isSelected ? styles.presetChipInnerSelected : null]}>
+                      <ThemedText style={[styles.presetText, isSelected ? styles.presetTextSelected : null]}>
+                        {preset.label}
+                      </ThemedText>
+                    </View>
+                  </BlurView>
+                </Pressable>
+              </View>
+            );
+          })}
         </View>
       </ScrollView>
     </View>
@@ -189,12 +231,30 @@ const styles = StyleSheet.create({
     height: 220,
     borderRadius: 110,
     backgroundColor: AppColors.gold,
-    opacity: 0.35,
+    opacity: 0.3,
     shadowColor: AppColors.gold,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.6,
     shadowRadius: 40,
     elevation: 20,
+  },
+  orbitRing: {
+    position: "absolute",
+    width: 210,
+    height: 210,
+    borderRadius: 105,
+    borderWidth: 1.5,
+    borderColor: "rgba(212, 168, 67, 0.45)",
+    borderStyle: "dashed",
+  },
+  orbitRing2: {
+    position: "absolute",
+    width: 240,
+    height: 240,
+    borderRadius: 120,
+    borderWidth: 1,
+    borderColor: "rgba(232, 117, 26, 0.25)",
+    borderStyle: "dashed",
   },
   shivaSymbol: {
     width: 160,
@@ -217,17 +277,28 @@ const styles = StyleSheet.create({
     fontStyle: "italic",
   },
   playButton: {
-    borderRadius: BorderRadius.full,
+    borderRadius: 40,
     overflow: "hidden",
-    ...Shadows.saffronGlow,
     marginBottom: Spacing["2xl"],
+    borderWidth: 1.5,
+    borderColor: "rgba(255, 255, 255, 0.5)",
+    shadowColor: AppColors.saffron,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 16,
+    elevation: 10,
   },
-  playButtonGradient: {
+  playButtonBlur: {
+    borderRadius: 40,
+    overflow: "hidden",
+  },
+  playButtonInner: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: Spacing.lg,
     paddingHorizontal: Spacing["4xl"],
+    overflow: "hidden",
   },
   playIcon: {
     marginRight: Spacing.sm,
@@ -245,31 +316,48 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.lg,
   },
   presetsContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "center",
+    width: "100%",
+    alignItems: "center",
     gap: Spacing.sm,
   },
-  presetChip: {
-    paddingVertical: Spacing.sm,
-    paddingHorizontal: Spacing.lg,
-    borderRadius: BorderRadius.full,
-    backgroundColor: AppColors.surface,
-    borderWidth: 1.5,
-    borderColor: AppColors.border,
-    ...Shadows.subtle,
+  presetRow: {
+    width: "100%",
+    alignItems: "center",
+  },
+  presetChipWrapper: {
+    borderRadius: 28,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.45)",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  presetChipBlur: {
+    borderRadius: 28,
   },
   presetChipSelected: {
-    backgroundColor: "rgba(232, 117, 26, 0.12)",
-    borderColor: AppColors.saffron,
+    borderWidth: 0,
+  },
+  presetChipInner: {
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing["2xl"],
+    backgroundColor: "rgba(255, 255, 255, 0.22)",
+    borderRadius: 28,
+  },
+  presetChipInnerSelected: {
+    backgroundColor: "rgba(232, 117, 26, 0.18)",
   },
   presetText: {
-    fontSize: 14,
+    fontSize: 15,
     color: AppColors.textSecondary,
     fontWeight: "500",
+    textAlign: "center",
   },
   presetTextSelected: {
     color: AppColors.saffron,
-    fontWeight: "600",
+    fontWeight: "700",
   },
 });

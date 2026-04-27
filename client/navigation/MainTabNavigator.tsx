@@ -33,9 +33,9 @@ export default function MainTabNavigator() {
           borderTopWidth: 1,
           borderTopColor: AppColors.border,
           elevation: 0,
-          paddingBottom: 8,
-          paddingTop: 4,
-          height: 60,
+          paddingBottom: 16,
+          paddingTop: 8,
+          height: 80,
         },
         tabBarBackground: () =>
           Platform.OS === "ios" ? (
