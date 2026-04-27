@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from "react";
-import { View, StyleSheet, Image, Pressable, ScrollView } from "react-native";
+import { View, StyleSheet, Image, Pressable, ScrollView, Dimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useNavigation } from "@react-navigation/native";
@@ -7,6 +7,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
 import { BlurView } from "expo-blur";
 import { Feather } from "@expo/vector-icons";
+import MaskedView from "@react-native-masked-view/masked-view";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -19,8 +20,10 @@ import Animated, {
 import * as Haptics from "expo-haptics";
 
 import { ThemedText } from "@/components/ThemedText";
-import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
+import { AppColors, Spacing, BorderRadius } from "@/constants/theme";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
+
+const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
 const TIMER_PRESETS = [
   { label: "5 min", value: 5 },
@@ -44,6 +47,8 @@ export default function MeditateScreen() {
   const ringRotation = useSharedValue(0);
   const ring2Rotation = useSharedValue(0);
   const floatY = useSharedValue(0);
+  const swirlRotation = useSharedValue(0);
+  const shimmerX = useSharedValue(-SCREEN_WIDTH);
 
   React.useEffect(() => {
     glowScale.value = withRepeat(
@@ -75,6 +80,20 @@ export default function MeditateScreen() {
       -1,
       true
     );
+
+    swirlRotation.value = withRepeat(
+      withTiming(360, { duration: 2800, easing: Easing.linear }),
+      -1,
+      false
+    );
+
+    const runShimmer = () => {
+      shimmerX.value = -SCREEN_WIDTH;
+      shimmerX.value = withTiming(SCREEN_WIDTH, { duration: 1800, easing: Easing.inOut(Easing.ease) });
+    };
+    runShimmer();
+    const shimmerInterval = setInterval(runShimmer, 3500);
+    return () => clearInterval(shimmerInterval);
   }, []);
 
   const handlePlayPress = useCallback(() => {
@@ -105,6 +124,14 @@ export default function MeditateScreen() {
 
   const floatAnimatedStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: floatY.value }],
+  }));
+
+  const swirlStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${swirlRotation.value}deg` }],
+  }));
+
+  const shimmerStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: shimmerX.value }],
   }));
 
   const handlePressIn = () => { playButtonScale.value = withSpring(0.95); };
@@ -142,10 +169,36 @@ export default function MeditateScreen() {
           />
         </Animated.View>
 
-        <ThemedText style={styles.mantraText}>Shiva Meditation</ThemedText>
         <ThemedText style={styles.subtitleText}>
           Begin your sacred journey
         </ThemedText>
+
+        <View style={styles.metallicTitleWrapper}>
+          <MaskedView
+            style={styles.maskedView}
+            maskElement={
+              <View style={styles.maskContainer}>
+                <ThemedText style={styles.mantraTextMask}>Shiva Meditation</ThemedText>
+              </View>
+            }
+          >
+            <LinearGradient
+              colors={["#8A8A9A", "#FFFFFF", "#D4A843", "#FFFFFF", "#C0C0D8", "#FFE5A0", "#FFFFFF", "#9090AA"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.mantraGradient}
+            />
+          </MaskedView>
+          <Animated.View style={[styles.shimmerOverlay, shimmerStyle]} pointerEvents="none">
+            <LinearGradient
+              colors={["transparent", "rgba(255,255,255,0.55)", "transparent"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={StyleSheet.absoluteFill}
+            />
+          </Animated.View>
+          <View style={styles.metallicGlowBack} pointerEvents="none" />
+        </View>
 
         <AnimatedPressable
           onPress={handlePlayPress}
@@ -154,14 +207,30 @@ export default function MeditateScreen() {
           style={[styles.playButton, playButtonAnimatedStyle]}
           testID="button-play-mantra"
         >
-          <BlurView intensity={30} tint="light" style={styles.playButtonBlur}>
+          <BlurView intensity={20} tint="dark" style={styles.playButtonBlur}>
             <View style={styles.playButtonInner}>
               <LinearGradient
-                colors={["rgba(100, 60, 220, 0.9)", "rgba(60, 100, 255, 0.92)", "rgba(130, 80, 255, 0.88)"]}
+                colors={["#3A1A88", "#1A3AAA", "#5A20CC"]}
                 style={StyleSheet.absoluteFill}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
               />
+              <Animated.View style={[styles.swirlContainer, swirlStyle]}>
+                <LinearGradient
+                  colors={["transparent", "rgba(160,120,255,0.55)", "rgba(100,180,255,0.45)", "transparent", "rgba(200,160,255,0.3)", "transparent"]}
+                  style={styles.swirlGradient}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                />
+              </Animated.View>
+              <Animated.View style={[styles.swirlContainer2, { transform: [{ rotate: `${swirlRotation.value * 0.6}deg` }] }]}>
+                <LinearGradient
+                  colors={["transparent", "rgba(80,140,255,0.35)", "transparent", "rgba(180,100,255,0.3)", "transparent"]}
+                  style={styles.swirlGradient}
+                  start={{ x: 1, y: 0 }}
+                  end={{ x: 0, y: 1 }}
+                />
+              </Animated.View>
               <Feather name="play" size={28} color="#FFFFFF" style={styles.playIcon} />
               <ThemedText style={styles.playButtonText}>Play Mantra</ThemedText>
             </View>
@@ -253,23 +322,63 @@ const styles = StyleSheet.create({
     height: 160,
     borderRadius: 80,
   },
-  mantraText: {
-    fontSize: 26,
-    fontWeight: "700",
-    color: "#FFFFFF",
-    textAlign: "center",
-    marginBottom: Spacing.sm,
-    letterSpacing: 1,
-    textShadowColor: "rgba(212, 168, 67, 0.5)",
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 12,
-  },
   subtitleText: {
-    fontSize: 16,
-    color: "rgba(255,255,255,0.6)",
+    fontSize: 15,
+    color: "rgba(255,255,255,0.5)",
     textAlign: "center",
-    marginBottom: Spacing["4xl"],
+    marginBottom: Spacing["2xl"],
     fontStyle: "italic",
+    letterSpacing: 0.5,
+  },
+  metallicTitleWrapper: {
+    alignItems: "center",
+    marginBottom: Spacing.lg,
+    position: "relative",
+  },
+  maskedView: {
+    height: 52,
+    width: SCREEN_WIDTH - Spacing.lg * 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  maskContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "transparent",
+  },
+  mantraTextMask: {
+    fontSize: 32,
+    fontWeight: "800",
+    textAlign: "center",
+    letterSpacing: 2,
+    color: "#FFFFFF",
+  },
+  mantraGradient: {
+    width: SCREEN_WIDTH - Spacing.lg * 2,
+    height: 52,
+  },
+  shimmerOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    width: 80,
+  },
+  metallicGlowBack: {
+    position: "absolute",
+    top: 8,
+    left: "10%",
+    right: "10%",
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: "rgba(212, 168, 67, 0.18)",
+    shadowColor: "#D4A843",
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.6,
+    shadowRadius: 16,
+    elevation: 0,
   },
   playButton: {
     borderRadius: 40,
@@ -294,16 +403,37 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.lg,
     paddingHorizontal: Spacing["4xl"],
     overflow: "hidden",
+    position: "relative",
+  },
+  swirlContainer: {
+    position: "absolute",
+    width: 300,
+    height: 300,
+    top: -100,
+    left: -80,
+  },
+  swirlContainer2: {
+    position: "absolute",
+    width: 300,
+    height: 300,
+    top: -100,
+    left: -80,
+  },
+  swirlGradient: {
+    width: 300,
+    height: 300,
   },
   playIcon: {
     marginRight: Spacing.sm,
     marginLeft: -4,
+    zIndex: 2,
   },
   playButtonText: {
     fontSize: 18,
     fontWeight: "700",
     color: "#FFFFFF",
     letterSpacing: 0.5,
+    zIndex: 2,
   },
   durationLabel: {
     fontSize: 14,
@@ -343,7 +473,7 @@ const styles = StyleSheet.create({
     borderRadius: 28,
   },
   presetChipInnerSelected: {
-    backgroundColor: "rgba(232, 117, 26, 0.18)",
+    backgroundColor: "rgba(123, 95, 255, 0.25)",
   },
   presetText: {
     fontSize: 15,
@@ -352,7 +482,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   presetTextSelected: {
-    color: "#FFD580",
+    color: "#C4B0FF",
     fontWeight: "700",
   },
 });
