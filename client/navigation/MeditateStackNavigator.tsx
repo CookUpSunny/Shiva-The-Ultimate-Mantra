@@ -100,8 +100,10 @@ export default function MeditateStackNavigator() {
         options={{
           headerTitle: () => <HeaderTitle title="Shiva Meditation" />,
           headerRight: () => <SettingsButton />,
-          headerBlurEffect: "dark",
+          headerTransparent: false,
+          headerStyle: { backgroundColor: "rgb(12, 12, 22)" },
           headerTintColor: "#FFFFFF",
+          headerShadowVisible: false,
           contentStyle: { backgroundColor: "#050508" },
         }}
       />
