@@ -145,7 +145,7 @@ export default function MeditateScreen() {
         {RAY_ANGLES.map((angle) => (
           <View key={`r1-${angle}`} style={[styles.rayWrapper, { transform: [{ rotate: `${angle}deg` }] }]}>
             <LinearGradient
-              colors={["transparent", "rgba(123,85,255,0.04)", "rgba(160,120,255,0.09)", "rgba(200,170,255,0.05)", "transparent"]}
+              colors={["transparent", "rgba(140,100,255,0.14)", "rgba(180,140,255,0.28)", "rgba(220,190,255,0.16)", "transparent"]}
               start={{ x: 0, y: 0 }}
               end={{ x: 0, y: 1 }}
               style={[styles.ray]}
@@ -159,7 +159,7 @@ export default function MeditateScreen() {
         {RAY_ANGLES.map((angle) => (
           <View key={`r2-${angle}`} style={[styles.rayWrapper, { transform: [{ rotate: `${angle + 10}deg` }] }]}>
             <LinearGradient
-              colors={["transparent", "rgba(80,60,200,0.03)", "rgba(100,180,255,0.06)", "rgba(80,60,200,0.03)", "transparent"]}
+              colors={["transparent", "rgba(90,70,220,0.10)", "rgba(120,200,255,0.20)", "rgba(90,70,220,0.10)", "transparent"]}
               start={{ x: 0, y: 0 }}
               end={{ x: 0, y: 1 }}
               style={[styles.ray]}
