@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
+import { BlurView } from "expo-blur";
 import { Feather } from "@expo/vector-icons";
 import { Audio } from "expo-av";
 import { useStripePayment } from "@/lib/stripe-provider";
@@ -490,35 +491,41 @@ export default function ActiveMeditationScreen() {
             </View>
           </View>
 
-          <View style={styles.lyricsToggleRow}>
-          <Pressable
-            onPress={() => { Haptics.selectionAsync(); setLyricsLanguage("hindi"); }}
-            style={[styles.lyricsTab, lyricsLanguage === "hindi" ? styles.lyricsTabActive : null]}
-            testID="button-hindi-lyrics"
-          >
-            <ThemedText style={[styles.lyricsTabText, lyricsLanguage === "hindi" ? styles.lyricsTabTextActive : null]}>
-              Hindi Lyrics
-            </ThemedText>
-          </Pressable>
-          <Pressable
-            onPress={() => { Haptics.selectionAsync(); setLyricsLanguage("english"); }}
-            style={[styles.lyricsTab, lyricsLanguage === "english" ? styles.lyricsTabActive : null]}
-            testID="button-english-lyrics"
-          >
-            <ThemedText style={[styles.lyricsTabText, lyricsLanguage === "english" ? styles.lyricsTabTextActive : null]}>
-              English Lyrics
-            </ThemedText>
+          <BlurView intensity={40} tint="light" style={styles.lyricsGlassCard}>
+            <View style={styles.lyricsGlassInner}>
+              <View style={styles.lyricsToggleRow}>
+                <Pressable
+                  onPress={() => { Haptics.selectionAsync(); setLyricsLanguage("hindi"); }}
+                  style={[styles.lyricsTab, lyricsLanguage === "hindi" ? styles.lyricsTabActive : null]}
+                  testID="button-hindi-lyrics"
+                >
+                  <ThemedText style={[styles.lyricsTabText, lyricsLanguage === "hindi" ? styles.lyricsTabTextActive : null]}>
+                    Hindi Lyrics
+                  </ThemedText>
+                </Pressable>
+                <Pressable
+                  onPress={() => { Haptics.selectionAsync(); setLyricsLanguage("english"); }}
+                  style={[styles.lyricsTab, lyricsLanguage === "english" ? styles.lyricsTabActive : null]}
+                  testID="button-english-lyrics"
+                >
+                  <ThemedText style={[styles.lyricsTabText, lyricsLanguage === "english" ? styles.lyricsTabTextActive : null]}>
+                    English Lyrics
+                  </ThemedText>
+                </Pressable>
+              </View>
+
+              <ThemedText style={styles.lyricsText}>
+                {lyricsLanguage === "hindi" ? MANTRA_HINDI : MANTRA_ENGLISH}
+              </ThemedText>
+            </View>
+          </BlurView>
+
+          <Pressable onPress={handleClose} style={styles.endButton} testID="button-end-session">
+            <BlurView intensity={30} tint="light" style={styles.endButtonBlur}>
+              <ThemedText style={styles.endButtonText}>End Session</ThemedText>
+            </BlurView>
           </Pressable>
         </View>
-
-        <ThemedText style={styles.lyricsText}>
-          {lyricsLanguage === "hindi" ? MANTRA_HINDI : MANTRA_ENGLISH}
-        </ThemedText>
-
-        <Pressable onPress={handleClose} style={styles.endButton} testID="button-end-session">
-          <ThemedText style={styles.endButtonText}>End Session</ThemedText>
-        </Pressable>
-      </View>
       )}
 
       <Modal
@@ -771,27 +778,45 @@ const styles = StyleSheet.create({
     textShadowRadius: 4,
   },
   bottomPanel: {
-    backgroundColor: "rgba(253, 245, 230, 0.92)",
-    borderTopLeftRadius: BorderRadius.lg,
-    borderTopRightRadius: BorderRadius.lg,
+    backgroundColor: "transparent",
     paddingTop: Spacing.lg,
     paddingHorizontal: Spacing.xl,
+  },
+  lyricsGlassCard: {
+    borderRadius: 24,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.45)",
+    marginBottom: Spacing.md,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 16,
+    elevation: 8,
+  },
+  lyricsGlassInner: {
+    backgroundColor: "rgba(255, 255, 255, 0.18)",
+    paddingHorizontal: Spacing.lg,
+    paddingTop: Spacing.md,
+    paddingBottom: Spacing.sm,
   },
   lyricsToggleRow: {
     flexDirection: "row",
     marginBottom: Spacing.md,
-    borderRadius: BorderRadius.sm,
-    backgroundColor: "rgba(212, 168, 67, 0.1)",
+    borderRadius: 14,
+    backgroundColor: "rgba(255, 255, 255, 0.25)",
     padding: 3,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.4)",
   },
   lyricsTab: {
     flex: 1,
     paddingVertical: Spacing.sm,
     alignItems: "center",
-    borderRadius: BorderRadius.xs,
+    borderRadius: 11,
   },
   lyricsTabActive: {
-    backgroundColor: AppColors.surface,
+    backgroundColor: "rgba(255, 255, 255, 0.55)",
     shadowColor: "rgba(0,0,0,0.1)",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.3,
@@ -801,30 +826,43 @@ const styles = StyleSheet.create({
   lyricsTabText: {
     fontSize: 14,
     fontWeight: "500",
-    color: AppColors.textSecondary,
+    color: "rgba(255,255,255,0.75)",
   },
   lyricsTabTextActive: {
-    color: AppColors.saffron,
+    color: "#FFFFFF",
     fontWeight: "700",
   },
   lyricsText: {
     fontSize: 16,
-    color: AppColors.textPrimary,
+    color: "#FFFFFF",
     textAlign: "center",
     lineHeight: 26,
-    marginBottom: Spacing.md,
+    marginBottom: Spacing.sm,
     fontWeight: "500",
     minHeight: 80,
+    textShadowColor: "rgba(0,0,0,0.4)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 4,
   },
   endButton: {
-    paddingVertical: Spacing.sm,
     alignSelf: "center",
     marginBottom: Spacing.xs,
+    borderRadius: 24,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.4)",
+  },
+  endButtonBlur: {
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.xl,
   },
   endButtonText: {
     fontSize: 14,
-    color: AppColors.textSecondary,
-    textDecorationLine: "underline",
+    color: "#FFFFFF",
+    fontWeight: "500",
+    textShadowColor: "rgba(0,0,0,0.3)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 3,
   },
   modalOverlay: {
     flex: 1,
