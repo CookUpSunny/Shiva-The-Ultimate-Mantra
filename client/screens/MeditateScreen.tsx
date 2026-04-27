@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from "react";
-import { View, StyleSheet, Image, Pressable, ScrollView, Dimensions } from "react-native";
+import { View, StyleSheet, Image, Pressable, Dimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useNavigation } from "@react-navigation/native";
@@ -44,6 +44,7 @@ export default function MeditateScreen() {
 
   const playButtonScale = useSharedValue(1);
   const glowScale = useSharedValue(1);
+  const glow2Scale = useSharedValue(1);
   const ringRotation = useSharedValue(0);
   const ring2Rotation = useSharedValue(0);
   const floatY = useSharedValue(0);
@@ -55,6 +56,15 @@ export default function MeditateScreen() {
       withSequence(
         withTiming(1.18, { duration: 2500, easing: Easing.inOut(Easing.ease) }),
         withTiming(1, { duration: 2500, easing: Easing.inOut(Easing.ease) })
+      ),
+      -1,
+      true
+    );
+
+    glow2Scale.value = withRepeat(
+      withSequence(
+        withTiming(1.0, { duration: 2000, easing: Easing.inOut(Easing.ease) }),
+        withTiming(1.22, { duration: 3000, easing: Easing.inOut(Easing.ease) })
       ),
       -1,
       true
@@ -114,6 +124,10 @@ export default function MeditateScreen() {
     transform: [{ scale: glowScale.value }],
   }));
 
+  const glow2AnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: glow2Scale.value }],
+  }));
+
   const ringAnimatedStyle = useAnimatedStyle(() => ({
     transform: [{ rotate: `${ringRotation.value}deg` }],
   }));
@@ -146,19 +160,12 @@ export default function MeditateScreen() {
         end={{ x: 0.7, y: 1 }}
       />
 
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={[
-          styles.content,
-          {
-            paddingTop: Spacing["2xl"],
-            paddingBottom: tabBarHeight + Spacing["3xl"],
-          },
-        ]}
-        scrollIndicatorInsets={{ bottom: insets.bottom }}
-        showsVerticalScrollIndicator={false}
-      >
+      {/* Fixed logo — outside ScrollView so it never scrolls away */}
+      <View style={styles.logoArea}>
         <Animated.View style={[styles.symbolContainer, floatAnimatedStyle]}>
+          {/* Outer diffuse glow — second layer */}
+          <Animated.View style={[styles.glowCircleOuter, glow2AnimatedStyle]} />
+          {/* Inner core glow — first layer */}
           <Animated.View style={[styles.glowCircle, glowAnimatedStyle]} />
           <Animated.View style={[styles.orbitRing, ringAnimatedStyle]} />
           <Animated.View style={[styles.orbitRing2, ring2AnimatedStyle]} />
@@ -168,7 +175,15 @@ export default function MeditateScreen() {
             resizeMode="contain"
           />
         </Animated.View>
+      </View>
 
+      {/* Scrollable content below the fixed logo */}
+      <View
+        style={[
+          styles.contentArea,
+          { paddingBottom: tabBarHeight + Spacing.xl },
+        ]}
+      >
         <ThemedText style={styles.subtitleText}>
           Begin your sacred journey
         </ThemedText>
@@ -231,7 +246,7 @@ export default function MeditateScreen() {
                   end={{ x: 0, y: 1 }}
                 />
               </Animated.View>
-              <Feather name="play" size={28} color="#FFFFFF" style={styles.playIcon} />
+              <Feather name="play" size={26} color="#FFFFFF" style={styles.playIcon} />
               <ThemedText style={styles.playButtonText}>Play Mantra</ThemedText>
             </View>
           </BlurView>
@@ -244,7 +259,7 @@ export default function MeditateScreen() {
         <View style={styles.presetsContainer}>
           {TIMER_PRESETS.map((preset, index) => {
             const isSelected = selectedDuration === preset.value;
-            const diagonalOffset = (index - 2) * 18;
+            const diagonalOffset = (index - 2) * 12;
             return (
               <View key={preset.value} style={[styles.presetRow, { marginLeft: diagonalOffset > 0 ? diagonalOffset : 0, marginRight: diagonalOffset < 0 ? -diagonalOffset : 0 }]}>
                 <Pressable
@@ -268,7 +283,7 @@ export default function MeditateScreen() {
             );
           })}
         </View>
-      </ScrollView>
+      </View>
     </View>
   );
 }
@@ -278,65 +293,81 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#050508",
   },
-  scrollView: {
-    flex: 1,
-  },
-  content: {
-    alignItems: "center",
-    paddingHorizontal: Spacing.lg,
-  },
-  symbolContainer: {
-    width: 200,
-    height: 200,
+  logoArea: {
+    height: 170,
     justifyContent: "center",
     alignItems: "center",
-    marginBottom: Spacing["2xl"],
+    marginTop: Spacing.sm,
+  },
+  symbolContainer: {
+    width: 170,
+    height: 170,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  glowCircleOuter: {
+    position: "absolute",
+    width: 270,
+    height: 270,
+    borderRadius: 135,
+    backgroundColor: "rgba(123, 95, 255, 0.07)",
+    shadowColor: "#7B5FFF",
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.5,
+    shadowRadius: 40,
+    elevation: 0,
   },
   glowCircle: {
     position: "absolute",
-    width: 220,
-    height: 220,
-    borderRadius: 110,
+    width: 200,
+    height: 200,
+    borderRadius: 100,
     backgroundColor: "#FFFFFF",
-    opacity: 0.12,
+    opacity: 0.11,
     shadowColor: "#FFFFFF",
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.9,
-    shadowRadius: 50,
+    shadowRadius: 44,
     elevation: 20,
   },
   orbitRing: {
     position: "absolute",
-    width: 210,
-    height: 210,
-    borderRadius: 105,
+    width: 190,
+    height: 190,
+    borderRadius: 95,
   },
   orbitRing2: {
     position: "absolute",
-    width: 240,
-    height: 240,
-    borderRadius: 120,
+    width: 220,
+    height: 220,
+    borderRadius: 110,
   },
   shivaSymbol: {
-    width: 160,
-    height: 160,
-    borderRadius: 80,
+    width: 138,
+    height: 138,
+    borderRadius: 69,
+  },
+  contentArea: {
+    flex: 1,
+    alignItems: "center",
+    paddingHorizontal: Spacing.lg,
+    justifyContent: "flex-start",
   },
   subtitleText: {
-    fontSize: 15,
-    color: "rgba(255,255,255,0.5)",
+    fontSize: 13,
+    color: "rgba(255,255,255,0.48)",
     textAlign: "center",
-    marginBottom: Spacing["2xl"],
+    marginBottom: Spacing.sm,
     fontStyle: "italic",
     letterSpacing: 0.5,
   },
   metallicTitleWrapper: {
     alignItems: "center",
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.sm,
     position: "relative",
   },
   maskedView: {
-    height: 52,
+    height: 48,
     width: SCREEN_WIDTH - Spacing.lg * 2,
     alignItems: "center",
     justifyContent: "center",
@@ -348,7 +379,7 @@ const styles = StyleSheet.create({
     backgroundColor: "transparent",
   },
   mantraTextMask: {
-    fontSize: 32,
+    fontSize: 30,
     fontWeight: "800",
     textAlign: "center",
     letterSpacing: 2,
@@ -356,7 +387,7 @@ const styles = StyleSheet.create({
   },
   mantraGradient: {
     width: SCREEN_WIDTH - Spacing.lg * 2,
-    height: 52,
+    height: 48,
   },
   shimmerOverlay: {
     position: "absolute",
@@ -371,37 +402,37 @@ const styles = StyleSheet.create({
     top: 8,
     left: "10%",
     right: "10%",
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: "rgba(212, 168, 67, 0.18)",
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: "rgba(212, 168, 67, 0.15)",
     shadowColor: "#D4A843",
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
-    shadowRadius: 16,
+    shadowOpacity: 0.5,
+    shadowRadius: 14,
     elevation: 0,
   },
   playButton: {
-    borderRadius: 40,
+    borderRadius: 36,
     overflow: "hidden",
-    marginBottom: Spacing["2xl"],
+    marginBottom: Spacing.md,
     borderWidth: 1.5,
     borderColor: "rgba(180, 140, 255, 0.5)",
     shadowColor: "#7B5FFF",
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.75,
-    shadowRadius: 28,
+    shadowRadius: 26,
     elevation: 14,
   },
   playButtonBlur: {
-    borderRadius: 40,
+    borderRadius: 36,
     overflow: "hidden",
   },
   playButtonInner: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: Spacing.lg,
-    paddingHorizontal: Spacing["4xl"],
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing["3xl"],
     overflow: "hidden",
     position: "relative",
   },
@@ -429,55 +460,55 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   playButtonText: {
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: "700",
     color: "#FFFFFF",
     letterSpacing: 0.5,
     zIndex: 2,
   },
   durationLabel: {
-    fontSize: 14,
-    color: "rgba(255,255,255,0.55)",
-    marginBottom: Spacing.lg,
+    fontSize: 12,
+    color: "rgba(255,255,255,0.5)",
+    marginBottom: Spacing.sm,
   },
   presetsContainer: {
     width: "100%",
     alignItems: "center",
-    gap: Spacing.sm,
+    gap: Spacing.xs,
   },
   presetRow: {
     width: "100%",
     alignItems: "center",
   },
   presetChipWrapper: {
-    borderRadius: 28,
+    borderRadius: 24,
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.45)",
+    borderColor: "rgba(255, 255, 255, 0.4)",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
+    shadowRadius: 6,
+    elevation: 3,
   },
   presetChipBlur: {
-    borderRadius: 28,
+    borderRadius: 24,
   },
   presetChipSelected: {
     borderWidth: 0,
   },
   presetChipInner: {
-    paddingVertical: Spacing.sm,
-    paddingHorizontal: Spacing["2xl"],
-    backgroundColor: "rgba(255, 255, 255, 0.22)",
-    borderRadius: 28,
+    paddingVertical: 6,
+    paddingHorizontal: Spacing.xl,
+    backgroundColor: "rgba(255, 255, 255, 0.20)",
+    borderRadius: 24,
   },
   presetChipInnerSelected: {
-    backgroundColor: "rgba(123, 95, 255, 0.25)",
+    backgroundColor: "rgba(123, 95, 255, 0.28)",
   },
   presetText: {
-    fontSize: 15,
-    color: "rgba(255,255,255,0.75)",
+    fontSize: 13,
+    color: "rgba(255,255,255,0.72)",
     fontWeight: "500",
     textAlign: "center",
   },
