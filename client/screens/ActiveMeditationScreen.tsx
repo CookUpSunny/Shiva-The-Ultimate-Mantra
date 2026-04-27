@@ -153,7 +153,7 @@ export default function ActiveMeditationScreen() {
     if (sacredMode) {
       auraOpacity.value = withTiming(1, { duration: 1500 });
       auraRotation.value = withRepeat(
-        withTiming(360, { duration: 30000, easing: Easing.linear }),
+        withTiming(360, { duration: 16000, easing: Easing.linear }),
         -1,
         false
       );
@@ -267,6 +267,16 @@ export default function ActiveMeditationScreen() {
     navigation.goBack();
   }, [navigation]);
 
+  const handleWriteReflection = useCallback(() => {
+    const sessionMinutes = Math.max(1, Math.ceil(elapsedTime / 60));
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setShowCompleteModal(false);
+    (navigation as any).navigate("Main", {
+      screen: "WisdomTab",
+      params: { screen: "Journal", params: { sessionLength: sessionMinutes } },
+    });
+  }, [elapsedTime, navigation]);
+
   const handleChangeImage = useCallback(() => {
     if (!isPremium) {
       navigation.navigate("Premium");
@@ -367,7 +377,7 @@ export default function ActiveMeditationScreen() {
   }));
 
   const auraAnimatedStyle = useAnimatedStyle(() => ({
-    opacity: auraOpacity.value * 0.4,
+    opacity: auraOpacity.value * 0.75,
     transform: [{ rotate: `${auraRotation.value}deg` }],
   }));
 
@@ -393,7 +403,7 @@ export default function ActiveMeditationScreen() {
         />
         <LinearGradient
           colors={sacredMode
-            ? ["rgba(0, 0, 0, 0.4)", "rgba(0, 0, 0, 0.15)", "rgba(212, 168, 67, 0.3)", "rgba(0, 0, 0, 0.5)"]
+            ? ["rgba(80, 0, 0, 0.55)", "rgba(40,0,0,0.1)", "rgba(180, 80, 0, 0.25)", "rgba(80, 0, 0, 0.65)"]
             : ["rgba(0, 0, 0, 0.3)", "rgba(0, 0, 0, 0.05)", "rgba(212, 168, 67, 0.075)", "rgba(212, 168, 67, 0.13)"]}
           style={StyleSheet.absoluteFill}
           start={{ x: 0.5, y: 0 }}
@@ -401,7 +411,7 @@ export default function ActiveMeditationScreen() {
         />
         {sacredMode ? (
           <LinearGradient
-            colors={["rgba(0,0,0,0.6)", "transparent", "transparent", "rgba(0,0,0,0.6)"]}
+            colors={["rgba(120,0,0,0.55)", "transparent", "transparent", "rgba(120,0,0,0.55)"]}
             style={StyleSheet.absoluteFill}
             start={{ x: 0, y: 0.5 }}
             end={{ x: 1, y: 0.5 }}
@@ -412,7 +422,13 @@ export default function ActiveMeditationScreen() {
       {sacredMode ? (
         <Animated.View style={[styles.sacredAuraOverlay, auraAnimatedStyle]}>
           <LinearGradient
-            colors={["rgba(212, 168, 67, 0.3)", "transparent", "rgba(232, 117, 26, 0.2)", "transparent"]}
+            colors={[
+              "rgba(196, 30, 58, 0.45)",
+              "transparent",
+              "rgba(232, 117, 26, 0.35)",
+              "rgba(212, 168, 67, 0.3)",
+              "transparent",
+            ]}
             style={StyleSheet.absoluteFill}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
@@ -458,6 +474,9 @@ export default function ActiveMeditationScreen() {
             </ThemedText>
           </>
         )}
+        {sacredMode ? (
+          <ThemedText style={styles.sanctuaryLabel}>SANCTUARY</ThemedText>
+        ) : null}
       </View>
 
       {sacredMode ? null : (
@@ -672,6 +691,17 @@ export default function ActiveMeditationScreen() {
                 <ThemedText style={styles.modalCloseText}>Continue</ThemedText>
               </LinearGradient>
             </Pressable>
+
+            {isPremium ? (
+              <Pressable
+                onPress={handleWriteReflection}
+                style={styles.writeReflectionButton}
+                testID="button-write-reflection"
+              >
+                <Feather name="edit-3" size={15} color={AppColors.gold} />
+                <ThemedText style={styles.writeReflectionText}>Write Reflection in Journal</ThemedText>
+              </Pressable>
+            ) : null}
 
             <Pressable
               onPress={handleDismissComplete}
@@ -1090,12 +1120,41 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   sacredTimerText: {
-    fontSize: 42,
-    fontWeight: "200",
-    letterSpacing: 6,
-    textShadowColor: "rgba(212, 168, 67, 0.6)",
+    fontSize: 50,
+    fontWeight: "100",
+    letterSpacing: 8,
+    color: "#FFFFFF",
+    textShadowColor: "rgba(232, 117, 26, 0.85)",
     textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 20,
+    textShadowRadius: 28,
+  },
+  sanctuaryLabel: {
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 6,
+    color: "rgba(255, 213, 128, 0.65)",
+    textTransform: "uppercase",
+    marginTop: Spacing.sm,
+    textShadowColor: "rgba(196, 30, 58, 0.5)",
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 10,
+  },
+  writeReflectionButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.xs,
+    marginTop: Spacing.sm,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.lg,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    borderColor: "rgba(212, 168, 67, 0.3)",
+    backgroundColor: "rgba(212, 168, 67, 0.07)",
+  },
+  writeReflectionText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: AppColors.gold,
   },
   notTodayButton: {
     marginTop: Spacing.sm,

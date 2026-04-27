@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   View,
   StyleSheet,
@@ -12,7 +12,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Feather } from "@expo/vector-icons";
 import Animated, { FadeInDown } from "react-native-reanimated";
@@ -24,24 +24,44 @@ import { usePremium } from "@/lib/premium";
 import { getJournalEntries, saveJournalEntries, JournalEntry } from "@/lib/storage";
 import { useTheme } from "@/lib/theme-context";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
+import type { WisdomStackParamList } from "@/navigation/WisdomStackNavigator";
+
+type JournalRouteProp = RouteProp<WisdomStackParamList, "Journal">;
 
 export default function JournalScreen() {
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const tabBarHeight = useBottomTabBarHeight();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const route = useRoute<JournalRouteProp>();
   const { isPremium } = usePremium();
   const { colors } = useTheme();
+
+  const prefillSessionLength = route.params?.sessionLength;
 
   const [entries, setEntries] = useState<JournalEntry[]>([]);
   const [modalVisible, setModalVisible] = useState(false);
   const [editEntry, setEditEntry] = useState<JournalEntry | null>(null);
   const [titleText, setTitleText] = useState("");
   const [bodyText, setBodyText] = useState("");
+  const [sessionLengthText, setSessionLengthText] = useState("");
+
+  const autoOpenedRef = useRef(false);
 
   useEffect(() => {
     getJournalEntries().then(setEntries);
   }, []);
+
+  useEffect(() => {
+    if (prefillSessionLength && isPremium && !autoOpenedRef.current) {
+      autoOpenedRef.current = true;
+      setEditEntry(null);
+      setTitleText("");
+      setBodyText("");
+      setSessionLengthText(String(prefillSessionLength));
+      setModalVisible(true);
+    }
+  }, [prefillSessionLength, isPremium]);
 
   const openNew = useCallback(() => {
     if (!isPremium) {
@@ -52,6 +72,7 @@ export default function JournalScreen() {
     setEditEntry(null);
     setTitleText("");
     setBodyText("");
+    setSessionLengthText("");
     setModalVisible(true);
   }, [isPremium, navigation]);
 
@@ -60,6 +81,7 @@ export default function JournalScreen() {
     setEditEntry(entry);
     setTitleText(entry.title);
     setBodyText(entry.body);
+    setSessionLengthText(entry.sessionLength ? String(entry.sessionLength) : "");
     setModalVisible(true);
   }, [isPremium]);
 
@@ -67,10 +89,15 @@ export default function JournalScreen() {
     if (!titleText.trim() && !bodyText.trim()) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
+    const parsedLength = parseInt(sessionLengthText, 10);
+    const sessionLength = isNaN(parsedLength) || parsedLength <= 0 ? undefined : parsedLength;
+
     let updated: JournalEntry[];
     if (editEntry) {
       updated = entries.map(e =>
-        e.id === editEntry.id ? { ...e, title: titleText.trim(), body: bodyText.trim() } : e
+        e.id === editEntry.id
+          ? { ...e, title: titleText.trim(), body: bodyText.trim(), sessionLength }
+          : e
       );
     } else {
       const newEntry: JournalEntry = {
@@ -78,13 +105,14 @@ export default function JournalScreen() {
         date: new Date().toISOString(),
         title: titleText.trim() || "Untitled",
         body: bodyText.trim(),
+        sessionLength,
       };
       updated = [newEntry, ...entries];
     }
     await saveJournalEntries(updated);
     setEntries(updated);
     setModalVisible(false);
-  }, [titleText, bodyText, editEntry, entries]);
+  }, [titleText, bodyText, sessionLengthText, editEntry, entries]);
 
   const deleteEntry = useCallback(async (id: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
@@ -109,6 +137,12 @@ export default function JournalScreen() {
           <View style={styles.entryMeta}>
             <Feather name="book" size={14} color={AppColors.gold} />
             <ThemedText style={styles.entryDate}>{formatDate(item.date)}</ThemedText>
+            {item.sessionLength ? (
+              <View style={styles.sessionChip}>
+                <Feather name="clock" size={10} color={AppColors.saffron} />
+                <ThemedText style={styles.sessionChipText}>{item.sessionLength} min</ThemedText>
+              </View>
+            ) : null}
           </View>
           <Pressable
             onPress={() => deleteEntry(item.id)}
@@ -148,7 +182,6 @@ export default function JournalScreen() {
         }
       />
 
-      {/* FAB */}
       <Pressable
         testID="button-new-journal-entry"
         onPress={openNew}
@@ -157,7 +190,6 @@ export default function JournalScreen() {
         <Feather name="plus" size={24} color="#FFFFFF" />
       </Pressable>
 
-      {/* Write / Edit modal */}
       <Modal
         visible={modalVisible}
         animationType="slide"
@@ -175,7 +207,7 @@ export default function JournalScreen() {
             <ThemedText style={styles.modalTitle}>
               {editEntry ? "Edit Entry" : "New Entry"}
             </ThemedText>
-            <Pressable onPress={saveEntry} style={styles.modalSave}>
+            <Pressable onPress={saveEntry} style={styles.modalSave} testID="button-save-journal">
               <ThemedText style={styles.modalSaveText}>Save</ThemedText>
             </Pressable>
           </View>
@@ -192,6 +224,21 @@ export default function JournalScreen() {
             returnKeyType="next"
           />
 
+          <View style={styles.sessionRow}>
+            <Feather name="clock" size={14} color={AppColors.saffron} />
+            <TextInput
+              style={[styles.sessionInput, { color: colors.textPrimary }]}
+              placeholder="Session length (minutes)"
+              placeholderTextColor={colors.textSecondary}
+              value={sessionLengthText}
+              onChangeText={setSessionLengthText}
+              keyboardType="number-pad"
+              maxLength={3}
+              returnKeyType="next"
+              testID="input-session-length"
+            />
+          </View>
+
           <View style={styles.bodyDivider} />
 
           <TextInput
@@ -202,7 +249,7 @@ export default function JournalScreen() {
             onChangeText={setBodyText}
             multiline
             textAlignVertical="top"
-            autoFocus
+            autoFocus={!prefillSessionLength}
           />
         </KeyboardAvoidingView>
       </Modal>
@@ -231,10 +278,25 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
+    flexWrap: "wrap",
   },
   entryDate: {
     fontSize: 12,
     color: AppColors.textSecondary,
+  },
+  sessionChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+    backgroundColor: "rgba(232, 117, 26, 0.12)",
+    borderRadius: 8,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+  },
+  sessionChipText: {
+    fontSize: 11,
+    color: AppColors.saffron,
+    fontWeight: "600",
   },
   entryTitle: {
     fontSize: 17,
@@ -310,6 +372,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.lg,
     paddingBottom: Spacing.sm,
+  },
+  sessionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm,
+    gap: Spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: AppColors.border,
+  },
+  sessionInput: {
+    flex: 1,
+    fontSize: 15,
   },
   bodyDivider: {
     height: 1,

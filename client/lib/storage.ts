@@ -221,6 +221,7 @@ export interface JournalEntry {
   date: string;
   title: string;
   body: string;
+  sessionLength?: number;
 }
 
 export async function getJournalEntries(): Promise<JournalEntry[]> {

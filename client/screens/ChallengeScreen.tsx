@@ -98,6 +98,8 @@ export default function ChallengeScreen() {
   const pct = Math.round((completedCount / 28) * 100);
   const selectedData = selectedDay ? CHALLENGE_DAYS[selectedDay - 1] : null;
 
+  const isComplete = completedCount >= 28;
+
   return (
     <ScrollView
       style={styles.scroll}
@@ -107,6 +109,31 @@ export default function ChallengeScreen() {
       ]}
       showsVerticalScrollIndicator={false}
     >
+      {/* Completion Badge — shown when all 28 days done */}
+      {isComplete ? (
+        <Animated.View entering={FadeInDown.duration(600)} style={styles.completionBadgeWrapper}>
+          <LinearGradient
+            colors={["#7C3A00", "#C46A00", "#D4A843", "#C46A00", "#7C3A00"]}
+            style={styles.completionBadge}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+          >
+            <View style={styles.completionIconRow}>
+              <Feather name="award" size={38} color="#FFF8E7" />
+            </View>
+            <ThemedText style={styles.completionTitle}>28-Day Champion</ThemedText>
+            <ThemedText style={styles.completionSub}>
+              You have completed the sacred 28-day journey.{"\n"}May your practice shine ever brighter.
+            </ThemedText>
+            <View style={styles.completionStarRow}>
+              {[0, 1, 2, 3, 4].map(i => (
+                <Feather key={i} name="star" size={14} color="#FFD580" />
+              ))}
+            </View>
+          </LinearGradient>
+        </Animated.View>
+      ) : null}
+
       {/* Hero card */}
       <Animated.View entering={FadeInDown.duration(500)}>
         <LinearGradient
@@ -212,6 +239,49 @@ export default function ChallengeScreen() {
 const styles = StyleSheet.create({
   scroll: { flex: 1 },
   content: { paddingHorizontal: Spacing.lg },
+  completionBadgeWrapper: {
+    marginBottom: Spacing.lg,
+  },
+  completionBadge: {
+    borderRadius: BorderRadius.xl,
+    padding: Spacing.xl,
+    alignItems: "center",
+    shadowColor: "#D4A843",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.55,
+    shadowRadius: 18,
+    elevation: 10,
+  },
+  completionIconRow: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: "rgba(255,248,231,0.15)",
+    borderWidth: 2,
+    borderColor: "rgba(255,248,231,0.4)",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: Spacing.md,
+  },
+  completionTitle: {
+    fontSize: 22,
+    fontWeight: "800",
+    color: "#FFF8E7",
+    letterSpacing: 0.5,
+    textAlign: "center",
+    marginBottom: 6,
+  },
+  completionSub: {
+    fontSize: 13,
+    color: "rgba(255,248,231,0.85)",
+    textAlign: "center",
+    lineHeight: 19,
+    marginBottom: Spacing.md,
+  },
+  completionStarRow: {
+    flexDirection: "row",
+    gap: 6,
+  },
   heroCard: {
     borderRadius: BorderRadius.xl,
     padding: Spacing.xl,
