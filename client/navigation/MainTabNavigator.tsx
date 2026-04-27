@@ -1,13 +1,12 @@
 import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Feather } from "@expo/vector-icons";
-import { BlurView } from "expo-blur";
-import { Platform, StyleSheet } from "react-native";
+
 
 import MeditateStackNavigator from "@/navigation/MeditateStackNavigator";
 import ProgressStackNavigator from "@/navigation/ProgressStackNavigator";
 import WisdomStackNavigator from "@/navigation/WisdomStackNavigator";
-import { AppColors } from "@/constants/theme";
+
 
 export type MainTabParamList = {
   ProgressTab: undefined;
@@ -23,28 +22,17 @@ export default function MainTabNavigator() {
       initialRouteName="MeditateTab"
       screenOptions={{
         tabBarActiveTintColor: "#FFD580",
-        tabBarInactiveTintColor: "rgba(255,255,255,0.72)",
+        tabBarInactiveTintColor: "rgba(255,255,255,0.80)",
         tabBarStyle: {
-          position: "absolute",
-          backgroundColor: Platform.select({
-            ios: "transparent",
-            android: "rgba(8, 8, 16, 0.92)",
-          }),
+          backgroundColor: "rgb(12, 12, 22)",
           borderTopWidth: 1,
-          borderTopColor: "rgba(255,255,255,0.08)",
+          borderTopColor: "rgba(255,255,255,0.10)",
           elevation: 0,
           paddingBottom: 16,
           paddingTop: 8,
           height: 80,
         },
-        tabBarBackground: () =>
-          Platform.OS === "ios" ? (
-            <BlurView
-              intensity={60}
-              tint="dark"
-              style={StyleSheet.absoluteFill}
-            />
-          ) : null,
+        tabBarBackground: undefined,
         headerShown: false,
       }}
     >
