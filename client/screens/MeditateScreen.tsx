@@ -1,7 +1,5 @@
 import React, { useState, useCallback } from "react";
 import { View, StyleSheet, Image, Pressable, Dimensions } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
@@ -20,7 +18,7 @@ import Animated, {
 import * as Haptics from "expo-haptics";
 
 import { ThemedText } from "@/components/ThemedText";
-import { AppColors, Spacing, BorderRadius } from "@/constants/theme";
+import { Spacing } from "@/constants/theme";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
@@ -36,10 +34,7 @@ const TIMER_PRESETS = [
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 export default function MeditateScreen() {
-  const insets = useSafeAreaInsets();
-  const tabBarHeight = useBottomTabBarHeight();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-
   const [selectedDuration, setSelectedDuration] = useState<number | null>(null);
 
   const playButtonScale = useSharedValue(1);
@@ -160,12 +155,12 @@ export default function MeditateScreen() {
         end={{ x: 0.7, y: 1 }}
       />
 
-      {/* Fixed logo — outside ScrollView so it never scrolls away */}
-      <View style={styles.logoArea}>
+      {/* Single centered column — all elements vertically centered on screen */}
+      <View style={styles.centerColumn}>
+
+        {/* Logo */}
         <Animated.View style={[styles.symbolContainer, floatAnimatedStyle]}>
-          {/* Outer diffuse glow — second layer */}
           <Animated.View style={[styles.glowCircleOuter, glow2AnimatedStyle]} />
-          {/* Inner core glow — first layer */}
           <Animated.View style={[styles.glowCircle, glowAnimatedStyle]} />
           <Animated.View style={[styles.orbitRing, ringAnimatedStyle]} />
           <Animated.View style={[styles.orbitRing2, ring2AnimatedStyle]} />
@@ -175,19 +170,12 @@ export default function MeditateScreen() {
             resizeMode="contain"
           />
         </Animated.View>
-      </View>
 
-      {/* Scrollable content below the fixed logo */}
-      <View
-        style={[
-          styles.contentArea,
-          { paddingBottom: tabBarHeight + Spacing.xl },
-        ]}
-      >
         <ThemedText style={styles.subtitleText}>
           Begin your sacred journey
         </ThemedText>
 
+        {/* Metallic shimmer title */}
         <View style={styles.metallicTitleWrapper}>
           <MaskedView
             style={styles.maskedView}
@@ -215,6 +203,7 @@ export default function MeditateScreen() {
           <View style={styles.metallicGlowBack} pointerEvents="none" />
         </View>
 
+        {/* Play button */}
         <AnimatedPressable
           onPress={handlePlayPress}
           onPressIn={handlePressIn}
@@ -256,6 +245,7 @@ export default function MeditateScreen() {
           {selectedDuration ? `${selectedDuration} minute session` : "Choose duration or play freely"}
         </ThemedText>
 
+        {/* Preset chips */}
         <View style={styles.presetsContainer}>
           {TIMER_PRESETS.map((preset, index) => {
             const isSelected = selectedDuration === preset.value;
@@ -283,6 +273,7 @@ export default function MeditateScreen() {
             );
           })}
         </View>
+
       </View>
     </View>
   );
@@ -293,23 +284,25 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#050508",
   },
-  logoArea: {
-    height: 170,
-    justifyContent: "center",
+  centerColumn: {
+    flex: 1,
     alignItems: "center",
-    marginTop: Spacing.sm,
+    justifyContent: "center",
+    paddingHorizontal: Spacing.lg,
+    gap: Spacing.md,
   },
   symbolContainer: {
-    width: 170,
-    height: 170,
+    width: 160,
+    height: 160,
     justifyContent: "center",
     alignItems: "center",
+    marginBottom: Spacing.xs,
   },
   glowCircleOuter: {
     position: "absolute",
-    width: 270,
-    height: 270,
-    borderRadius: 135,
+    width: 260,
+    height: 260,
+    borderRadius: 130,
     backgroundColor: "rgba(123, 95, 255, 0.07)",
     shadowColor: "#7B5FFF",
     shadowOffset: { width: 0, height: 0 },
@@ -319,9 +312,9 @@ const styles = StyleSheet.create({
   },
   glowCircle: {
     position: "absolute",
-    width: 200,
-    height: 200,
-    borderRadius: 100,
+    width: 190,
+    height: 190,
+    borderRadius: 95,
     backgroundColor: "#FFFFFF",
     opacity: 0.11,
     shadowColor: "#FFFFFF",
@@ -332,42 +325,34 @@ const styles = StyleSheet.create({
   },
   orbitRing: {
     position: "absolute",
-    width: 190,
-    height: 190,
-    borderRadius: 95,
+    width: 180,
+    height: 180,
+    borderRadius: 90,
   },
   orbitRing2: {
     position: "absolute",
-    width: 220,
-    height: 220,
-    borderRadius: 110,
+    width: 210,
+    height: 210,
+    borderRadius: 105,
   },
   shivaSymbol: {
-    width: 138,
-    height: 138,
-    borderRadius: 69,
-  },
-  contentArea: {
-    flex: 1,
-    alignItems: "center",
-    paddingHorizontal: Spacing.lg,
-    justifyContent: "flex-start",
+    width: 130,
+    height: 130,
+    borderRadius: 65,
   },
   subtitleText: {
     fontSize: 13,
-    color: "rgba(255,255,255,0.48)",
+    color: "rgba(255,255,255,0.45)",
     textAlign: "center",
-    marginBottom: Spacing.sm,
     fontStyle: "italic",
     letterSpacing: 0.5,
   },
   metallicTitleWrapper: {
     alignItems: "center",
-    marginBottom: Spacing.sm,
     position: "relative",
   },
   maskedView: {
-    height: 48,
+    height: 46,
     width: SCREEN_WIDTH - Spacing.lg * 2,
     alignItems: "center",
     justifyContent: "center",
@@ -379,7 +364,7 @@ const styles = StyleSheet.create({
     backgroundColor: "transparent",
   },
   mantraTextMask: {
-    fontSize: 30,
+    fontSize: 29,
     fontWeight: "800",
     textAlign: "center",
     letterSpacing: 2,
@@ -387,7 +372,7 @@ const styles = StyleSheet.create({
   },
   mantraGradient: {
     width: SCREEN_WIDTH - Spacing.lg * 2,
-    height: 48,
+    height: 46,
   },
   shimmerOverlay: {
     position: "absolute",
@@ -402,19 +387,18 @@ const styles = StyleSheet.create({
     top: 8,
     left: "10%",
     right: "10%",
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: "rgba(212, 168, 67, 0.15)",
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: "rgba(212, 168, 67, 0.14)",
     shadowColor: "#D4A843",
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.5,
-    shadowRadius: 14,
+    shadowRadius: 12,
     elevation: 0,
   },
   playButton: {
     borderRadius: 36,
     overflow: "hidden",
-    marginBottom: Spacing.md,
     borderWidth: 1.5,
     borderColor: "rgba(180, 140, 255, 0.5)",
     shadowColor: "#7B5FFF",
@@ -468,8 +452,7 @@ const styles = StyleSheet.create({
   },
   durationLabel: {
     fontSize: 12,
-    color: "rgba(255,255,255,0.5)",
-    marginBottom: Spacing.sm,
+    color: "rgba(255,255,255,0.48)",
   },
   presetsContainer: {
     width: "100%",
@@ -484,7 +467,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.4)",
+    borderColor: "rgba(255, 255, 255, 0.38)",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -500,7 +483,7 @@ const styles = StyleSheet.create({
   presetChipInner: {
     paddingVertical: 6,
     paddingHorizontal: Spacing.xl,
-    backgroundColor: "rgba(255, 255, 255, 0.20)",
+    backgroundColor: "rgba(255, 255, 255, 0.18)",
     borderRadius: 24,
   },
   presetChipInnerSelected: {
@@ -508,7 +491,7 @@ const styles = StyleSheet.create({
   },
   presetText: {
     fontSize: 13,
-    color: "rgba(255,255,255,0.72)",
+    color: "rgba(255,255,255,0.70)",
     fontWeight: "500",
     textAlign: "center",
   },
