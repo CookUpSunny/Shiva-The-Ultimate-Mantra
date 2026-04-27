@@ -157,7 +157,7 @@ export default function MeditateScreen() {
           <BlurView intensity={30} tint="light" style={styles.playButtonBlur}>
             <View style={styles.playButtonInner}>
               <LinearGradient
-                colors={["rgba(232, 117, 26, 0.85)", "rgba(212, 106, 21, 0.9)"]}
+                colors={["rgba(100, 60, 220, 0.9)", "rgba(60, 100, 255, 0.92)", "rgba(130, 80, 255, 0.88)"]}
                 style={StyleSheet.absoluteFill}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
@@ -276,12 +276,12 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     marginBottom: Spacing["2xl"],
     borderWidth: 1.5,
-    borderColor: "rgba(255, 255, 255, 0.5)",
-    shadowColor: AppColors.saffron,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 16,
-    elevation: 10,
+    borderColor: "rgba(180, 140, 255, 0.5)",
+    shadowColor: "#7B5FFF",
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.75,
+    shadowRadius: 28,
+    elevation: 14,
   },
   playButtonBlur: {
     borderRadius: 40,
