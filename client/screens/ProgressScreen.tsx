@@ -268,8 +268,8 @@ export default function ProgressScreen() {
                     <Feather name="calendar" size={20} color={AppColors.saffron} />
                   </View>
                   <View style={styles.lastSessionText}>
-                    <ThemedText style={styles.lastSessionLabel}>Last meditation</ThemedText>
-                    <ThemedText style={styles.lastSessionDate}>
+                    <ThemedText style={[styles.lastSessionLabel, { color: colors.textSecondary }]}>Last meditation</ThemedText>
+                    <ThemedText style={[styles.lastSessionDate, { color: colors.textPrimary }]}>
                       {new Date(progress.lastMeditationDate).toLocaleDateString("en-US", {
                         weekday: "long",
                         month: "short",

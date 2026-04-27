@@ -384,7 +384,7 @@ export default function ActiveMeditationScreen() {
         <LinearGradient
           colors={sacredMode
             ? ["rgba(0, 0, 0, 0.4)", "rgba(0, 0, 0, 0.15)", "rgba(212, 168, 67, 0.3)", "rgba(0, 0, 0, 0.5)"]
-            : ["rgba(0, 0, 0, 0.3)", "rgba(0, 0, 0, 0.05)", "rgba(212, 168, 67, 0.5)", "rgba(212, 168, 67, 0.85)"]}
+            : ["rgba(0, 0, 0, 0.3)", "rgba(0, 0, 0, 0.05)", "rgba(212, 168, 67, 0.075)", "rgba(212, 168, 67, 0.13)"]}
           style={StyleSheet.absoluteFill}
           start={{ x: 0.5, y: 0 }}
           end={{ x: 0.5, y: 1 }}
@@ -690,12 +690,19 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   closeButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: "rgba(0, 0, 0, 0.4)",
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: "rgba(0, 0, 0, 0.55)",
+    borderWidth: 1.5,
+    borderColor: "rgba(255, 255, 255, 0.35)",
     justifyContent: "center",
     alignItems: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.4,
+    shadowRadius: 6,
+    elevation: 6,
   },
   timerContainer: {
     alignItems: "center",
@@ -908,10 +915,17 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "rgba(0,0,0,0.05)",
+    backgroundColor: "rgba(0,0,0,0.10)",
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.12)",
     justifyContent: "center",
     alignItems: "center",
     zIndex: 10,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    elevation: 2,
   },
   modalGradient: {
     position: "absolute",

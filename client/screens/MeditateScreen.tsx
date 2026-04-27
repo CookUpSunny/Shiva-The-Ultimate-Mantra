@@ -22,7 +22,10 @@ import { ThemedText } from "@/components/ThemedText";
 import { Spacing } from "@/constants/theme";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
-const { width: SCREEN_WIDTH } = Dimensions.get("window");
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
+const RAY_LENGTH = Math.sqrt(SCREEN_WIDTH ** 2 + SCREEN_HEIGHT ** 2) * 1.1;
+
+const RAY_ANGLES = [0, 20, 40, 60, 80, 100, 120, 140, 160];
 
 const TIMER_PRESETS = [
   { label: "5 min", value: 5 },
@@ -40,41 +43,27 @@ export default function MeditateScreen() {
   const [selectedDuration, setSelectedDuration] = useState<number | null>(null);
 
   const playButtonScale = useSharedValue(1);
-  const glowScale = useSharedValue(1);
-  const glow2Scale = useSharedValue(1);
-  const ringRotation = useSharedValue(0);
-  const ring2Rotation = useSharedValue(0);
+  const raysRotation = useSharedValue(0);
+  const rays2Rotation = useSharedValue(0);
   const floatY = useSharedValue(0);
   const swirlRotation = useSharedValue(0);
   const shimmerX = useSharedValue(-SCREEN_WIDTH);
+  const raysOpacity = useSharedValue(0);
 
   React.useEffect(() => {
-    glowScale.value = withRepeat(
-      withSequence(
-        withTiming(1.18, { duration: 2500, easing: Easing.inOut(Easing.ease) }),
-        withTiming(1, { duration: 2500, easing: Easing.inOut(Easing.ease) })
-      ),
-      -1,
-      true
-    );
+    // Fade rays in
+    raysOpacity.value = withTiming(1, { duration: 1800 });
 
-    glow2Scale.value = withRepeat(
-      withSequence(
-        withTiming(1.0, { duration: 2000, easing: Easing.inOut(Easing.ease) }),
-        withTiming(1.22, { duration: 3000, easing: Easing.inOut(Easing.ease) })
-      ),
-      -1,
-      true
-    );
-
-    ringRotation.value = withRepeat(
-      withTiming(360, { duration: 9000, easing: Easing.linear }),
+    // Slow clockwise spin
+    raysRotation.value = withRepeat(
+      withTiming(360, { duration: 45000, easing: Easing.linear }),
       -1,
       false
     );
 
-    ring2Rotation.value = withRepeat(
-      withTiming(-360, { duration: 13000, easing: Easing.linear }),
+    // Slightly faster counter spin for second layer
+    rays2Rotation.value = withRepeat(
+      withTiming(-360, { duration: 28000, easing: Easing.linear }),
       -1,
       false
     );
@@ -117,20 +106,14 @@ export default function MeditateScreen() {
     transform: [{ scale: playButtonScale.value }],
   }));
 
-  const glowAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: glowScale.value }],
+  const raysAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: raysOpacity.value,
+    transform: [{ rotate: `${raysRotation.value}deg` }],
   }));
 
-  const glow2AnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: glow2Scale.value }],
-  }));
-
-  const ringAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${ringRotation.value}deg` }],
-  }));
-
-  const ring2AnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${ring2Rotation.value}deg` }],
+  const rays2AnimatedStyle = useAnimatedStyle(() => ({
+    opacity: raysOpacity.value * 0.6,
+    transform: [{ rotate: `${rays2Rotation.value}deg` }],
   }));
 
   const floatAnimatedStyle = useAnimatedStyle(() => ({
@@ -157,16 +140,40 @@ export default function MeditateScreen() {
         end={{ x: 0.7, y: 1 }}
       />
 
-      {/* Top spacer pushes all content to lower portion of screen */}
+      {/* Primary spinning ray layer */}
+      <Animated.View style={[styles.raysContainer, raysAnimatedStyle]} pointerEvents="none">
+        {RAY_ANGLES.map((angle) => (
+          <View key={`r1-${angle}`} style={[styles.rayWrapper, { transform: [{ rotate: `${angle}deg` }] }]}>
+            <LinearGradient
+              colors={["transparent", "rgba(123,85,255,0.04)", "rgba(160,120,255,0.09)", "rgba(200,170,255,0.05)", "transparent"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={[styles.ray]}
+            />
+          </View>
+        ))}
+      </Animated.View>
+
+      {/* Counter-spinning second ray layer — offset angles */}
+      <Animated.View style={[styles.raysContainer, rays2AnimatedStyle]} pointerEvents="none">
+        {RAY_ANGLES.map((angle) => (
+          <View key={`r2-${angle}`} style={[styles.rayWrapper, { transform: [{ rotate: `${angle + 10}deg` }] }]}>
+            <LinearGradient
+              colors={["transparent", "rgba(80,60,200,0.03)", "rgba(100,180,255,0.06)", "rgba(80,60,200,0.03)", "transparent"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={[styles.ray]}
+            />
+          </View>
+        ))}
+      </Animated.View>
+
+      {/* Top spacer pushes content to lower portion of screen */}
       <View style={styles.topSpacer} />
       <View style={styles.centerColumn}>
 
-        {/* Logo */}
+        {/* Logo — clean, no local glow rings */}
         <Animated.View style={[styles.symbolContainer, floatAnimatedStyle]}>
-          <Animated.View style={[styles.glowCircleOuter, glow2AnimatedStyle]} />
-          <Animated.View style={[styles.glowCircle, glowAnimatedStyle]} />
-          <Animated.View style={[styles.orbitRing, ringAnimatedStyle]} />
-          <Animated.View style={[styles.orbitRing2, ring2AnimatedStyle]} />
           <Image
             source={require("../assets/shiva-symbol.png")}
             style={styles.shivaSymbol}
@@ -288,6 +295,24 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#050508",
   },
+  raysContainer: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  rayWrapper: {
+    position: "absolute",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  ray: {
+    width: 28,
+    height: RAY_LENGTH,
+  },
   topSpacer: {
     flex: 1,
   },
@@ -297,48 +322,11 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   symbolContainer: {
-    width: 160,
-    height: 160,
+    width: 130,
+    height: 130,
     justifyContent: "center",
     alignItems: "center",
     marginBottom: Spacing.xs,
-  },
-  glowCircleOuter: {
-    position: "absolute",
-    width: 260,
-    height: 260,
-    borderRadius: 130,
-    backgroundColor: "rgba(123, 95, 255, 0.07)",
-    shadowColor: "#7B5FFF",
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.5,
-    shadowRadius: 40,
-    elevation: 0,
-  },
-  glowCircle: {
-    position: "absolute",
-    width: 190,
-    height: 190,
-    borderRadius: 95,
-    backgroundColor: "#FFFFFF",
-    opacity: 0.11,
-    shadowColor: "#FFFFFF",
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.9,
-    shadowRadius: 44,
-    elevation: 20,
-  },
-  orbitRing: {
-    position: "absolute",
-    width: 180,
-    height: 180,
-    borderRadius: 90,
-  },
-  orbitRing2: {
-    position: "absolute",
-    width: 210,
-    height: 210,
-    borderRadius: 105,
   },
   shivaSymbol: {
     width: 130,
