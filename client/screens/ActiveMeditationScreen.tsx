@@ -397,26 +397,25 @@ export default function ActiveMeditationScreen() {
         >
           <Feather name="x" size={22} color="#FFFFFF" />
         </Pressable>
+        <View style={{ flex: 1 }} />
+      </View>
 
-        <View style={styles.timerContainer}>
-          {duration ? (
-            <>
-              {sacredMode ? null : <ThemedText style={styles.timerLabel}>Time Remaining</ThemedText>}
-              <ThemedText style={[styles.timerText, sacredMode ? styles.sacredTimerText : null]}>
-                {formatTime(timeRemaining)}
-              </ThemedText>
-            </>
-          ) : (
-            <>
-              {sacredMode ? null : <ThemedText style={styles.timerLabel}>Elapsed Time</ThemedText>}
-              <ThemedText style={[styles.timerText, sacredMode ? styles.sacredTimerText : null]}>
-                {formatTime(elapsedTime)}
-              </ThemedText>
-            </>
-          )}
-        </View>
-
-        <View style={{ width: 44 }} />
+      <View style={styles.timerContainer}>
+        {duration ? (
+          <>
+            {sacredMode ? null : <ThemedText style={styles.timerLabel}>Time Remaining</ThemedText>}
+            <ThemedText style={[styles.timerText, sacredMode ? styles.sacredTimerText : null]}>
+              {formatTime(timeRemaining)}
+            </ThemedText>
+          </>
+        ) : (
+          <>
+            {sacredMode ? null : <ThemedText style={styles.timerLabel}>Elapsed Time</ThemedText>}
+            <ThemedText style={[styles.timerText, sacredMode ? styles.sacredTimerText : null]}>
+              {formatTime(elapsedTime)}
+            </ThemedText>
+          </>
+        )}
       </View>
 
       {sacredMode ? null : (
@@ -673,18 +672,20 @@ const styles = StyleSheet.create({
   },
   timerContainer: {
     alignItems: "center",
+    marginTop: Spacing["2xl"],
+    zIndex: 10,
   },
   timerLabel: {
-    fontSize: 11,
-    color: "rgba(255, 255, 255, 0.7)",
+    fontSize: 10,
+    color: "rgba(255, 255, 255, 0.65)",
     textTransform: "uppercase",
     letterSpacing: 2,
   },
   timerText: {
-    fontSize: 36,
+    fontSize: 24,
     fontWeight: "300",
     color: "#FFFFFF",
-    letterSpacing: 4,
+    letterSpacing: 3,
     textShadowColor: "rgba(0, 0, 0, 0.5)",
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 6,
