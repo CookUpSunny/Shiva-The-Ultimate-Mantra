@@ -26,6 +26,24 @@ import { usePremium } from "@/lib/premium";
 import { apiRequest } from "@/lib/query-client";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
+const SHIVA_IMAGES = [
+  require("../assets/shiva-bg-01.png"),
+  require("../assets/shiva-bg-02.png"),
+  require("../assets/shiva-bg-03.png"),
+  require("../assets/shiva-bg-04.png"),
+  require("../assets/shiva-bg-05.png"),
+  require("../assets/shiva-bg-06.png"),
+  require("../assets/shiva-bg-07.png"),
+  require("../assets/shiva-bg-08.png"),
+  require("../assets/shiva-bg-09.png"),
+  require("../assets/shiva-bg-10.png"),
+  require("../assets/shiva-bg-11.png"),
+  require("../assets/shiva-bg-12.png"),
+  require("../assets/shiva-bg-13.png"),
+  require("../assets/shiva-bg-14.png"),
+  require("../assets/shiva-bg-15.png"),
+];
+
 const DONATION_AMOUNTS = [1, 3, 5, 10];
 
 const MANTRA_HINDI = "\u0913\u092E \u0928\u092E\u0903 \u0936\u093F\u0935\u093E\u092F\n\u0936\u093F\u0935 \u0915\u094B \u092A\u094D\u0930\u0923\u093E\u092E, \u091C\u094B \u0938\u092C\u0938\u0947 \u0936\u0941\u092D \u0939\u0948\u0902,\n\u0938\u092D\u0940 \u092A\u093E\u092A\u094B\u0902 \u0914\u0930 \u0926\u0941\u0916\u094B\u0902 \u0915\u093E \u0928\u093E\u0936 \u0915\u0930\u0928\u0947 \u0935\u093E\u0932\u0947\u0964";
@@ -52,6 +70,7 @@ export default function ActiveMeditationScreen() {
   const [donationSuccess, setDonationSuccess] = useState(false);
   const [lyricsLanguage, setLyricsLanguage] = useState<"hindi" | "english">("hindi");
   const [sacredMode, setSacredMode] = useState(false);
+  const [bgImage] = useState(() => SHIVA_IMAGES[Math.floor(Math.random() * SHIVA_IMAGES.length)]);
 
   const { isPremium } = usePremium();
   const { initPaymentSheet, presentPaymentSheet } = useStripePayment();
@@ -337,9 +356,9 @@ export default function ActiveMeditationScreen() {
     <View style={styles.container}>
       <View style={styles.bgImageWrapper}>
         <Image
-          source={require("../assets/shiva-meditation-bg.png")}
+          source={bgImage}
           style={styles.bgImage}
-          resizeMode="contain"
+          resizeMode="cover"
         />
         <LinearGradient
           colors={sacredMode
