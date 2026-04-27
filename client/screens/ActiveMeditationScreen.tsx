@@ -537,6 +537,14 @@ export default function ActiveMeditationScreen() {
               end={{ x: 0.5, y: 1 }}
             />
 
+            <Pressable
+              onPress={handleDismissComplete}
+              style={styles.modalExitButton}
+              testID="button-modal-exit"
+            >
+              <Feather name="x" size={20} color={AppColors.textSecondary} />
+            </Pressable>
+
             <View style={styles.modalCheckCircle}>
               <Feather name="check" size={32} color={AppColors.saffron} />
             </View>
@@ -616,6 +624,14 @@ export default function ActiveMeditationScreen() {
               >
                 <ThemedText style={styles.modalCloseText}>Continue</ThemedText>
               </LinearGradient>
+            </Pressable>
+
+            <Pressable
+              onPress={handleDismissComplete}
+              style={styles.notTodayButton}
+              testID="button-not-today"
+            >
+              <ThemedText style={styles.notTodayText}>Not today</ThemedText>
             </Pressable>
           </Animated.View>
         </View>
@@ -823,7 +839,20 @@ const styles = StyleSheet.create({
     padding: Spacing["2xl"],
     alignItems: "center",
     overflow: "hidden",
+    position: "relative",
     ...Shadows.card,
+  },
+  modalExitButton: {
+    position: "absolute",
+    top: Spacing.md,
+    right: Spacing.md,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "rgba(0,0,0,0.05)",
+    justifyContent: "center",
+    alignItems: "center",
+    zIndex: 10,
   },
   modalGradient: {
     position: "absolute",
@@ -963,5 +992,15 @@ const styles = StyleSheet.create({
     textShadowColor: "rgba(212, 168, 67, 0.6)",
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 20,
+  },
+  notTodayButton: {
+    marginTop: Spacing.sm,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.xl,
+  },
+  notTodayText: {
+    fontSize: 14,
+    color: AppColors.textSecondary,
+    textDecorationLine: "underline",
   },
 });
