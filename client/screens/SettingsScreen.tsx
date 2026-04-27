@@ -312,6 +312,20 @@ export default function SettingsScreen() {
             <ThemedText style={styles.aboutMantra}>Om Namah Shivaya</ThemedText>
           </View>
         </View>
+
+        {/* Back button */}
+        <View style={styles.section}>
+          <Pressable
+            onPress={() => navigation.goBack()}
+            style={[styles.backButton, { backgroundColor: colors.surface }]}
+            testID="button-settings-back"
+          >
+            <View style={[styles.backButtonBubble, { backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)" }]}>
+              <Feather name="arrow-left" size={20} color={colors.textPrimary} />
+            </View>
+            <ThemedText style={[styles.backButtonLabel, labelColor]}>Back</ThemedText>
+          </Pressable>
+        </View>
       </KeyboardAwareScrollViewCompat>
     </View>
   );
@@ -443,5 +457,24 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     padding: Spacing.lg,
+  },
+  backButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderRadius: BorderRadius.lg,
+    padding: Spacing.lg,
+    gap: Spacing.md,
+    ...Shadows.subtle,
+  },
+  backButtonBubble: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  backButtonLabel: {
+    fontSize: 16,
+    fontWeight: "600",
   },
 });
