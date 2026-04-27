@@ -1,21 +1,36 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   StyleSheet,
   ScrollView,
   Pressable,
   ActivityIndicator,
+  Dimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated, {
+  FadeInDown,
+  useSharedValue,
+  useAnimatedStyle,
+  withRepeat,
+  withTiming,
+  withDelay,
+  Easing,
+} from "react-native-reanimated";
 
 import { ThemedText } from "@/components/ThemedText";
 import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
 import { usePremium, PREMIUM_PRICES } from "@/lib/premium";
+import type { RootStackParamList } from "@/navigation/RootStackNavigator";
+
+const { width: SW, height: SH } = Dimensions.get("window");
+const SHIMMER_WIDTH = SW * 0.55;
 
 type TierKey = "monthly" | "annual" | "lifetime";
 
@@ -35,11 +50,53 @@ const TIERS: { key: TierKey; title: string; price: string; sub: string; badge?: 
 export default function PremiumScreen() {
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { isPremium, tier, purchaseMonthly, purchaseAnnual, purchaseLifetime, restorePurchases } = usePremium();
 
   const [selectedTier, setSelectedTier] = useState<TierKey>("annual");
   const [purchasing, setPurchasing] = useState(false);
   const [success, setSuccess] = useState(false);
+
+  const shimmerX = useSharedValue(-SW - SHIMMER_WIDTH);
+  const shimmer2X = useSharedValue(-SW - SHIMMER_WIDTH);
+
+  useEffect(() => {
+    const startShimmer = () => {
+      shimmerX.value = -SW - SHIMMER_WIDTH;
+      shimmerX.value = withRepeat(
+        withTiming(SW + SHIMMER_WIDTH, {
+          duration: 2800,
+          easing: Easing.inOut(Easing.ease),
+        }),
+        -1,
+        false
+      );
+    };
+    const startShimmer2 = () => {
+      shimmer2X.value = -SW - SHIMMER_WIDTH;
+      shimmer2X.value = withDelay(
+        1400,
+        withRepeat(
+          withTiming(SW + SHIMMER_WIDTH, {
+            duration: 2800,
+            easing: Easing.inOut(Easing.ease),
+          }),
+          -1,
+          false
+        )
+      );
+    };
+    startShimmer();
+    startShimmer2();
+  }, []);
+
+  const shimmerStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: shimmerX.value }],
+  }));
+
+  const shimmer2Style = useAnimatedStyle(() => ({
+    transform: [{ translateX: shimmer2X.value }],
+  }));
 
   const handlePurchase = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -97,12 +154,54 @@ export default function PremiumScreen() {
 
   return (
     <View style={styles.container}>
+      {/* Background gradient */}
       <LinearGradient
-        colors={[AppColors.background, "#F0D89A"]}
+        colors={["#FDF8EE", "#F5E8C0", "#F0D89A"]}
         style={StyleSheet.absoluteFill}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
+        start={{ x: 0.3, y: 0 }}
+        end={{ x: 0.7, y: 1 }}
       />
+
+      {/* Diagonal shimmer sweeps */}
+      <Animated.View
+        style={[styles.shimmerContainer, shimmerStyle]}
+        pointerEvents="none"
+      >
+        <LinearGradient
+          colors={[
+            "transparent",
+            "rgba(255,255,255,0.0)",
+            "rgba(255,220,100,0.22)",
+            "rgba(255,255,255,0.38)",
+            "rgba(255,220,100,0.22)",
+            "rgba(255,255,255,0.0)",
+            "transparent",
+          ]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={styles.shimmerGradient}
+        />
+      </Animated.View>
+      <Animated.View
+        style={[styles.shimmerContainer, shimmer2Style]}
+        pointerEvents="none"
+      >
+        <LinearGradient
+          colors={[
+            "transparent",
+            "rgba(255,255,255,0.0)",
+            "rgba(212,168,67,0.15)",
+            "rgba(255,255,255,0.25)",
+            "rgba(212,168,67,0.15)",
+            "rgba(255,255,255,0.0)",
+            "transparent",
+          ]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={styles.shimmerGradient}
+        />
+      </Animated.View>
+
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={[
@@ -114,6 +213,18 @@ export default function PremiumScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
+        {/* Back button row */}
+        <Pressable
+          onPress={() => navigation.goBack()}
+          style={styles.backButton}
+          testID="button-premium-back"
+        >
+          <View style={styles.backBubble}>
+            <Feather name="arrow-left" size={18} color={AppColors.textPrimary} />
+          </View>
+          <ThemedText style={styles.backLabel}>Back</ThemedText>
+        </Pressable>
+
         <Animated.View entering={FadeInDown.duration(500).delay(100)}>
           <ThemedText style={styles.heading}>Go Premium</ThemedText>
           <ThemedText style={styles.subheading}>
@@ -201,12 +312,46 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: AppColors.background,
+    overflow: "hidden",
+  },
+  shimmerContainer: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    width: SHIMMER_WIDTH,
+    transform: [{ skewX: "-18deg" }],
+  },
+  shimmerGradient: {
+    flex: 1,
+    width: SHIMMER_WIDTH,
   },
   scrollView: {
     flex: 1,
   },
   content: {
     paddingHorizontal: Spacing.lg,
+  },
+  backButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    marginBottom: Spacing.lg,
+    gap: Spacing.sm,
+  },
+  backBubble: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "rgba(0,0,0,0.08)",
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.10)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  backLabel: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: AppColors.textPrimary,
   },
   heading: {
     fontSize: 32,
