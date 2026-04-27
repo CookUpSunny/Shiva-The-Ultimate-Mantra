@@ -37,36 +37,43 @@ export default function SplashScreen({ onAnimationComplete }: SplashScreenProps)
   };
 
   useEffect(() => {
-    imageOpacity.value = withTiming(1, { duration: 1400, easing: Easing.out(Easing.cubic) });
-    imageScale.value = withTiming(1, { duration: 4000, easing: Easing.out(Easing.quad) });
+    // Fade image in quickly
+    imageOpacity.value = withTiming(1, { duration: 1200, easing: Easing.out(Easing.cubic) });
+
+    // Slow Ken Burns until 3s, then hyper-zoom blast
+    imageScale.value = withSequence(
+      withTiming(1.0, { duration: 3000, easing: Easing.out(Easing.quad) }),
+      withTiming(5.5, { duration: 480, easing: Easing.in(Easing.cubic) })
+    );
 
     overlayOpacity.value = withSequence(
       withTiming(0.55, { duration: 0 }),
-      withDelay(800, withTiming(0.3, { duration: 1200, easing: Easing.out(Easing.cubic) }))
+      withDelay(600, withTiming(0.2, { duration: 1000, easing: Easing.out(Easing.cubic) }))
     );
 
     textOpacity.value = withDelay(
-      1200,
-      withTiming(1, { duration: 900, easing: Easing.out(Easing.cubic) }, () => {
+      1000,
+      withTiming(1, { duration: 800, easing: Easing.out(Easing.cubic) }, () => {
         runOnJS(triggerHaptic)();
       })
     );
 
     shimmerOpacity.value = withDelay(
-      1800,
+      1600,
       withRepeat(
         withSequence(
-          withTiming(0.6, { duration: 1800, easing: Easing.inOut(Easing.ease) }),
-          withTiming(0.2, { duration: 1800, easing: Easing.inOut(Easing.ease) })
+          withTiming(0.5, { duration: 1400, easing: Easing.inOut(Easing.ease) }),
+          withTiming(0.15, { duration: 1400, easing: Easing.inOut(Easing.ease) })
         ),
         -1,
         true
       )
     );
 
+    // At 3s: fade everything out as the zoom rockets in
     fadeOut.value = withDelay(
-      5000,
-      withTiming(0, { duration: 700, easing: Easing.inOut(Easing.cubic) }, () => {
+      3000,
+      withTiming(0, { duration: 480, easing: Easing.in(Easing.cubic) }, () => {
         runOnJS(completeAnimation)();
       })
     );
