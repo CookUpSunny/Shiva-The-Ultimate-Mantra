@@ -410,7 +410,7 @@ export default function ActiveMeditationScreen() {
         </Animated.View>
       ) : null}
 
-      <View style={[styles.topBar, { paddingTop: insets.top + Spacing.sm }]}>
+      <View style={[styles.topBar, { paddingTop: insets.top + Spacing["2xl"] }]}>
         <Pressable
           onPress={handleClose}
           style={styles.closeButton}
@@ -699,7 +699,7 @@ const styles = StyleSheet.create({
   },
   timerContainer: {
     alignItems: "center",
-    marginTop: Spacing["2xl"],
+    marginTop: Spacing.xl,
     zIndex: 10,
   },
   timerLabel: {
