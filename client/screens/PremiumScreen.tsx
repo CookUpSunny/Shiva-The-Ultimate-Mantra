@@ -8,7 +8,6 @@ import {
   Dimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useHeaderHeight } from "@react-navigation/elements";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
@@ -49,7 +48,6 @@ const TIERS: { key: TierKey; title: string; price: string; sub: string; badge?: 
 
 export default function PremiumScreen() {
   const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { isPremium, tier, purchaseMonthly, purchaseAnnual, purchaseLifetime, restorePurchases } = usePremium();
 
@@ -132,7 +130,7 @@ export default function PremiumScreen() {
           start={{ x: 0.5, y: 0 }}
           end={{ x: 0.5, y: 1 }}
         />
-        <View style={[styles.successContainer, { paddingTop: headerHeight + Spacing.xl, paddingBottom: insets.bottom + Spacing["3xl"] }]}>
+        <View style={[styles.successContainer, { paddingTop: insets.top + Spacing["3xl"], paddingBottom: insets.bottom + Spacing["3xl"] }]}>
           <Animated.View entering={FadeInDown.duration(600)} style={styles.successContent}>
             <View style={styles.checkCircle}>
               <Feather name="check" size={48} color={AppColors.surface} />
@@ -202,12 +200,25 @@ export default function PremiumScreen() {
         />
       </Animated.View>
 
+      {/* Custom header — full safe-area control */}
+      <View style={[styles.customHeader, { paddingTop: insets.top + Spacing.sm }]}>
+        <Pressable
+          onPress={() => navigation.goBack()}
+          style={styles.closeButton}
+          testID="button-premium-close"
+        >
+          <Feather name="x" size={22} color={AppColors.textPrimary} />
+        </Pressable>
+        <ThemedText style={styles.headerTitle}>Go Premium</ThemedText>
+        <View style={styles.headerSpacer} />
+      </View>
+
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={[
           styles.content,
           {
-            paddingTop: headerHeight + Spacing.xl,
+            paddingTop: Spacing.lg,
             paddingBottom: insets.bottom + Spacing["3xl"],
           },
         ]}
@@ -311,6 +322,31 @@ const styles = StyleSheet.create({
   shimmerGradient: {
     flex: 1,
     width: SHIMMER_WIDTH,
+  },
+  customHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: Spacing.md,
+    paddingBottom: Spacing.sm,
+  },
+  closeButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "rgba(0,0,0,0.07)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  headerTitle: {
+    flex: 1,
+    textAlign: "center",
+    fontSize: 18,
+    fontWeight: "700",
+    color: AppColors.textPrimary,
+    letterSpacing: 0.4,
+  },
+  headerSpacer: {
+    width: 40,
   },
   scrollView: {
     flex: 1,

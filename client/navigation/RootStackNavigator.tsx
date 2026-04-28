@@ -56,15 +56,10 @@ export default function RootStackNavigator() {
       <Stack.Screen
         name="Premium"
         component={PremiumScreen}
-        options={({ navigation }) => ({
+        options={{
           presentation: "modal",
-          headerTitle: "Go Premium",
-          headerLeft: () => (
-            <Pressable onPress={() => navigation.goBack()} style={{ padding: 8 }}>
-              <Feather name="x" size={22} color={AppColors.textPrimary} />
-            </Pressable>
-          ),
-        })}
+          headerShown: false,
+        }}
       />
       <Stack.Screen
         name="VisualSettings"
