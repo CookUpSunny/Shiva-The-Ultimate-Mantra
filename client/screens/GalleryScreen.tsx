@@ -93,40 +93,56 @@ export default function GalleryScreen() {
     }
   }, [isPremium, navigation]);
 
+  const handleCardPress = (item: GalleryItem) => {
+    if (!isPremium) {
+      navigation.navigate("Premium");
+      return;
+    }
+    setPreview(item);
+  };
+
   const renderItem = ({ item, index }: { item: GalleryItem; index: number }) => {
     const isDone = downloaded.has(item.id);
     const isLoading = downloading === item.id;
     return (
       <Animated.View entering={FadeInDown.delay(index * 80).duration(400)}>
         <Pressable
-          onPress={() => setPreview(item)}
+          onPress={() => handleCardPress(item)}
           testID={`gallery-image-${item.id}`}
           style={styles.card}
         >
           <Image
             source={item.source}
-            style={styles.cardImage}
+            style={[styles.cardImage, !isPremium ? styles.cardImageBlurred : null]}
             contentFit="cover"
             transition={300}
           />
+          {!isPremium ? (
+            <View style={styles.lockedOverlay}>
+              <View style={styles.lockedIconBubble}>
+                <Feather name="lock" size={22} color="#FFD580" />
+              </View>
+              <ThemedText style={styles.lockedText}>Premium</ThemedText>
+            </View>
+          ) : null}
           <View style={styles.cardOverlay}>
             <ThemedText style={styles.cardTitle}>{item.title}</ThemedText>
-            <Pressable
-              onPress={() => handleDownload(item)}
-              testID={`download-image-${item.id}`}
-              style={[styles.downloadBtn, isDone ? styles.downloadBtnDone : null]}
-              hitSlop={8}
-            >
-              {isLoading ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
-              ) : isDone ? (
-                <Feather name="check" size={16} color="#22c55e" />
-              ) : isPremium ? (
-                <Feather name="download" size={16} color="#FFFFFF" />
-              ) : (
-                <Feather name="lock" size={16} color="#FFD580" />
-              )}
-            </Pressable>
+            {isPremium ? (
+              <Pressable
+                onPress={() => handleDownload(item)}
+                testID={`download-image-${item.id}`}
+                style={[styles.downloadBtn, isDone ? styles.downloadBtnDone : null]}
+                hitSlop={8}
+              >
+                {isLoading ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : isDone ? (
+                  <Feather name="check" size={16} color="#22c55e" />
+                ) : (
+                  <Feather name="download" size={16} color="#FFFFFF" />
+                )}
+              </Pressable>
+            ) : null}
           </View>
         </Pressable>
       </Animated.View>
@@ -237,6 +253,33 @@ const styles = StyleSheet.create({
     ...Shadows.subtle,
   },
   cardImage: { width: "100%", height: "100%" },
+  cardImageBlurred: {
+    opacity: 0.18,
+  },
+  lockedOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 6,
+    zIndex: 2,
+  },
+  lockedIconBubble: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: "rgba(0,0,0,0.55)",
+    borderWidth: 1.5,
+    borderColor: "rgba(255,213,128,0.45)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  lockedText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#FFD580",
+    letterSpacing: 1.5,
+    textTransform: "uppercase",
+  },
   cardOverlay: {
     position: "absolute",
     bottom: 0,
