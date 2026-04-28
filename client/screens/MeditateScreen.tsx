@@ -344,11 +344,11 @@ const styles = StyleSheet.create({
   metallicTitleWrapper: {
     alignItems: "center",
     position: "relative",
-    height: 46,
+    height: 50,
     justifyContent: "center",
   },
   maskedView: {
-    height: 46,
+    height: 50,
     width: SCREEN_WIDTH - Spacing.lg * 2,
     alignItems: "center",
     justifyContent: "center",
@@ -361,6 +361,7 @@ const styles = StyleSheet.create({
   },
   mantraTextMask: {
     fontSize: 29,
+    lineHeight: 40,
     fontWeight: "800",
     textAlign: "center",
     letterSpacing: 2,
@@ -368,7 +369,7 @@ const styles = StyleSheet.create({
   },
   mantraGradient: {
     width: SCREEN_WIDTH - Spacing.lg * 2,
-    height: 46,
+    height: 50,
   },
   shimmerOverlay: {
     position: "absolute",
@@ -381,6 +382,7 @@ const styles = StyleSheet.create({
   glowText: {
     position: "absolute",
     fontSize: 29,
+    lineHeight: 40,
     fontWeight: "800",
     letterSpacing: 2,
     textAlign: "center",
