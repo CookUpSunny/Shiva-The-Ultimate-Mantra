@@ -574,6 +574,7 @@ const styles = StyleSheet.create({
   },
   levelName: {
     fontSize: 28,
+    lineHeight: 36,
     fontWeight: "700",
     color: AppColors.textPrimary,
     marginBottom: Spacing.xs,
@@ -639,6 +640,7 @@ const styles = StyleSheet.create({
   },
   statValue: {
     fontSize: 30,
+    lineHeight: 40,
     fontWeight: "700",
     color: AppColors.textPrimary,
   },

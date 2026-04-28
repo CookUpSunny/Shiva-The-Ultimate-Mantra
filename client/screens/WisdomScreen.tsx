@@ -215,13 +215,6 @@ export default function WisdomScreen() {
         scrollIndicatorInsets={{ bottom: insets.bottom }}
         showsVerticalScrollIndicator={false}
       >
-        <Animated.View entering={FadeInDown.delay(50).duration(400)}>
-          <ThemedText style={[styles.pageTitle, { color: colors.textPrimary }]}>Sacred Wisdom</ThemedText>
-          <ThemedText style={[styles.pageSubtitle, { color: colors.textSecondary }]}>
-            Deepen your understanding of Lord Shiva and meditation practice
-          </ThemedText>
-        </Animated.View>
-
         {/* Journal entry point */}
         <Animated.View entering={FadeInDown.delay(80).duration(400)}>
           <Pressable
