@@ -187,6 +187,8 @@ export default function MeditateScreen() {
 
         {/* Metallic shimmer title */}
         <View style={styles.metallicTitleWrapper}>
+          {/* Gold glow bar — rendered first so it sits behind the text */}
+          <View style={styles.metallicGlowBack} pointerEvents="none" />
           <MaskedView
             style={styles.maskedView}
             maskElement={
@@ -210,7 +212,6 @@ export default function MeditateScreen() {
               style={StyleSheet.absoluteFill}
             />
           </Animated.View>
-          <View style={styles.metallicGlowBack} pointerEvents="none" />
         </View>
 
         {/* Play button */}
@@ -377,17 +378,17 @@ const styles = StyleSheet.create({
   },
   metallicGlowBack: {
     position: "absolute",
-    top: 8,
-    left: "10%",
-    right: "10%",
-    height: 16,
-    borderRadius: 8,
-    backgroundColor: "rgba(212, 168, 67, 0.14)",
-    shadowColor: "#D4A843",
+    top: 16,
+    left: "5%",
+    right: "5%",
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: "rgba(212, 168, 67, 0.55)",
+    shadowColor: "#FFD700",
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.5,
-    shadowRadius: 12,
-    elevation: 0,
+    shadowOpacity: 1,
+    shadowRadius: 22,
+    elevation: 12,
   },
   playButton: {
     borderRadius: 36,
