@@ -187,8 +187,8 @@ export default function MeditateScreen() {
 
         {/* Metallic shimmer title */}
         <View style={styles.metallicTitleWrapper}>
-          {/* Gold glow bar — rendered first so it sits behind the text */}
-          <View style={styles.metallicGlowBack} pointerEvents="none" />
+          {/* Per-letter gold glow — same text, absolutely positioned behind */}
+          <ThemedText style={styles.glowText} pointerEvents="none">Shiva Meditation</ThemedText>
           <MaskedView
             style={styles.maskedView}
             maskElement={
@@ -344,6 +344,8 @@ const styles = StyleSheet.create({
   metallicTitleWrapper: {
     alignItems: "center",
     position: "relative",
+    height: 46,
+    justifyContent: "center",
   },
   maskedView: {
     height: 46,
@@ -376,19 +378,16 @@ const styles = StyleSheet.create({
     bottom: 0,
     width: 80,
   },
-  metallicGlowBack: {
+  glowText: {
     position: "absolute",
-    top: 16,
-    left: "5%",
-    right: "5%",
-    height: 14,
-    borderRadius: 7,
-    backgroundColor: "rgba(212, 168, 67, 0.55)",
-    shadowColor: "#FFD700",
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 1,
-    shadowRadius: 22,
-    elevation: 12,
+    fontSize: 29,
+    fontWeight: "800",
+    letterSpacing: 2,
+    textAlign: "center",
+    color: "rgba(255, 215, 0, 0.75)",
+    textShadowColor: "#FFD700",
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 20,
   },
   playButton: {
     borderRadius: 36,
