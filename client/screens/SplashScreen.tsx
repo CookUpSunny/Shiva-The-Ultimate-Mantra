@@ -27,22 +27,31 @@ export default function SplashScreen({ onAnimationComplete }: SplashScreenProps)
   const overlayOpacity = useSharedValue(0.55);
   const shimmerOpacity = useSharedValue(0);
   const fadeOut = useSharedValue(1);
+  const hasCompleted = React.useRef(false);
 
   const triggerHaptic = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
   };
 
   const completeAnimation = () => {
+    if (hasCompleted.current) return;
+    hasCompleted.current = true;
     onAnimationComplete();
   };
+
+  // Guaranteed minimum display time — Reanimated callbacks can be unreliable on web
+  useEffect(() => {
+    const timer = setTimeout(completeAnimation, 8600);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     // Fade image in quickly
     imageOpacity.value = withTiming(1, { duration: 1200, easing: Easing.out(Easing.cubic) });
 
-    // Slow Ken Burns until 10s, then hyper-zoom blast
+    // Slow Ken Burns until 8s, then hyper-zoom blast
     imageScale.value = withSequence(
-      withTiming(1.0, { duration: 10000, easing: Easing.out(Easing.quad) }),
+      withTiming(1.0, { duration: 8000, easing: Easing.out(Easing.quad) }),
       withTiming(5.5, { duration: 480, easing: Easing.in(Easing.cubic) })
     );
 
@@ -70,9 +79,9 @@ export default function SplashScreen({ onAnimationComplete }: SplashScreenProps)
       )
     );
 
-    // At 10s: fade everything out as the zoom rockets in
+    // At 8s: fade everything out as the zoom rockets in
     fadeOut.value = withDelay(
-      10000,
+      8000,
       withTiming(0, { duration: 480, easing: Easing.in(Easing.cubic) }, () => {
         runOnJS(completeAnimation)();
       })
