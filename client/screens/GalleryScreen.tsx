@@ -22,6 +22,8 @@ import * as MediaLibrary from "expo-media-library";
 import * as FileSystem from "expo-file-system";
 import * as Haptics from "expo-haptics";
 
+import { BlurView } from "expo-blur";
+
 import { ThemedText } from "@/components/ThemedText";
 import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
 import { usePremium } from "@/lib/premium";
@@ -177,6 +179,23 @@ export default function GalleryScreen() {
         showsVerticalScrollIndicator={false}
       />
 
+      {/* Floating liquid glass back button */}
+      <View style={[styles.backRow, { bottom: tabBarHeight + Spacing.lg }]} pointerEvents="box-none">
+        <Pressable
+          onPress={() => navigation.goBack()}
+          style={styles.backBubble}
+          testID="button-gallery-back"
+          hitSlop={12}
+        >
+          <BlurView intensity={60} tint="light" style={styles.backBlur}>
+            <View style={styles.backInner}>
+              <Feather name="chevron-left" size={20} color={AppColors.warmBrown} />
+              <ThemedText style={styles.backLabel}>Back</ThemedText>
+            </View>
+          </BlurView>
+        </Pressable>
+      </View>
+
       {/* Full-screen preview */}
       <Modal
         visible={preview !== null}
@@ -243,6 +262,33 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.sm,
   },
   lockCtaText: { fontSize: 12, fontWeight: "700", color: "#FFD580" },
+  backRow: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    alignItems: "center",
+  },
+  backBubble: {
+    borderRadius: 30,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.55)",
+    ...Shadows.medium,
+    shadowColor: "rgba(212, 168, 67, 0.3)",
+  },
+  backBlur: { borderRadius: 30 },
+  backInner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingVertical: 11,
+    paddingHorizontal: Spacing.lg,
+  },
+  backLabel: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: AppColors.warmBrown,
+  },
   list: { paddingHorizontal: Spacing.lg },
   row: { gap: Spacing.md, marginBottom: Spacing.md },
   card: {
