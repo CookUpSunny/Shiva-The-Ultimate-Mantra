@@ -213,20 +213,7 @@ export default function PremiumScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Back button row */}
-        <Pressable
-          onPress={() => navigation.goBack()}
-          style={styles.backButton}
-          testID="button-premium-back"
-        >
-          <View style={styles.backBubble}>
-            <Feather name="arrow-left" size={18} color={AppColors.textPrimary} />
-          </View>
-          <ThemedText style={styles.backLabel}>Back</ThemedText>
-        </Pressable>
-
         <Animated.View entering={FadeInDown.duration(500).delay(100)}>
-          <ThemedText style={styles.heading}>Go Premium</ThemedText>
           <ThemedText style={styles.subheading}>
             Unlock the full power of your practice
           </ThemedText>
@@ -331,40 +318,12 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: Spacing.lg,
   },
-  backButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-start",
-    marginBottom: Spacing.lg,
-    gap: Spacing.sm,
-  },
-  backBubble: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "rgba(0,0,0,0.08)",
-    borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.10)",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  backLabel: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: AppColors.textPrimary,
-  },
-  heading: {
-    fontSize: 32,
-    fontWeight: "700",
-    color: AppColors.textPrimary,
-    textAlign: "center",
-    marginBottom: Spacing.xs,
-  },
   subheading: {
-    fontSize: 16,
+    fontSize: 15,
     color: AppColors.textSecondary,
     textAlign: "center",
-    marginBottom: Spacing["2xl"],
+    marginBottom: Spacing.xl,
+    marginTop: Spacing.xs,
   },
   featureList: {
     backgroundColor: AppColors.surface,
