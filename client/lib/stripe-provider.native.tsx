@@ -1,24 +1,23 @@
 import React from "react";
-import { StripeProvider } from "@stripe/stripe-react-native";
-import { usePaymentSheet } from "@stripe/stripe-react-native";
 
 type StripeProviderProps = {
   publishableKey: string;
   children: React.ReactNode;
 };
 
-export function AppStripeProvider({ publishableKey, children }: StripeProviderProps) {
-  return (
-    <StripeProvider publishableKey={publishableKey}>
-      {children}
-    </StripeProvider>
-  );
+export function AppStripeProvider({ children }: StripeProviderProps) {
+  return <>{children}</>;
 }
 
 export function useStripePayment() {
-  const result = usePaymentSheet();
   return {
-    ...result,
-    isSupported: true,
+    initPaymentSheet: async (_params: any) => ({ error: undefined }),
+    presentPaymentSheet: async () => ({
+      error: {
+        code: "Canceled",
+        message: "Payments require a production build. Please subscribe via the web or a released version of the app.",
+      } as any,
+    }),
+    isSupported: false,
   };
 }
