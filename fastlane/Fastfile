@@ -1,0 +1,54 @@
+default_platform(:ios)
+
+# Detected from your Xcode project
+WORKSPACE = "./ios/ShivaTheUltimateMantra.xcworkspace"
+SCHEME    = "ShivaTheUltimateMantra"
+
+platform :ios do
+
+  desc "Regenerate native iOS project and reinstall Pods — run this after any npm/package changes"
+  lane :prebuild do
+    UI.message "Installing npm packages..."
+    sh("cd .. && npm install")
+
+    UI.message "Regenerating iOS native project from Expo config..."
+    sh("cd .. && npx expo prebuild --platform ios --clean")
+
+    UI.message "Installing CocoaPods..."
+    cocoapods(
+      clean_install: true,
+      podfile: "./ios/Podfile"
+    )
+    UI.success "Prebuild complete — ready to build."
+  end
+
+  desc "Build and push to TestFlight for beta testing"
+  lane :beta do
+    build_app(
+      workspace: WORKSPACE,
+      scheme: SCHEME,
+      configuration: "Release",
+      export_method: "app-store",
+      clean: true
+    )
+    upload_to_testflight(skip_waiting_for_build_processing: true)
+  end
+
+  desc "Build and submit to the App Store"
+  lane :release do
+    build_app(
+      workspace: WORKSPACE,
+      scheme: SCHEME,
+      configuration: "Release",
+      export_method: "app-store",
+      clean: true
+    )
+    upload_to_app_store(
+      submit_for_review: false,
+      automatic_release: false,
+      skip_screenshots: true,
+      skip_metadata: true
+    )
+  end
+
+end

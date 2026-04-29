@@ -10,7 +10,13 @@
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.shivameditation.app"
+      "bundleIdentifier": "com.shivameditation.app",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Shiva Meditation needs access to your photo library to save sacred gallery images.",
+        "NSPhotoLibraryAddUsageDescription": "Shiva Meditation saves sacred gallery images to your photo library.",
+        "NSUserNotificationsUsageDescription": "Shiva Meditation sends reminders to help you maintain your daily meditation practice.",
+        "UIBackgroundModes": ["audio"]
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +25,14 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.shivameditation.app"
+      "package": "com.shivameditation.app",
+      "permissions": [
+        "READ_MEDIA_IMAGES",
+        "WRITE_EXTERNAL_STORAGE",
+        "READ_EXTERNAL_STORAGE",
+        "RECEIVE_BOOT_COMPLETED",
+        "VIBRATE"
+      ]
     },
     "web": {
       "output": "single",
@@ -43,6 +56,22 @@
         "expo-av",
         {
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Shiva Meditation needs access to your photo library to save sacred gallery images.",
+          "savePhotosPermission": "Shiva Meditation saves sacred gallery images to your photo library.",
+          "isAccessMediaLocationEnabled": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/icon.png",
+          "color": "#D4A843",
+          "defaultChannel": "meditation-reminders"
         }
       ]
     ],

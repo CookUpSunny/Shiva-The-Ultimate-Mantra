@@ -1,0 +1,7 @@
+app_identifier "com.shivameditation.app"
+
+# Your Apple Developer Portal account
+# apple_id "your@email.com"
+
+# Your App Store Connect Team ID
+# team_id "YOUR_TEAM_ID"
