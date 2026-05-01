@@ -1,0 +1,231 @@
+Fix Shiva Meditation App for App Store Submission
+I need to fix critical issues in my Shiva meditation app before submitting to Apple's App Store. The app is at ~95% completion and already in TestFlight. Target launch: May 14, 2026.
+Project Stack
+
+React Native + Expo SDK 54
+TypeScript
+Express + Postgres + Drizzle ORM (backend)
+Currently uses Stripe for subscriptions (this is the critical issue)
+App structure: client/ (RN app), server/ (Express backend)
+
+Critical Issue #1: Replace Stripe with Apple In-App Purchase via expo-iap (HIGHEST PRIORITY)
+The Problem: Apple's App Store guidelines (section 3.1.1) require all digital subscriptions sold inside iOS apps to use Apple's In-App Purchase system. Stripe is forbidden for digital goods/subscriptions on iOS and will cause guaranteed App Store rejection. The app cannot ship until this is fixed.
+The Fix: Replace @stripe/stripe-react-native with expo-iap (the maintained Expo wrapper around Apple's StoreKit 2 and Google Play Billing). This is the simplest path — no third-party services, no extra vendor, just Apple's native subscription system.
+What to do:
+Step 1: Remove Stripe entirely from the client
+bashnpm uninstall @stripe/stripe-react-native
+
+Remove every Stripe import, component, and code path from the client/ folder
+Search the codebase for "stripe" (case-insensitive) and remove all references
+Remove Stripe-related logic from PremiumScreen.tsx and ChallengeScreen.tsx
+Don't leave dead Stripe code commented out — delete it cleanly
+
+Step 2: Install expo-iap
+bashnpx expo install expo-iap
+Note: expo-iap requires a development build (won't work in Expo Go). That's already how I'm building via EAS, so no problem there.
+Step 3: Create the IAP service module
+Create client/lib/iap.ts with these functions:
+
+initializeIAP() — call once on app startup; opens the connection to StoreKit
+getSubscriptionProducts() — fetches available subscription products by their product IDs (shiva_premium_monthly, shiva_premium_annual); returns price strings already localized for the user's region
+purchaseSubscription(productId: string) — initiates the purchase flow; returns the transaction on success; handle and surface these specific error cases:
+
+User cancellation (don't show an error — they chose to cancel)
+Payment pending (parental approval, etc.)
+Already subscribed
+Network failure
+
+
+restorePurchases() — required by Apple; calls getAvailablePurchases() and re-validates entitlement
+validateReceipt(transaction) — sends the transaction's JWS representation to our backend at POST /api/iap/validate for server-side validation
+checkSubscriptionStatus() — returns { isPremium: boolean, expirationDate: Date | null, productId: string | null } based on the most recent valid transaction
+A purchase listener that auto-finishes transactions only after server validation succeeds
+
+Use TypeScript with strict types. All functions should be properly typed, no any.
+Step 4: Update the screens
+Update PremiumScreen.tsx and ChallengeScreen.tsx:
+
+Replace Stripe checkout UI with native IAP product list
+Show two products clearly:
+
+Monthly: $4.99/month (use localizedPrice from the product, don't hardcode)
+Annual: $60/year (highlight the savings vs monthly: ~$60 vs ~$60 — actually, work out the savings math; if annual is $60 and monthly is $4.99, that's a savings of $19.88/year over paying monthly — display this prominently)
+
+
+Add a "Restore Purchases" button (Apple requires this — they will reject without it)
+Add tappable links to Privacy Policy and Terms of Service on the paywall
+Show the required subscription disclosure text near the buttons (exact wording in the compliance checklist below)
+Show a loading state during purchase
+Show success state after entitlement is granted, then navigate to the unlocked content
+
+Step 5: Update the backend
+Add server-side receipt validation. Apple StoreKit 2 uses JWS-signed transactions instead of legacy receipts.
+
+Remove all Stripe webhook handlers and Stripe SDK from server/
+Add POST /api/iap/validate endpoint that:
+
+Accepts a JWS-signed transaction from the client
+Verifies the JWS signature against Apple's public keys (use app-store-server-api npm package — it's the official Apple library)
+Decodes the verified transaction
+Updates the user's record in Postgres
+Returns { isValid: boolean, expirationDate: string, productId: string }
+
+
+Add POST /api/iap/notifications endpoint for Apple Server-to-Server Notifications V2:
+
+Apple POSTs JWS-signed events here on subscription changes (renewal, cancellation, refund, billing retry, etc.)
+Verify the signature, decode the event, update the user's subscription state in Postgres
+Handle these notification types: SUBSCRIBED, DID_RENEW, DID_FAIL_TO_RENEW, DID_CHANGE_RENEWAL_STATUS, EXPIRED, REFUND, GRACE_PERIOD_EXPIRED
+Return 200 OK quickly (Apple expects fast responses)
+
+
+Update the Drizzle schema — the users table needs:
+
+ts  isPremium: boolean('is_premium').default(false).notNull(),
+  subscriptionProductId: text('subscription_product_id'),
+  subscriptionExpiresAt: timestamp('subscription_expires_at'),
+  originalTransactionId: text('original_transaction_id'),
+  appleAccountToken: text('apple_account_token'),
+
+Generate the migration and include it
+
+Install needed server deps: npm install @apple/app-store-server-library (Apple's official server-side validation library).
+Step 6: Update app.json
+Add the IAP plugin and required config:
+json{
+  "expo": {
+    "plugins": [
+      "expo-iap"
+    ]
+  }
+}
+No API keys needed — this is all native Apple infrastructure.
+Step 7: Add a README section called "Apple In-App Purchase Setup"
+Document the manual steps I need to do in App Store Connect (these can't be automated):
+
+Agreements, Tax, and Banking — must be signed in App Store Connect (App Store rejects subscriptions without this)
+Create the subscription group: App Store Connect → My Apps → Shiva → Subscriptions → Create Subscription Group named "Shiva Premium"
+Create the products:
+
+Product ID: shiva_premium_monthly — Auto-Renewable Subscription, $4.99 USD/month
+Product ID: shiva_premium_annual — Auto-Renewable Subscription, $60 USD/year
+
+
+For each product, fill in:
+
+Display Name and Description (per locale)
+Subscription duration
+Pricing for all territories
+Subscription review screenshot (required)
+Localizations (at minimum, English)
+
+
+Set up Server-to-Server Notifications V2 in App Store Connect → App Information → App Store Server Notifications, pointing to https://YOUR-BACKEND/api/iap/notifications
+Generate the in-app purchase shared secret for receipt validation (App Store Connect → My Apps → Shiva → App Information → App-Specific Shared Secret) and add it to backend env vars
+Create a sandbox tester account for testing purchases without real money
+
+Critical Issue #2: Fix eas.json for Apple's iOS 26 SDK Requirement
+The Problem: Apple requires apps be built with Xcode 26 / iOS 26 SDK or later as of April 2026. The current eas.json doesn't pin a build image, so it may use older Xcode versions and fail with error 90725.
+The Fix: Update eas.json to:
+json{
+  "cli": {
+    "version": ">= 14.0.0",
+    "appVersionSource": "local"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "ios": {
+        "simulator": false,
+        "image": "latest",
+        "resourceClass": "m-medium"
+      }
+    },
+    "preview": {
+      "distribution": "internal",
+      "ios": {
+        "simulator": false,
+        "image": "latest",
+        "resourceClass": "m-medium"
+      }
+    },
+    "production": {
+      "autoIncrement": true,
+      "ios": {
+        "buildConfiguration": "Release",
+        "image": "latest",
+        "resourceClass": "m-medium"
+      },
+      "android": {
+        "buildType": "apk",
+        "image": "latest"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "appleId": "REPLACE_WITH_MY_APPLE_ID_EMAIL",
+        "ascAppId": "REPLACE_WITH_APP_STORE_CONNECT_APP_ID",
+        "appleTeamId": "REPLACE_WITH_APPLE_TEAM_ID"
+      }
+    }
+  }
+}
+Leave the REPLACE_WITH_* placeholders.
+Critical Issue #3: App Store Compliance Checklist
+Apple checks for all of these — missing any = rejection:
+
+Privacy Policy URL accessible on a public URL, linked from the paywall and Settings screen
+Terms of Service URL same requirement
+Restore Purchases button clearly visible on the paywall
+Subscription disclosure text — paste this exact wording on the paywall:
+
+"Payment will be charged to your Apple ID account at confirmation of purchase. Subscription automatically renews unless it is canceled at least 24 hours before the end of the current period. Your account will be charged for renewal within 24 hours prior to the end of the current period. You can manage and cancel your subscriptions by going to your account settings on the App Store after purchase."
+
+
+No mentions of any payment method other than Apple IAP in the iOS UI (no "subscribe on our website", no PayPal, no Stripe logos, no external links to billing)
+Pricing must match what's set in App Store Connect — pull from the product's localizedPrice field, never hardcode
+
+Critical Issue #4: Production Backend Hosting
+The Express + Postgres backend currently runs on Replit. Replit isn't reliable for production — it sleeps, restarts on its own, and isn't suitable for handling Apple Server-to-Server Notifications V2 (Apple expects sub-second responses, and a sleeping Replit will miss webhooks and silently lose subscription state).
+Add a "Production Deployment" section to the README documenting these options:
+
+Railway (~$5/mo, simplest, has Postgres add-on)
+Render (free tier available, similar to Heroku)
+Fly.io (generous free tier, fast cold starts)
+Supabase (managed Postgres alone, can pair with any of the above)
+
+Document the env vars production needs:
+
+DATABASE_URL (Postgres connection string)
+APP_STORE_SHARED_SECRET (from App Store Connect)
+APPLE_ROOT_CA_CERTIFICATE_PATH (for JWS verification)
+NODE_ENV=production
+PORT
+
+What NOT to change
+
+Don't touch the meditation timer logic in ActiveMeditationScreen.tsx
+Don't change the visual design or liquid-glass aesthetic
+Don't modify Wisdom/Journal/Gallery/Progress screens
+Don't change the navigation structure
+Don't touch any audio playback code (expo-av)
+
+After making changes
+
+Run npx expo doctor and fix any reported issues
+Run npm run check:types — must pass with zero errors
+Run npx expo prebuild --clean — must succeed
+Bump package.json version to 1.0.1
+At the end of your response, output:
+
+List of files created
+List of files modified
+List of files deleted
+Any TODO comments you left in the code that I need to address
+
+
+
+Please proceed in this order: First, show me the proposed client/lib/iap.ts file before modifying any screens, so I can review the architecture. Once I approve, continue with screen updates and backend changes.
