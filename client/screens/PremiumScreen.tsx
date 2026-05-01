@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   View,
   StyleSheet,
@@ -6,6 +6,7 @@ import {
   Pressable,
   ActivityIndicator,
   Dimensions,
+  Linking,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
@@ -22,106 +23,160 @@ import Animated, {
   withDelay,
   Easing,
 } from "react-native-reanimated";
+import { Platform } from "react-native";
 
 import { ThemedText } from "@/components/ThemedText";
 import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
-import { usePremium, PREMIUM_PRICES } from "@/lib/premium";
+import { usePremium } from "@/lib/premium";
+import {
+  getSubscriptionProducts,
+  PRODUCT_IDS,
+  type IAPProduct,
+  type ProductId,
+} from "@/lib/iap";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
-const { width: SW, height: SH } = Dimensions.get("window");
+const { width: SW } = Dimensions.get("window");
 const SHIMMER_WIDTH = SW * 0.55;
 
-type TierKey = "monthly" | "annual" | "lifetime";
+// TODO: Replace with your actual hosted privacy policy and terms URLs
+const PRIVACY_POLICY_URL = "https://example.com/privacy";
+const TERMS_URL = "https://example.com/terms";
 
 const FEATURES = [
-  { icon: "image" as const, label: "Visual Packs" },
+  { icon: "image" as const, label: "Sacred Visual Packs" },
   { icon: "sun" as const, label: "Sacred Mode" },
   { icon: "bar-chart-2" as const, label: "Advanced Stats" },
   { icon: "award" as const, label: "Premium Badges" },
+  { icon: "calendar" as const, label: "28-Day Challenge" },
+  { icon: "book" as const, label: "Meditation Journal" },
 ];
 
-const TIERS: { key: TierKey; title: string; price: string; sub: string; badge?: string }[] = [
-  { key: "monthly", title: "Monthly", price: "$4.99", sub: "/month" },
-  { key: "annual", title: "Annual", price: "$60", sub: "/year", badge: "Save 17%" },
-  { key: "lifetime", title: "Lifetime", price: "$200", sub: "one-time", badge: "Best Value" },
-];
+function computeSavingsBadge(products: IAPProduct[]): string | null {
+  const monthly = products.find((p) => p.productId === PRODUCT_IDS.monthly);
+  const annual = products.find((p) => p.productId === PRODUCT_IDS.annual);
+  if (!monthly || !annual) return null;
+
+  // Try to parse numeric prices for savings math
+  const parsePrice = (lp: string): number | null => {
+    const n = parseFloat(lp.replace(/[^0-9.]/g, ""));
+    return isNaN(n) ? null : n;
+  };
+
+  const mPrice = parsePrice(monthly.localizedPrice);
+  const aPrice = parsePrice(annual.localizedPrice);
+
+  if (mPrice !== null && aPrice !== null && aPrice < mPrice * 12) {
+    const yearlyIfMonthly = mPrice * 12;
+    const savings = Math.round(((yearlyIfMonthly - aPrice) / yearlyIfMonthly) * 100);
+    return savings > 0 ? `Save ${savings}%` : null;
+  }
+  return null;
+}
 
 export default function PremiumScreen() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { isPremium, tier, purchaseMonthly, purchaseAnnual, purchaseLifetime, restorePurchases } = usePremium();
+  const { isPremium, tier, purchaseMonthly, purchaseAnnual, restorePurchases } =
+    usePremium();
 
-  const [selectedTier, setSelectedTier] = useState<TierKey>("annual");
+  const [selectedTier, setSelectedTier] = useState<ProductId>(PRODUCT_IDS.annual);
   const [purchasing, setPurchasing] = useState(false);
+  const [restoring, setRestoring] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [products, setProducts] = useState<IAPProduct[]>([]);
+  const [productsLoading, setProductsLoading] = useState(Platform.OS !== "web");
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const shimmerX = useSharedValue(-SW - SHIMMER_WIDTH);
   const shimmer2X = useSharedValue(-SW - SHIMMER_WIDTH);
 
   useEffect(() => {
-    const startShimmer = () => {
-      shimmerX.value = -SW - SHIMMER_WIDTH;
-      shimmerX.value = withRepeat(
+    shimmerX.value = withRepeat(
+      withTiming(SW + SHIMMER_WIDTH, {
+        duration: 2800,
+        easing: Easing.inOut(Easing.ease),
+      }),
+      -1,
+      false
+    );
+    shimmer2X.value = withDelay(
+      1400,
+      withRepeat(
         withTiming(SW + SHIMMER_WIDTH, {
           duration: 2800,
           easing: Easing.inOut(Easing.ease),
         }),
         -1,
         false
-      );
-    };
-    const startShimmer2 = () => {
-      shimmer2X.value = -SW - SHIMMER_WIDTH;
-      shimmer2X.value = withDelay(
-        1400,
-        withRepeat(
-          withTiming(SW + SHIMMER_WIDTH, {
-            duration: 2800,
-            easing: Easing.inOut(Easing.ease),
-          }),
-          -1,
-          false
-        )
-      );
-    };
-    startShimmer();
-    startShimmer2();
+      )
+    );
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS === "web") return;
+    (async () => {
+      try {
+        const fetched = await getSubscriptionProducts();
+        setProducts(fetched);
+      } catch {
+        // Products unavailable (Expo Go / no StoreKit) — use display-only fallback
+      } finally {
+        setProductsLoading(false);
+      }
+    })();
   }, []);
 
   const shimmerStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: shimmerX.value }],
   }));
-
   const shimmer2Style = useAnimatedStyle(() => ({
     transform: [{ translateX: shimmer2X.value }],
   }));
 
-  const handlePurchase = async () => {
+  const handlePurchase = useCallback(async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setErrorMsg(null);
     setPurchasing(true);
-    let result = false;
     try {
-      if (selectedTier === "monthly") result = await purchaseMonthly();
-      else if (selectedTier === "annual") result = await purchaseAnnual();
-      else result = await purchaseLifetime();
-      if (result) setSuccess(true);
+      const ok =
+        selectedTier === PRODUCT_IDS.monthly
+          ? await purchaseMonthly()
+          : await purchaseAnnual();
+      if (ok) setSuccess(true);
     } finally {
       setPurchasing(false);
     }
-  };
+  }, [selectedTier, purchaseMonthly, purchaseAnnual]);
 
-  const handleRestore = async () => {
+  const handleRestore = useCallback(async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setPurchasing(true);
+    setErrorMsg(null);
+    setRestoring(true);
     try {
-      const result = await restorePurchases();
-      if (result) setSuccess(true);
+      const ok = await restorePurchases();
+      if (ok) {
+        setSuccess(true);
+      } else {
+        setErrorMsg("No active subscription found for your Apple ID.");
+      }
     } finally {
-      setPurchasing(false);
+      setRestoring(false);
     }
+  }, [restorePurchases]);
+
+  const tierLabel = (id: ProductId): string => {
+    const p = products.find((pr) => pr.productId === id);
+    if (p?.localizedPrice) return p.localizedPrice;
+    return id === PRODUCT_IDS.monthly ? "$4.99" : "$60";
   };
 
+  const savingsBadge = computeSavingsBadge(products);
+
+  // ── Success / already premium state ─────────────────────────────────────
   if (isPremium || success) {
+    const planLabel =
+      tier === "monthly" ? "Monthly" : tier === "annual" ? "Annual" : "Premium";
     return (
       <View style={styles.container}>
         <LinearGradient
@@ -130,29 +185,63 @@ export default function PremiumScreen() {
           start={{ x: 0.5, y: 0 }}
           end={{ x: 0.5, y: 1 }}
         />
-        <View style={[styles.successContainer, { paddingTop: insets.top + Spacing["3xl"], paddingBottom: insets.bottom + Spacing["3xl"] }]}>
+        <View
+          style={[
+            styles.successContainer,
+            {
+              paddingTop: insets.top + Spacing["3xl"],
+              paddingBottom: insets.bottom + Spacing["3xl"],
+            },
+          ]}
+        >
           <Animated.View entering={FadeInDown.duration(600)} style={styles.successContent}>
             <View style={styles.checkCircle}>
               <Feather name="check" size={48} color={AppColors.surface} />
             </View>
             <ThemedText style={styles.successTitle}>Welcome to Premium</ThemedText>
-            {tier ? (
-              <ThemedText style={styles.successSub}>
-                {PREMIUM_PRICES[tier].description} Plan Active
-              </ThemedText>
-            ) : null}
+            <ThemedText style={styles.successSub}>{planLabel} Plan Active</ThemedText>
             <ThemedText style={styles.successMessage}>
               Enjoy all premium features on your spiritual journey.
             </ThemedText>
+            <Pressable
+              onPress={() => navigation.goBack()}
+              style={styles.successBack}
+              testID="button-premium-back"
+            >
+              <ThemedText style={styles.successBackText}>Continue</ThemedText>
+            </Pressable>
           </Animated.View>
         </View>
       </View>
     );
   }
 
+  // ── Tier row data ────────────────────────────────────────────────────────
+  const tiers: {
+    id: ProductId;
+    title: string;
+    priceLabel: string;
+    sub: string;
+    badge?: string;
+  }[] = [
+    {
+      id: PRODUCT_IDS.monthly,
+      title: "Monthly",
+      priceLabel: tierLabel(PRODUCT_IDS.monthly),
+      sub: "/month",
+    },
+    {
+      id: PRODUCT_IDS.annual,
+      title: "Annual",
+      priceLabel: tierLabel(PRODUCT_IDS.annual),
+      sub: "/year",
+      badge: savingsBadge ?? "Best Value",
+    },
+  ];
+
   return (
     <View style={styles.container}>
-      {/* Background gradient */}
+      {/* Background */}
       <LinearGradient
         colors={["#FDF8EE", "#F5E8C0", "#F0D89A"]}
         style={StyleSheet.absoluteFill}
@@ -160,7 +249,7 @@ export default function PremiumScreen() {
         end={{ x: 0.7, y: 1 }}
       />
 
-      {/* Diagonal shimmer sweeps */}
+      {/* Shimmer sweeps */}
       <Animated.View
         style={[styles.shimmerContainer, shimmerStyle]}
         pointerEvents="none"
@@ -200,7 +289,7 @@ export default function PremiumScreen() {
         />
       </Animated.View>
 
-      {/* Custom header — full safe-area control */}
+      {/* Custom header */}
       <View style={[styles.customHeader, { paddingTop: insets.top + Spacing.sm }]}>
         <Pressable
           onPress={() => navigation.goBack()}
@@ -217,10 +306,7 @@ export default function PremiumScreen() {
         style={styles.scrollView}
         contentContainerStyle={[
           styles.content,
-          {
-            paddingTop: Spacing.lg,
-            paddingBottom: insets.bottom + Spacing["3xl"],
-          },
+          { paddingTop: Spacing.lg, paddingBottom: insets.bottom + Spacing["3xl"] },
         ]}
         showsVerticalScrollIndicator={false}
       >
@@ -230,6 +316,7 @@ export default function PremiumScreen() {
           </ThemedText>
         </Animated.View>
 
+        {/* Feature list */}
         <Animated.View entering={FadeInDown.duration(500).delay(200)} style={styles.featureList}>
           {FEATURES.map((f) => (
             <View key={f.label} style={styles.featureRow}>
@@ -241,46 +328,62 @@ export default function PremiumScreen() {
           ))}
         </Animated.View>
 
-        {TIERS.map((t, index) => {
-          const isSelected = selectedTier === t.key;
-          return (
-            <Animated.View key={t.key} entering={FadeInDown.duration(500).delay(300 + index * 80)}>
-              <Pressable
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  setSelectedTier(t.key);
-                }}
-                style={[
-                  styles.tierCard,
-                  isSelected ? styles.tierCardSelected : null,
-                ]}
+        {/* Subscription tier cards */}
+        {productsLoading ? (
+          <ActivityIndicator
+            color={AppColors.saffron}
+            style={{ marginVertical: Spacing["2xl"] }}
+          />
+        ) : (
+          tiers.map((t, index) => {
+            const isSelected = selectedTier === t.id;
+            return (
+              <Animated.View
+                key={t.id}
+                entering={FadeInDown.duration(500).delay(300 + index * 80)}
               >
-                <View style={styles.tierLeft}>
-                  <View style={[styles.radio, isSelected ? styles.radioSelected : null]}>
-                    {isSelected ? <View style={styles.radioDot} /> : null}
+                <Pressable
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    setSelectedTier(t.id);
+                  }}
+                  style={[styles.tierCard, isSelected ? styles.tierCardSelected : null]}
+                  testID={`button-tier-${t.id}`}
+                >
+                  <View style={styles.tierLeft}>
+                    <View style={[styles.radio, isSelected ? styles.radioSelected : null]}>
+                      {isSelected ? <View style={styles.radioDot} /> : null}
+                    </View>
+                    <View>
+                      <ThemedText style={styles.tierTitle}>{t.title}</ThemedText>
+                      <ThemedText style={styles.tierSub}>
+                        {t.priceLabel}
+                        {t.sub}
+                      </ThemedText>
+                    </View>
                   </View>
-                  <View>
-                    <ThemedText style={styles.tierTitle}>{t.title}</ThemedText>
-                    <ThemedText style={styles.tierSub}>
-                      {t.price} {t.sub}
-                    </ThemedText>
-                  </View>
-                </View>
-                {t.badge ? (
-                  <View style={styles.badge}>
-                    <ThemedText style={styles.badgeText}>{t.badge}</ThemedText>
-                  </View>
-                ) : null}
-              </Pressable>
-            </Animated.View>
-          );
-        })}
+                  {t.badge ? (
+                    <View style={styles.badge}>
+                      <ThemedText style={styles.badgeText}>{t.badge}</ThemedText>
+                    </View>
+                  ) : null}
+                </Pressable>
+              </Animated.View>
+            );
+          })
+        )}
 
+        {/* Error message */}
+        {errorMsg ? (
+          <ThemedText style={styles.errorText}>{errorMsg}</ThemedText>
+        ) : null}
+
+        {/* CTA button */}
         <Animated.View entering={FadeInDown.duration(500).delay(600)}>
           <Pressable
             testID="button-unlock-premium"
             onPress={handlePurchase}
-            disabled={purchasing}
+            disabled={purchasing || restoring}
             style={styles.ctaWrapper}
           >
             <LinearGradient
@@ -297,9 +400,48 @@ export default function PremiumScreen() {
             </LinearGradient>
           </Pressable>
 
-          <Pressable onPress={handleRestore} style={styles.restoreButton}>
-            <ThemedText style={styles.restoreText}>Restore Purchases</ThemedText>
+          {/* Restore Purchases — required by Apple */}
+          <Pressable
+            onPress={handleRestore}
+            disabled={purchasing || restoring}
+            style={styles.restoreButton}
+            testID="button-restore-purchases"
+          >
+            {restoring ? (
+              <ActivityIndicator color={AppColors.textSecondary} size="small" />
+            ) : (
+              <ThemedText style={styles.restoreText}>Restore Purchases</ThemedText>
+            )}
           </Pressable>
+
+          {/* Apple-required subscription disclosure */}
+          <View style={styles.disclosureBox}>
+            <ThemedText style={styles.disclosureText}>
+              Payment will be charged to your Apple ID account at confirmation of
+              purchase. Subscription automatically renews unless it is canceled at
+              least 24 hours before the end of the current period. Your account will
+              be charged for renewal within 24 hours prior to the end of the current
+              period. You can manage and cancel your subscriptions by going to your
+              account settings on the App Store after purchase.
+            </ThemedText>
+          </View>
+
+          {/* Privacy Policy & Terms links — required by Apple */}
+          <View style={styles.legalRow}>
+            <Pressable
+              onPress={() => Linking.openURL(PRIVACY_POLICY_URL)}
+              testID="button-privacy-policy"
+            >
+              <ThemedText style={styles.legalLink}>Privacy Policy</ThemedText>
+            </Pressable>
+            <ThemedText style={styles.legalSeparator}> · </ThemedText>
+            <Pressable
+              onPress={() => Linking.openURL(TERMS_URL)}
+              testID="button-terms-of-service"
+            >
+              <ThemedText style={styles.legalLink}>Terms of Service</ThemedText>
+            </Pressable>
+          </View>
         </Animated.View>
       </ScrollView>
     </View>
@@ -449,6 +591,13 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: AppColors.goldDeep,
   },
+  errorText: {
+    fontSize: 14,
+    color: "#C0392B",
+    textAlign: "center",
+    marginTop: Spacing.sm,
+    marginBottom: Spacing.sm,
+  },
   ctaWrapper: {
     marginTop: Spacing.xl,
     ...Shadows.saffronGlow,
@@ -467,7 +616,6 @@ const styles = StyleSheet.create({
   },
   restoreButton: {
     marginTop: Spacing.lg,
-    marginBottom: Spacing["3xl"],
     alignItems: "center",
     paddingVertical: Spacing.sm,
   },
@@ -475,6 +623,32 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: AppColors.textSecondary,
     textDecorationLine: "underline",
+  },
+  disclosureBox: {
+    marginTop: Spacing.xl,
+    paddingHorizontal: Spacing.xs,
+  },
+  disclosureText: {
+    fontSize: 11,
+    color: AppColors.textSecondary,
+    textAlign: "center",
+    lineHeight: 16,
+  },
+  legalRow: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: Spacing.md,
+    marginBottom: Spacing["2xl"],
+  },
+  legalLink: {
+    fontSize: 12,
+    color: AppColors.saffron,
+    textDecorationLine: "underline",
+  },
+  legalSeparator: {
+    fontSize: 12,
+    color: AppColors.textSecondary,
   },
   successContainer: {
     flex: 1,
@@ -512,5 +686,17 @@ const styles = StyleSheet.create({
     color: AppColors.textSecondary,
     textAlign: "center",
     lineHeight: 24,
+    marginBottom: Spacing["2xl"],
+  },
+  successBack: {
+    paddingHorizontal: Spacing["2xl"],
+    paddingVertical: Spacing.md,
+    borderRadius: BorderRadius.xl,
+    backgroundColor: AppColors.saffron,
+  },
+  successBackText: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#FFF",
   },
 });

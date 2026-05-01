@@ -2,7 +2,7 @@
   "expo": {
     "name": "Shiva Meditation",
     "slug": "shiva-meditation",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "shivameditation",
@@ -39,6 +39,7 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
+      "expo-iap",
       [
         "expo-splash-screen",
         {

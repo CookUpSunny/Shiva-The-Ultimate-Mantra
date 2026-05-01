@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
-import { AppStripeProvider } from "@/lib/stripe-provider";
 import { PremiumProvider } from "@/lib/premium";
 import { ThemeProvider, useTheme } from "@/lib/theme-context";
 import {
@@ -25,7 +24,7 @@ import {
 } from "@expo-google-fonts/poppins";
 
 import { QueryClientProvider } from "@tanstack/react-query";
-import { queryClient, getApiUrl } from "@/lib/query-client";
+import { queryClient } from "@/lib/query-client";
 
 import RootStackNavigator from "@/navigation/RootStackNavigator";
 import SplashScreenComponent from "@/screens/SplashScreen";
@@ -46,7 +45,6 @@ function AppInner() {
 
 export default function App() {
   const [showSplash, setShowSplash] = useState(true);
-  const [stripeKey, setStripeKey] = useState<string | null>(null);
 
   const [fontsLoaded, fontError] = useFonts({
     Cinzel_400Regular,
@@ -64,23 +62,6 @@ export default function App() {
     }
   }, [fontsLoaded, fontError]);
 
-  useEffect(() => {
-    async function fetchStripeKey() {
-      try {
-        const baseUrl = getApiUrl();
-        const url = new URL("/api/stripe/publishable-key", baseUrl);
-        const res = await fetch(url.toString());
-        const data = await res.json();
-        if (data.publishableKey) {
-          setStripeKey(data.publishableKey);
-        }
-      } catch (err) {
-        console.warn("Could not fetch Stripe publishable key:", err);
-      }
-    }
-    fetchStripeKey();
-  }, []);
-
   const handleSplashComplete = () => {
     setShowSplash(false);
   };
@@ -89,37 +70,27 @@ export default function App() {
     return null;
   }
 
-  const appContent = (
-    <SafeAreaProvider>
-      <GestureHandlerRootView style={styles.root}>
-        <KeyboardProvider>
-          {showSplash ? (
-            <SplashScreenComponent onAnimationComplete={handleSplashComplete} />
-          ) : (
-            <NavigationContainer>
-              <AppInner />
-            </NavigationContainer>
-          )}
-        </KeyboardProvider>
-      </GestureHandlerRootView>
-    </SafeAreaProvider>
-  );
-
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
-          {stripeKey ? (
-            <AppStripeProvider publishableKey={stripeKey}>
-              <PremiumProvider>
-                {appContent}
-              </PremiumProvider>
-            </AppStripeProvider>
-          ) : (
-            <PremiumProvider>
-              {appContent}
-            </PremiumProvider>
-          )}
+          <PremiumProvider>
+            <SafeAreaProvider>
+              <GestureHandlerRootView style={styles.root}>
+                <KeyboardProvider>
+                  {showSplash ? (
+                    <SplashScreenComponent
+                      onAnimationComplete={handleSplashComplete}
+                    />
+                  ) : (
+                    <NavigationContainer>
+                      <AppInner />
+                    </NavigationContainer>
+                  )}
+                </KeyboardProvider>
+              </GestureHandlerRootView>
+            </SafeAreaProvider>
+          </PremiumProvider>
         </ThemeProvider>
       </QueryClientProvider>
     </ErrorBoundary>

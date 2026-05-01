@@ -1,11 +1,26 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+} from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { apiRequest } from "@/lib/query-client";
-import { useStripePayment } from "@/lib/stripe-provider";
+import {
+  initializeIAP,
+  terminateIAP,
+  registerPurchaseListeners,
+  purchaseSubscription,
+  restorePurchases as iapRestorePurchases,
+  checkSubscriptionStatus,
+  PRODUCT_IDS,
+  type ProductId,
+  type SubscriptionStatus,
+} from "@/lib/iap";
 
 const PREMIUM_STORAGE_KEY = "@shiva_premium_status";
 
-export type PremiumTier = "monthly" | "annual" | "lifetime" | null;
+export type PremiumTier = "monthly" | "annual" | null;
 
 export interface PremiumStatus {
   isPremium: boolean;
@@ -20,7 +35,6 @@ interface PremiumContextType {
   loading: boolean;
   purchaseMonthly: () => Promise<boolean>;
   purchaseAnnual: () => Promise<boolean>;
-  purchaseLifetime: () => Promise<boolean>;
   restorePurchases: () => Promise<boolean>;
 }
 
@@ -37,128 +51,112 @@ const PremiumContext = createContext<PremiumContextType>({
   loading: true,
   purchaseMonthly: async () => false,
   purchaseAnnual: async () => false,
-  purchaseLifetime: async () => false,
   restorePurchases: async () => false,
 });
 
-export const PREMIUM_PRICES = {
-  monthly: { amount: 4.99, label: "$4.99/mo", description: "Monthly" },
-  annual: { amount: 60, label: "$60/year", description: "Annual", savings: "Save 17%" },
-  lifetime: { amount: 200, label: "$200 once", description: "Lifetime", savings: "Best Value" },
-};
+function productIdToTier(productId: ProductId | null): PremiumTier {
+  if (productId === PRODUCT_IDS.monthly) return "monthly";
+  if (productId === PRODUCT_IDS.annual) return "annual";
+  return null;
+}
 
 export function PremiumProvider({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<PremiumStatus>(DEFAULT_STATUS);
   const [loading, setLoading] = useState(true);
-  const { initPaymentSheet, presentPaymentSheet } = useStripePayment();
+
+  const applySubscriptionStatus = useCallback(
+    async (sub: SubscriptionStatus) => {
+      const newStatus: PremiumStatus = {
+        isPremium: sub.isPremium,
+        tier: productIdToTier(sub.productId),
+        purchaseDate: new Date().toISOString(),
+        expiryDate: sub.expirationDate?.toISOString() ?? null,
+      };
+      setStatus(newStatus);
+      try {
+        await AsyncStorage.setItem(
+          PREMIUM_STORAGE_KEY,
+          JSON.stringify(newStatus)
+        );
+      } catch {
+        // storage write failure is non-critical
+      }
+    },
+    []
+  );
 
   useEffect(() => {
-    loadPremiumStatus();
-  }, []);
+    let cleanupListeners: (() => void) | undefined;
 
-  const loadPremiumStatus = async () => {
-    try {
-      const data = await AsyncStorage.getItem(PREMIUM_STORAGE_KEY);
-      if (data) {
-        const parsed: PremiumStatus = JSON.parse(data);
-        if (parsed.tier === "lifetime") {
-          setStatus(parsed);
-        } else if (parsed.expiryDate) {
-          const expiry = new Date(parsed.expiryDate);
-          if (expiry > new Date()) {
-            setStatus(parsed);
-          } else {
-            await AsyncStorage.removeItem(PREMIUM_STORAGE_KEY);
+    async function bootstrap() {
+      // 1. Restore cached status for instant UI
+      try {
+        const data = await AsyncStorage.getItem(PREMIUM_STORAGE_KEY);
+        if (data) {
+          const parsed: PremiumStatus = JSON.parse(data);
+          if (parsed.isPremium) {
+            const expired =
+              parsed.expiryDate && new Date(parsed.expiryDate) <= new Date();
+            if (!expired) setStatus(parsed);
           }
         }
+      } catch {
+        // ignore
       }
-    } catch {
-    } finally {
+
+      // 2. Connect to StoreKit
+      const connected = await initializeIAP();
+      if (!connected) {
+        setLoading(false);
+        return;
+      }
+
+      // 3. Register listeners — handles purchase completions and interruptions
+      cleanupListeners = registerPurchaseListeners(
+        (sub) => applySubscriptionStatus(sub),
+        () => {} // errors surfaced per-action in screens
+      );
+
+      // 4. Check current subscription state from StoreKit receipt cache
+      try {
+        const sub = await checkSubscriptionStatus();
+        if (sub.isPremium) {
+          await applySubscriptionStatus(sub);
+        }
+      } catch {
+        // StoreKit check is best-effort
+      }
+
       setLoading(false);
     }
-  };
 
-  const savePremiumStatus = async (newStatus: PremiumStatus) => {
-    try {
-      await AsyncStorage.setItem(PREMIUM_STORAGE_KEY, JSON.stringify(newStatus));
-      setStatus(newStatus);
-    } catch {
-    }
-  };
+    bootstrap();
 
-  const purchase = useCallback(async (tier: PremiumTier): Promise<boolean> => {
-    if (!tier) return false;
-    const price = PREMIUM_PRICES[tier];
-    try {
-      const res = await apiRequest("POST", "/api/subscribe", {
-        amount: price.amount,
-        tier,
-      });
-      const { clientSecret } = await res.json();
+    return () => {
+      cleanupListeners?.();
+      terminateIAP();
+    };
+  }, [applySubscriptionStatus]);
 
-      const { error: initError } = await initPaymentSheet({
-        paymentIntentClientSecret: clientSecret,
-        merchantDisplayName: "Shiva Meditation",
-        applePay: { merchantCountryCode: "US" },
-        googlePay: { merchantCountryCode: "US", testEnv: true },
-        style: "alwaysDark",
-      });
+  const purchaseMonthly = useCallback(async (): Promise<boolean> => {
+    const result = await purchaseSubscription(PRODUCT_IDS.monthly);
+    // Success is handled by the purchaseUpdatedListener registered above
+    return result.success;
+  }, []);
 
-      if (initError) return false;
-
-      const { error: presentError } = await presentPaymentSheet();
-      if (presentError) return false;
-
-      const now = new Date();
-      let expiryDate: string | null = null;
-      if (tier === "monthly") {
-        const expiry = new Date(now);
-        expiry.setMonth(expiry.getMonth() + 1);
-        expiryDate = expiry.toISOString();
-      } else if (tier === "annual") {
-        const expiry = new Date(now);
-        expiry.setFullYear(expiry.getFullYear() + 1);
-        expiryDate = expiry.toISOString();
-      }
-
-      const newStatus: PremiumStatus = {
-        isPremium: true,
-        tier,
-        purchaseDate: now.toISOString(),
-        expiryDate,
-      };
-      await savePremiumStatus(newStatus);
-      return true;
-    } catch {
-      return false;
-    }
-  }, [initPaymentSheet, presentPaymentSheet]);
-
-  const purchaseMonthly = useCallback(() => purchase("monthly"), [purchase]);
-  const purchaseAnnual = useCallback(() => purchase("annual"), [purchase]);
-  const purchaseLifetime = useCallback(() => purchase("lifetime"), [purchase]);
+  const purchaseAnnual = useCallback(async (): Promise<boolean> => {
+    const result = await purchaseSubscription(PRODUCT_IDS.annual);
+    return result.success;
+  }, []);
 
   const restorePurchases = useCallback(async (): Promise<boolean> => {
-    try {
-      const data = await AsyncStorage.getItem(PREMIUM_STORAGE_KEY);
-      if (data) {
-        const parsed: PremiumStatus = JSON.parse(data);
-        if (parsed.isPremium) {
-          if (parsed.tier === "lifetime") {
-            setStatus(parsed);
-            return true;
-          }
-          if (parsed.expiryDate && new Date(parsed.expiryDate) > new Date()) {
-            setStatus(parsed);
-            return true;
-          }
-        }
-      }
-      return false;
-    } catch {
-      return false;
+    const sub = await iapRestorePurchases();
+    if (sub.isPremium) {
+      await applySubscriptionStatus(sub);
+      return true;
     }
-  }, []);
+    return false;
+  }, [applySubscriptionStatus]);
 
   return (
     <PremiumContext.Provider
@@ -168,7 +166,6 @@ export function PremiumProvider({ children }: { children: React.ReactNode }) {
         loading,
         purchaseMonthly,
         purchaseAnnual,
-        purchaseLifetime,
         restorePurchases,
       }}
     >

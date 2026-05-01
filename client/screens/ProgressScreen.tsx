@@ -16,7 +16,7 @@ import { ThemedText } from "@/components/ThemedText";
 import { Card } from "@/components/Card";
 import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
 import { getUserProgress, getLevelInfo, LEVELS, UserProgress, getMeditationHistory, MeditationSession } from "@/lib/storage";
-import { usePremium, PREMIUM_PRICES } from "@/lib/premium";
+import { usePremium } from "@/lib/premium";
 import { useTheme } from "@/lib/theme-context";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
 import { ProgressStackParamList } from "@/navigation/ProgressStackNavigator";

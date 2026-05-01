@@ -7,7 +7,6 @@ import { LinearGradient } from "expo-linear-gradient";
 import { BlurView } from "expo-blur";
 import { Feather } from "@expo/vector-icons";
 import { Audio } from "expo-av";
-import { useStripePayment } from "@/lib/stripe-provider";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -24,7 +23,6 @@ import { ThemedText } from "@/components/ThemedText";
 import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
 import { recordMeditationSession, addMeditationToHistory, getSettings } from "@/lib/storage";
 import { usePremium } from "@/lib/premium";
-import { apiRequest } from "@/lib/query-client";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 const SHIVA_IMAGES = [
@@ -45,8 +43,6 @@ const SHIVA_IMAGES = [
   require("../assets/shiva-bg-15.png"),
 ];
 
-const DONATION_AMOUNTS = [1, 3, 5, 10];
-
 const MANTRA_HINDI = "\u0913\u092E \u0928\u092E\u0903 \u0936\u093F\u0935\u093E\u092F\n\u0936\u093F\u0935 \u0915\u094B \u092A\u094D\u0930\u0923\u093E\u092E, \u091C\u094B \u0938\u092C\u0938\u0947 \u0936\u0941\u092D \u0939\u0948\u0902,\n\u0938\u092D\u0940 \u092A\u093E\u092A\u094B\u0902 \u0914\u0930 \u0926\u0941\u0916\u094B\u0902 \u0915\u093E \u0928\u093E\u0936 \u0915\u0930\u0928\u0947 \u0935\u093E\u0932\u0947\u0964";
 
 const MANTRA_ENGLISH = "Om Namah Shivaya\nI bow to Lord Shiva, the auspicious one,\nthe source of all that is good,\nthe destroyer of all sins and suffering.";
@@ -66,16 +62,12 @@ export default function ActiveMeditationScreen() {
   const [elapsedTime, setElapsedTime] = useState(0);
   const [sound, setSound] = useState<Audio.Sound | null>(null);
   const [showCompleteModal, setShowCompleteModal] = useState(false);
-  const [selectedAmount, setSelectedAmount] = useState(5);
-  const [donationLoading, setDonationLoading] = useState(false);
-  const [donationSuccess, setDonationSuccess] = useState(false);
   const [lyricsLanguage, setLyricsLanguage] = useState<"hindi" | "english">("hindi");
   const [sacredMode, setSacredMode] = useState(false);
   const [bgImageIndex, setBgImageIndex] = useState(() => Math.floor(Math.random() * SHIVA_IMAGES.length));
   const bgImage = SHIVA_IMAGES[bgImageIndex];
 
   const { isPremium } = usePremium();
-  const { initPaymentSheet, presentPaymentSheet } = useStripePayment();
 
   const auraRotation = useSharedValue(0);
   const auraOpacity = useSharedValue(0);
@@ -285,50 +277,6 @@ export default function ActiveMeditationScreen() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setBgImageIndex(prev => (prev + 1) % SHIVA_IMAGES.length);
   }, [isPremium, navigation]);
-
-  const handleDonate = useCallback(async () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    setDonationLoading(true);
-
-    try {
-      const res = await apiRequest("POST", "/api/donate", { amount: selectedAmount });
-      const { clientSecret } = await res.json();
-
-      const { error: initError } = await initPaymentSheet({
-        paymentIntentClientSecret: clientSecret,
-        merchantDisplayName: "Shiva Meditation",
-        applePay: {
-          merchantCountryCode: "US",
-        },
-        googlePay: {
-          merchantCountryCode: "US",
-          testEnv: true,
-        },
-        style: "alwaysDark",
-      });
-
-      if (initError) {
-        console.error("Payment sheet init error:", initError);
-        setDonationLoading(false);
-        return;
-      }
-
-      const { error: presentError } = await presentPaymentSheet();
-
-      if (presentError) {
-        if (presentError.code !== "Canceled") {
-          console.error("Payment error:", presentError);
-        }
-      } else {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        setDonationSuccess(true);
-      }
-    } catch (err) {
-      console.error("Donation error:", err);
-    } finally {
-      setDonationLoading(false);
-    }
-  }, [selectedAmount, initPaymentSheet, presentPaymentSheet]);
 
   const togglePlayPause = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -622,64 +570,12 @@ export default function ActiveMeditationScreen() {
 
             <View style={styles.modalDivider} />
 
-            {donationSuccess ? (
-              <View style={styles.donationSuccessContainer}>
-                <View style={styles.modalCheckCircle}>
-                  <Feather name="heart" size={28} color={AppColors.saffron} />
-                </View>
-                <ThemedText style={styles.donationSuccessText}>
-                  Thank you for your generous offering
-                </ThemedText>
-              </View>
-            ) : (
-              <>
-                <ThemedText style={styles.donateLabel}>Choose an amount</ThemedText>
-                <View style={styles.amountRow}>
-                  {DONATION_AMOUNTS.map((amt) => (
-                    <Pressable
-                      key={amt}
-                      onPress={() => setSelectedAmount(amt)}
-                      style={[
-                        styles.amountChip,
-                        selectedAmount === amt ? styles.amountChipSelected : null,
-                      ]}
-                      testID={`button-donate-${amt}`}
-                    >
-                      <ThemedText
-                        style={[
-                          styles.amountChipText,
-                          selectedAmount === amt ? styles.amountChipTextSelected : null,
-                        ]}
-                      >
-                        ${amt}
-                      </ThemedText>
-                    </Pressable>
-                  ))}
-                </View>
-
-                <Pressable
-                  onPress={handleDonate}
-                  disabled={donationLoading}
-                  style={[styles.donateButton, donationLoading ? { opacity: 0.6 } : null]}
-                  testID="button-donate"
-                >
-                  <LinearGradient
-                    colors={["rgba(232, 117, 26, 0.12)", "rgba(232, 117, 26, 0.05)"]}
-                    style={styles.donateGradient}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
-                  >
-                    <Feather name="heart" size={18} color={AppColors.saffron} />
-                    <ThemedText style={styles.donateText}>
-                      {donationLoading ? "Processing..." : `Offering $${selectedAmount}`}
-                    </ThemedText>
-                  </LinearGradient>
-                </Pressable>
-                <ThemedText style={styles.donateHint}>
-                  Your offering helps keep this app free for all seekers
-                </ThemedText>
-              </>
-            )}
+            <View style={styles.encouragementRow}>
+              <Feather name="heart" size={18} color={AppColors.saffron} />
+              <ThemedText style={styles.donateHint}>
+                Each session is an offering to Shiva.{"\n"}Keep your practice alive.
+              </ThemedText>
+            </View>
 
             <Pressable onPress={handleDismissComplete} style={styles.modalCloseButton} testID="button-continue">
               <LinearGradient
@@ -1096,6 +992,14 @@ const styles = StyleSheet.create({
   amountChipTextSelected: {
     color: AppColors.saffron,
     fontWeight: "600",
+  },
+  encouragementRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: Spacing.sm,
+    marginBottom: Spacing.xl,
+    paddingHorizontal: Spacing.md,
   },
   donationSuccessContainer: {
     alignItems: "center",
