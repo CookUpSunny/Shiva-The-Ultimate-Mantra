@@ -11,6 +11,7 @@ import {
   Platform,
 } from "react-native";
 import { Image } from "expo-image";
+import { Asset } from "expo-asset";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
@@ -19,7 +20,6 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Feather } from "@expo/vector-icons";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import * as MediaLibrary from "expo-media-library";
-import * as FileSystem from "expo-file-system";
 import * as Haptics from "expo-haptics";
 
 import { BlurView } from "expo-blur";
@@ -72,24 +72,17 @@ export default function GalleryScreen() {
         Alert.alert("Permission required", "Allow photo library access to save images.");
         return;
       }
-      const asset = await MediaLibrary.createAssetFromImage(
-        Image.resolveAssetSource(item.source).uri
-      );
-      await MediaLibrary.createAlbumAsync("Shiva Meditation", asset, false);
+      // Download the bundled asset to a local URI, then save to the photo library
+      const bundledAsset = Asset.fromModule(item.source);
+      await bundledAsset.downloadAsync();
+      const localUri = bundledAsset.localUri;
+      if (!localUri) throw new Error("No local URI for asset");
+      const saved = await MediaLibrary.createAssetAsync(localUri);
+      await MediaLibrary.createAlbumAsync("Shiva Meditation", saved, false);
       setDownloaded(prev => new Set([...prev, item.id]));
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch {
-      try {
-        const { status } = await MediaLibrary.requestPermissionsAsync();
-        if (status === "granted") {
-          const localUri = `${FileSystem.cacheDirectory}${item.filename}`;
-          const asset = await MediaLibrary.createAssetFromImage(localUri);
-          await MediaLibrary.createAlbumAsync("Shiva Meditation", asset, false);
-          setDownloaded(prev => new Set([...prev, item.id]));
-        }
-      } catch {
-        Alert.alert("Download failed", "Unable to save image. Please try again.");
-      }
+      Alert.alert("Download failed", "Unable to save image. Please try again.");
     } finally {
       setDownloading(null);
     }
@@ -273,7 +266,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.55)",
-    ...Shadows.medium,
+    ...Shadows.subtle,
     shadowColor: "rgba(212, 168, 67, 0.3)",
   },
   backBlur: { borderRadius: 30 },
