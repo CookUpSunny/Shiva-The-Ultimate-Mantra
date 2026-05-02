@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { View, StyleSheet, Image, Dimensions, Platform } from "react-native";
+import { View, StyleSheet, Dimensions, Platform } from "react-native";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -11,10 +11,24 @@ import Animated, {
   runOnJS,
 } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
+import Svg, {
+  Defs,
+  RadialGradient,
+  Stop,
+  Circle,
+  Polygon,
+  G,
+} from "react-native-svg";
 
 import { ThemedText } from "@/components/ThemedText";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
+
+const RAY_COUNT = 16;
+const HALO_SIZE = 520;
+const RAYS_SIZE = 620;
+const INNER_GLOW_SIZE = 320;
+const LOGO_SIZE = 280;
 
 interface SplashScreenProps {
   onAnimationComplete: () => void;
@@ -27,11 +41,21 @@ export default function SplashScreen({ onAnimationComplete }: SplashScreenProps)
   const overlayOpacity = useSharedValue(0.55);
   const shimmerOpacity = useSharedValue(0);
   const fadeOut = useSharedValue(1);
+
+  // Logo
   const logoOpacity = useSharedValue(0);
   const logoScale = useSharedValue(0.7);
   const logoBreathe = useSharedValue(1);
-  const glowOpacity = useSharedValue(0);
-  const glowScale = useSharedValue(0.85);
+  const logoTilt = useSharedValue(0);
+  const logoFloat = useSharedValue(0);
+
+  // Halos & rays
+  const haloOpacity = useSharedValue(0);
+  const innerGlowOpacity = useSharedValue(0);
+  const innerGlowScale = useSharedValue(0.85);
+  const raysOpacity = useSharedValue(0);
+  const raysRotation = useSharedValue(0);
+
   const hasCompleted = React.useRef(false);
 
   const triggerHaptic = () => {
@@ -51,10 +75,8 @@ export default function SplashScreen({ onAnimationComplete }: SplashScreenProps)
   }, []);
 
   useEffect(() => {
-    // Fade image in quickly
+    // Background image: fade in + slow Ken Burns until 4.4s, then hyper-zoom blast
     imageOpacity.value = withTiming(1, { duration: 1200, easing: Easing.out(Easing.cubic) });
-
-    // Slow Ken Burns until 4.4s, then hyper-zoom blast
     imageScale.value = withSequence(
       withTiming(1.0, { duration: 4400, easing: Easing.out(Easing.quad) }),
       withTiming(5.5, { duration: 480, easing: Easing.in(Easing.cubic) })
@@ -84,6 +106,53 @@ export default function SplashScreen({ onAnimationComplete }: SplashScreenProps)
       )
     );
 
+    // Halo: gentle fade in (no pulse — keeps the field calm)
+    haloOpacity.value = withDelay(
+      200,
+      withTiming(1, { duration: 1200, easing: Easing.out(Easing.cubic) })
+    );
+
+    // Inner glow: pulsing core that breathes with the logo
+    innerGlowOpacity.value = withDelay(
+      300,
+      withSequence(
+        withTiming(0.9, { duration: 1000, easing: Easing.out(Easing.cubic) }),
+        withRepeat(
+          withSequence(
+            withTiming(0.55, { duration: 1600, easing: Easing.inOut(Easing.sin) }),
+            withTiming(0.95, { duration: 1600, easing: Easing.inOut(Easing.sin) })
+          ),
+          -1,
+          true
+        )
+      )
+    );
+    innerGlowScale.value = withDelay(
+      300,
+      withSequence(
+        withTiming(1.0, { duration: 1000, easing: Easing.out(Easing.cubic) }),
+        withRepeat(
+          withSequence(
+            withTiming(1.18, { duration: 1600, easing: Easing.inOut(Easing.sin) }),
+            withTiming(1.0, { duration: 1600, easing: Easing.inOut(Easing.sin) })
+          ),
+          -1,
+          true
+        )
+      )
+    );
+
+    // Sunburst rays: fade in + slow continuous rotation (~24s per turn)
+    raysOpacity.value = withDelay(
+      400,
+      withTiming(0.55, { duration: 1500, easing: Easing.out(Easing.cubic) })
+    );
+    raysRotation.value = withRepeat(
+      withTiming(360, { duration: 24000, easing: Easing.linear }),
+      -1,
+      false
+    );
+
     // 3D logo: graceful fade-in with elegant scale-up
     logoOpacity.value = withDelay(
       400,
@@ -99,41 +168,37 @@ export default function SplashScreen({ onAnimationComplete }: SplashScreenProps)
       1500,
       withRepeat(
         withSequence(
-          withTiming(1.05, { duration: 1600, easing: Easing.inOut(Easing.sin) }),
-          withTiming(1.0, { duration: 1600, easing: Easing.inOut(Easing.sin) })
+          withTiming(1.04, { duration: 1800, easing: Easing.inOut(Easing.sin) }),
+          withTiming(1.0, { duration: 1800, easing: Easing.inOut(Easing.sin) })
         ),
         -1,
         true
       )
     );
 
-    // Halo glow behind the logo: fade in then pulse
-    glowOpacity.value = withDelay(
-      300,
-      withSequence(
-        withTiming(0.85, { duration: 1000, easing: Easing.out(Easing.cubic) }),
-        withRepeat(
-          withSequence(
-            withTiming(0.55, { duration: 1500, easing: Easing.inOut(Easing.sin) }),
-            withTiming(0.9, { duration: 1500, easing: Easing.inOut(Easing.sin) })
-          ),
-          -1,
-          true
-        )
+    // 3D tilt: gentle Y-axis rocking for true dimensional feel
+    logoTilt.value = withDelay(
+      1500,
+      withRepeat(
+        withSequence(
+          withTiming(8, { duration: 2400, easing: Easing.inOut(Easing.sin) }),
+          withTiming(-8, { duration: 2400, easing: Easing.inOut(Easing.sin) })
+        ),
+        -1,
+        true
       )
     );
-    glowScale.value = withDelay(
-      300,
-      withSequence(
-        withTiming(1.05, { duration: 1000, easing: Easing.out(Easing.cubic) }),
-        withRepeat(
-          withSequence(
-            withTiming(1.18, { duration: 1500, easing: Easing.inOut(Easing.sin) }),
-            withTiming(1.0, { duration: 1500, easing: Easing.inOut(Easing.sin) })
-          ),
-          -1,
-          true
-        )
+
+    // Subtle vertical float
+    logoFloat.value = withDelay(
+      1500,
+      withRepeat(
+        withSequence(
+          withTiming(-6, { duration: 2200, easing: Easing.inOut(Easing.sin) }),
+          withTiming(6, { duration: 2200, easing: Easing.inOut(Easing.sin) })
+        ),
+        -1,
+        true
       )
     );
 
@@ -163,19 +228,28 @@ export default function SplashScreen({ onAnimationComplete }: SplashScreenProps)
     opacity: textOpacity.value * fadeOut.value,
   }));
 
-  const logoStyle = useAnimatedStyle(() => ({
-    opacity: logoOpacity.value * fadeOut.value,
-    transform: [{ scale: logoScale.value * logoBreathe.value }],
-  }));
-
-  const glowStyle = useAnimatedStyle(() => ({
-    opacity: glowOpacity.value * fadeOut.value,
-    transform: [{ scale: glowScale.value }],
+  const haloStyle = useAnimatedStyle(() => ({
+    opacity: haloOpacity.value * fadeOut.value,
   }));
 
   const innerGlowStyle = useAnimatedStyle(() => ({
-    opacity: glowOpacity.value * 0.85 * fadeOut.value,
-    transform: [{ scale: glowScale.value * 0.7 }],
+    opacity: innerGlowOpacity.value * fadeOut.value,
+    transform: [{ scale: innerGlowScale.value }],
+  }));
+
+  const raysStyle = useAnimatedStyle(() => ({
+    opacity: raysOpacity.value * fadeOut.value,
+    transform: [{ rotate: `${raysRotation.value}deg` }],
+  }));
+
+  const logoStyle = useAnimatedStyle(() => ({
+    opacity: logoOpacity.value * fadeOut.value,
+    transform: [
+      { perspective: 1000 },
+      { translateY: logoFloat.value },
+      { scale: logoScale.value * logoBreathe.value },
+      { rotateY: `${logoTilt.value}deg` },
+    ],
   }));
 
   return (
@@ -187,12 +261,66 @@ export default function SplashScreen({ onAnimationComplete }: SplashScreenProps)
       />
 
       <Animated.View style={[styles.darkOverlay, overlayStyle]} />
-
       <Animated.View style={[styles.shimmerOverlay, shimmerStyle]} />
 
       <View style={styles.logoContainer} pointerEvents="none">
-        <Animated.View style={[styles.glowHalo, glowStyle]} />
-        <Animated.View style={[styles.glowHaloInner, innerGlowStyle]} />
+        {/* Soft outer radial halo */}
+        <Animated.View style={[styles.halo, haloStyle]}>
+          <Svg width={HALO_SIZE} height={HALO_SIZE} viewBox="0 0 100 100">
+            <Defs>
+              <RadialGradient id="haloGrad" cx="50" cy="50" r="50" fx="50" fy="50">
+                <Stop offset="0" stopColor="#FFE3A8" stopOpacity="0.55" />
+                <Stop offset="0.35" stopColor="#FFB23E" stopOpacity="0.28" />
+                <Stop offset="0.7" stopColor="#FF8A2A" stopOpacity="0.10" />
+                <Stop offset="1" stopColor="#FF8A2A" stopOpacity="0" />
+              </RadialGradient>
+            </Defs>
+            <Circle cx="50" cy="50" r="50" fill="url(#haloGrad)" />
+          </Svg>
+        </Animated.View>
+
+        {/* Slowly rotating sunburst rays */}
+        <Animated.View style={[styles.rays, raysStyle]}>
+          <Svg width={RAYS_SIZE} height={RAYS_SIZE} viewBox="-100 -100 200 200">
+            <Defs>
+              <RadialGradient id="rayGrad" cx="0" cy="0" r="100" fx="0" fy="0">
+                <Stop offset="0" stopColor="#FFE9B0" stopOpacity="0" />
+                <Stop offset="0.25" stopColor="#FFD278" stopOpacity="0.85" />
+                <Stop offset="1" stopColor="#FFB23E" stopOpacity="0" />
+              </RadialGradient>
+            </Defs>
+            <G>
+              {Array.from({ length: RAY_COUNT }).map((_, i) => {
+                const angle = (i * 360) / RAY_COUNT;
+                return (
+                  <Polygon
+                    key={i}
+                    points="-2,0 2,0 0.7,-95 -0.7,-95"
+                    fill="url(#rayGrad)"
+                    transform={`rotate(${angle})`}
+                  />
+                );
+              })}
+            </G>
+          </Svg>
+        </Animated.View>
+
+        {/* Pulsing inner core glow */}
+        <Animated.View style={[styles.innerGlow, innerGlowStyle]}>
+          <Svg width={INNER_GLOW_SIZE} height={INNER_GLOW_SIZE} viewBox="0 0 100 100">
+            <Defs>
+              <RadialGradient id="coreGrad" cx="50" cy="50" r="50" fx="50" fy="50">
+                <Stop offset="0" stopColor="#FFFBEB" stopOpacity="0.95" />
+                <Stop offset="0.3" stopColor="#FFD278" stopOpacity="0.7" />
+                <Stop offset="0.7" stopColor="#FFB23E" stopOpacity="0.25" />
+                <Stop offset="1" stopColor="#FFB23E" stopOpacity="0" />
+              </RadialGradient>
+            </Defs>
+            <Circle cx="50" cy="50" r="50" fill="url(#coreGrad)" />
+          </Svg>
+        </Animated.View>
+
+        {/* The 3D Trishul */}
         <Animated.Image
           source={require("../assets/shiva-trishul-logo.png")}
           style={[styles.logo, logoStyle]}
@@ -239,47 +367,36 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  glowHalo: {
+  halo: {
     position: "absolute",
-    width: 360,
-    height: 360,
-    borderRadius: 180,
-    backgroundColor: Platform.OS === "android" ? "rgba(255, 178, 70, 0.32)" : "rgba(255, 178, 70, 0.22)",
-    ...Platform.select({
-      ios: {
-        shadowColor: "#FFB23E",
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.95,
-        shadowRadius: 80,
-      },
-      android: {},
-    }),
+    width: HALO_SIZE,
+    height: HALO_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  glowHaloInner: {
+  rays: {
     position: "absolute",
-    width: 220,
-    height: 220,
-    borderRadius: 110,
-    backgroundColor: Platform.OS === "android" ? "rgba(255, 210, 120, 0.55)" : "rgba(255, 210, 120, 0.45)",
-    ...Platform.select({
-      ios: {
-        shadowColor: "#FFD278",
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 1,
-        shadowRadius: 50,
-      },
-      android: {},
-    }),
+    width: RAYS_SIZE,
+    height: RAYS_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  innerGlow: {
+    position: "absolute",
+    width: INNER_GLOW_SIZE,
+    height: INNER_GLOW_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
   },
   logo: {
-    width: 260,
-    height: 260,
+    width: LOGO_SIZE,
+    height: LOGO_SIZE,
     ...Platform.select({
       ios: {
         shadowColor: "#FFB23E",
         shadowOffset: { width: 0, height: 0 },
         shadowOpacity: 1,
-        shadowRadius: 30,
+        shadowRadius: 28,
       },
       android: {},
     }),
@@ -298,24 +415,24 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     textAlign: "center",
     letterSpacing: 3,
-    textShadowColor: "rgba(160, 100, 255, 0.9)",
+    textShadowColor: "rgba(255, 196, 100, 0.85)",
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 24,
   },
   divider: {
     width: 60,
     height: 1.5,
-    backgroundColor: "rgba(180, 140, 255, 0.6)",
+    backgroundColor: "rgba(255, 210, 120, 0.7)",
     marginVertical: 10,
     borderRadius: 2,
   },
   subtitle: {
     fontSize: 15,
-    color: "rgba(200, 170, 255, 0.9)",
+    color: "rgba(255, 220, 170, 0.92)",
     textAlign: "center",
     fontStyle: "italic",
     letterSpacing: 3,
-    textShadowColor: "rgba(140, 80, 255, 0.6)",
+    textShadowColor: "rgba(255, 160, 60, 0.6)",
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 12,
   },
