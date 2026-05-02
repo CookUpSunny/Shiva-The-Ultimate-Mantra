@@ -1,6 +1,6 @@
 // client/lib/iap.ts
-// Apple In-App Purchase service via expo-iap (StoreKit 2)
-// Transactions are sent to the backend before being acknowledged.
+// Apple In-App Purchase service via expo-iap (StoreKit 2).
+// Transactions are validated server-side before being acknowledged.
 
 import {
   initConnection,
@@ -14,12 +14,14 @@ import {
   finishTransaction,
   getReceiptIOS,
   ErrorCode,
-  type Product,
-  type ProductSubscription,
-  type Purchase,
-  type PurchaseIOS,
-  type PurchaseError,
 } from "expo-iap";
+import type {
+  Product,
+  ProductSubscription,
+  Purchase,
+  PurchaseIOS,
+} from "expo-iap";
+import type { PurchaseError } from "expo-iap/build/utils/errorMapping";
 import { Platform } from "react-native";
 import { apiRequest } from "@/lib/query-client";
 
@@ -33,8 +35,8 @@ export type ProductId = (typeof PRODUCT_IDS)[keyof typeof PRODUCT_IDS];
 
 // ── Public types ─────────────────────────────────────────────────────────────
 export interface IAPProduct {
-  productId: ProductId;
-  localizedPrice: string;
+  id: ProductId;
+  displayPrice: string;
   title: string;
   description: string;
   currency: string;
@@ -78,6 +80,7 @@ export async function terminateIAP(): Promise<void> {
 }
 
 // ── Products ─────────────────────────────────────────────────────────────────
+// Products and subscriptions use `id` (not `productId`) and `displayPrice` (not `localizedPrice`).
 export async function getSubscriptionProducts(): Promise<IAPProduct[]> {
   const skus = Object.values(PRODUCT_IDS);
   const results = await fetchProducts({ skus, type: "subs" });
@@ -86,21 +89,18 @@ export async function getSubscriptionProducts(): Promise<IAPProduct[]> {
 
   const ORDER: ProductId[] = [PRODUCT_IDS.monthly, PRODUCT_IDS.annual];
 
-  return ORDER.reduce<IAPProduct[]>((acc, id) => {
+  return ORDER.reduce<IAPProduct[]>((acc, targetId) => {
     const item = results.find(
-      (p): p is ProductSubscription => "productId" in p && p.productId === id
+      (p): p is ProductSubscription =>
+        "id" in p && p.id === targetId
     );
     if (!item) return acc;
-
-    const localizedPrice =
-      ("localizedPrice" in item && item.localizedPrice) ? item.localizedPrice :
-      ("price" in item && item.price != null) ? String(item.price) : "";
 
     return [
       ...acc,
       {
-        productId: item.productId as ProductId,
-        localizedPrice,
+        id: item.id as ProductId,
+        displayPrice: item.displayPrice ?? "",
         title: item.title ?? "",
         description: item.description ?? "",
         currency: item.currency ?? "USD",
@@ -115,6 +115,7 @@ export async function purchaseSubscription(
 ): Promise<PurchaseResult> {
   try {
     const result = await requestPurchase({
+      type: "subs",
       request: {
         apple: {
           sku: productId,
@@ -166,16 +167,15 @@ export async function purchaseSubscription(
 }
 
 // ── Server validation ─────────────────────────────────────────────────────────
-// Sends the transaction identifiers to the backend for server-side validation.
-// The backend verifies the purchase and returns the subscription expiration date.
-// TODO (production): Upgrade backend to full Apple StoreKit 2 JWS verification
-// using @apple/app-store-server-library with your App-Specific Shared Secret.
+// Sends the transaction identifiers to the backend for record-keeping and validation.
+// TODO (production): Upgrade to full Apple StoreKit 2 JWS verification using
+// @apple/app-store-server-library with your App-Specific Shared Secret.
 export async function validateReceipt(
   purchase: Purchase
 ): Promise<ValidationResult> {
   const productId = purchase.productId ?? "";
   const transactionId =
-    "transactionId" in purchase ? purchase.transactionId : "";
+    "transactionId" in purchase ? (purchase as PurchaseIOS).transactionId : "";
   const originalTransactionId =
     "originalTransactionIdentifierIOS" in purchase
       ? (purchase as PurchaseIOS).originalTransactionIdentifierIOS ?? ""
@@ -225,8 +225,7 @@ export async function restorePurchases(): Promise<SubscriptionStatus> {
       return { isPremium: false, expirationDate: null, productId: null };
     }
 
-    const latest = ours[0];
-    const validated = await validateReceipt(latest);
+    const validated = await validateReceipt(ours[0]);
 
     if (!validated.isValid) {
       return { isPremium: false, expirationDate: null, productId: null };
@@ -244,7 +243,7 @@ export async function restorePurchases(): Promise<SubscriptionStatus> {
   }
 }
 
-// ── Subscription status ───────────────────────────────────────────────────────
+// ── Active subscription check ─────────────────────────────────────────────────
 export async function checkSubscriptionStatus(): Promise<SubscriptionStatus> {
   if (Platform.OS === "web") {
     return { isPremium: false, expirationDate: null, productId: null };
@@ -257,17 +256,17 @@ export async function checkSubscriptionStatus(): Promise<SubscriptionStatus> {
       return { isPremium: false, expirationDate: null, productId: null };
     }
 
-    const latest = active.sort(
+    const latest = [...active].sort(
       (a, b) => (b.transactionDate ?? 0) - (a.transactionDate ?? 0)
     )[0];
 
     return {
       isPremium: true,
       expirationDate:
-        latest.expirationDateIOS != null
-          ? new Date(latest.expirationDateIOS)
+        "expirationDateIOS" in latest && latest.expirationDateIOS != null
+          ? new Date(latest.expirationDateIOS as number)
           : null,
-      productId: (latest.productId ?? latest.currentPlanId ?? null) as ProductId | null,
+      productId: (latest.productId ?? null) as ProductId | null,
     };
   } catch {
     return { isPremium: false, expirationDate: null, productId: null };

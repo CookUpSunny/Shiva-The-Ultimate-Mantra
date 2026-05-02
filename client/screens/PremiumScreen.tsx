@@ -53,8 +53,8 @@ const FEATURES = [
 ];
 
 function computeSavingsBadge(products: IAPProduct[]): string | null {
-  const monthly = products.find((p) => p.productId === PRODUCT_IDS.monthly);
-  const annual = products.find((p) => p.productId === PRODUCT_IDS.annual);
+  const monthly = products.find((p) => p.id === PRODUCT_IDS.monthly);
+  const annual = products.find((p) => p.id === PRODUCT_IDS.annual);
   if (!monthly || !annual) return null;
 
   // Try to parse numeric prices for savings math
@@ -63,8 +63,8 @@ function computeSavingsBadge(products: IAPProduct[]): string | null {
     return isNaN(n) ? null : n;
   };
 
-  const mPrice = parsePrice(monthly.localizedPrice);
-  const aPrice = parsePrice(annual.localizedPrice);
+  const mPrice = parsePrice(monthly.displayPrice);
+  const aPrice = parsePrice(annual.displayPrice);
 
   if (mPrice !== null && aPrice !== null && aPrice < mPrice * 12) {
     const yearlyIfMonthly = mPrice * 12;
@@ -166,8 +166,8 @@ export default function PremiumScreen() {
   }, [restorePurchases]);
 
   const tierLabel = (id: ProductId): string => {
-    const p = products.find((pr) => pr.productId === id);
-    if (p?.localizedPrice) return p.localizedPrice;
+    const p = products.find((pr) => pr.id === id);
+    if (p?.displayPrice) return p.displayPrice;
     return id === PRODUCT_IDS.monthly ? "$4.99" : "$60";
   };
 
