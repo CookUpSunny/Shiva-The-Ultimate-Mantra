@@ -20,6 +20,9 @@ import {
 
 const PREMIUM_STORAGE_KEY = "@shiva_premium_status";
 
+// Preview override — flip to false before App Store submission
+const FORCE_PREMIUM_PREVIEW = true;
+
 export type PremiumTier = "monthly" | "annual" | null;
 
 export interface PremiumStatus {
@@ -161,8 +164,8 @@ export function PremiumProvider({ children }: { children: React.ReactNode }) {
   return (
     <PremiumContext.Provider
       value={{
-        isPremium: status.isPremium,
-        tier: status.tier,
+        isPremium: FORCE_PREMIUM_PREVIEW ? true : status.isPremium,
+        tier: FORCE_PREMIUM_PREVIEW ? status.tier ?? "annual" : status.tier,
         loading,
         purchaseMonthly,
         purchaseAnnual,
