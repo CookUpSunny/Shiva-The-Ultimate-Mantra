@@ -1,0 +1,124 @@
+Add a Premium-only feature to the existing Shiva Ultimate Meditation Mantra app called:
+
+Temple Mode / Sacred Locations
+
+Do not rebuild the app. Extend the current app only. This feature should unlock only after the user subscribes to Premium.
+
+Feature Overview:
+Temple Mode / Sacred Locations helps users discover nearby Hindu temples, Shiva temples, meditation centers, and sacred locations where they may respectfully visit, meditate, or continue their practice in real life.
+
+Premium Access:
+- Lock this feature behind Premium.
+- Free users should see a beautiful locked preview card that says:
+  “Unlock Temple Mode with Premium”
+- Once subscribed, users can access the full Sacred Locations tab.
+
+Add a new tab called:
+Sacred Locations
+
+Inside Sacred Locations include:
+
+1. Temple Locator
+- Allow users to search by:
+  - Current location
+  - City
+  - State
+  - ZIP code
+- Show nearby:
+  - Hindu temples
+  - Shiva temples
+  - Indian temples
+  - Meditation centers
+  - Spiritual centers
+- Display results in a clean list/card layout.
+
+Each location card should show:
+- Temple/location name
+- Address
+- Distance from user
+- Open/closed status if available
+- Hours if available
+- Phone number if available
+- Website link if available
+- Directions button
+- Save/Favorite button
+
+2. Map View
+- Add a map view showing sacred locations nearby.
+- Use pins for each temple/location.
+- Tapping a pin opens the location details card.
+
+3. Shiva-Focused Filter
+Add filters:
+- All Sacred Locations
+- Shiva Temples
+- Hindu Temples
+- Meditation Centers
+- Favorites
+
+4. Meditation Guidance
+For each location, add a respectful “Meditation Guidance” section:
+- Best times to visit if available
+- Reminder to check temple hours before going
+- Suggested meditation intention
+- Suggested session length: 5, 10, 15, 20, or 60 minutes
+- Button: “Start Meditation Here”
+
+5. Temple Etiquette Section
+Add a short educational section explaining respectful temple behavior:
+- Remove shoes where required
+- Dress modestly
+- Stay quiet in prayer/meditation areas
+- Ask before taking photos or videos
+- Respect ceremonies and worshippers
+- Do not treat temples like tourist attractions
+- Call ahead if unsure about meditation access
+
+6. Save Sacred Place
+Allow Premium users to save favorite locations.
+Saved locations should appear in a “Favorites” section.
+
+7. Invite / Share
+Add a share button for each sacred location:
+- Share temple/location with a friend or family member
+- Invite someone to meditate there together
+- Use native share functionality
+
+8. Start Meditation Here
+When user taps “Start Meditation Here”:
+- Open the existing meditation session screen
+- Do not create a new meditation flow
+- Allow the user to choose timer duration
+- Keep the Shiva mantra experience consistent
+- Optionally tag the journal entry with the sacred location name
+
+9. Wisdom Tab Integration
+After a meditation session started from a Sacred Location:
+- Allow user to add a reflection in the Wisdom Tab
+- Save:
+  - Date
+  - Session length
+  - Location name
+  - Reflection text
+
+Use:
+- Existing Premium entitlement/subscription logic
+- React Navigation
+- AsyncStorage for saved/favorite locations and location-linked journal entries
+- Native share functionality
+- Device location permissions
+- Google Places API or similar location search API for finding temples and meditation centers
+- Maps integration such as react-native-maps
+
+Make the UI:
+Bright mode, spiritually dynamic, rich orange, gold, sacred red, and white. Use radiant location cards, glowing rounded buttons, gold map pins, sacred red filter chips, and elegant premium lock states.
+
+Tone:
+Respectful, sacred, culturally aware, and calm.
+
+Important:
+- Do not promise that every temple allows meditation.
+- Always phrase it as “check hours and visitor guidance before attending.”
+- Keep the feature respectful and optional.
+- Do not gamify temple visits aggressively.
+- Do not interrupt users with pushy temple notifications.
