@@ -16,6 +16,25 @@ export interface SacredLocation {
   bestTimes?: string;
   intention?: string;
   description?: string;
+  /** Optional override; falls back to the category hero image. */
+  imageUrl?: string;
+}
+
+// Category-themed hero photos used when a location has no specific imageUrl
+import type { ImageSourcePropType } from "react-native";
+const heroHindu = require("../assets/locations/hero-hindu.png");
+const heroShiva = require("../assets/locations/hero-shiva.png");
+const heroMeditation = require("../assets/locations/hero-meditation.png");
+
+export const CATEGORY_HEROES: Record<LocationCategory, ImageSourcePropType> = {
+  hindu: heroHindu,
+  shiva: heroShiva,
+  meditation: heroMeditation,
+};
+
+export function getLocationImageSource(loc: SacredLocation): ImageSourcePropType {
+  if (loc.imageUrl) return { uri: loc.imageUrl };
+  return CATEGORY_HEROES[loc.category];
 }
 
 export const TEMPLES: SacredLocation[] = [

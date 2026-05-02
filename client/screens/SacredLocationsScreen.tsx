@@ -9,6 +9,7 @@ import {
   Platform,
   Linking,
   ActivityIndicator,
+  ImageBackground,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
@@ -24,7 +25,7 @@ import * as Haptics from "expo-haptics";
 import { ThemedText } from "@/components/ThemedText";
 import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
 import { usePremium } from "@/lib/premium";
-import { TEMPLES, CATEGORY_LABELS, type SacredLocation, type LocationCategory } from "@/data/temples";
+import { TEMPLES, CATEGORY_LABELS, getLocationImageSource, type SacredLocation, type LocationCategory } from "@/data/temples";
 import {
   distanceMiles,
   formatDistance,
@@ -310,9 +311,16 @@ function LocationCard({
   return (
     <Animated.View entering={FadeInDown.delay(index * 50).duration(350)}>
       <Pressable onPress={onPress} style={styles.card} testID={`card-location-${location.id}`}>
-        <View style={[styles.cardIconWrap, { backgroundColor: accent.bg }]}>
-          <Feather name={accent.icon} size={22} color={accent.fg} />
-        </View>
+        <ImageBackground
+          source={getLocationImageSource(location)}
+          style={styles.cardThumb}
+          imageStyle={styles.cardThumbImage}
+          resizeMode="cover"
+        >
+          <View style={[styles.cardThumbOverlay, { backgroundColor: accent.fg + "55" }]}>
+            <Feather name={accent.icon} size={16} color="#FFFFFF" />
+          </View>
+        </ImageBackground>
         <View style={styles.cardBody}>
           <View style={styles.cardTopRow}>
             <ThemedText style={styles.cardName} numberOfLines={1}>
@@ -601,18 +609,30 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
     backgroundColor: "#FFFFFF",
     borderRadius: BorderRadius.lg,
-    padding: Spacing.lg,
+    padding: Spacing.md,
     marginBottom: Spacing.md,
     borderWidth: 1,
     borderColor: AppColors.border,
     ...Shadows.subtle,
   },
-  cardIconWrap: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+  cardThumb: {
+    width: 64,
+    height: 64,
+    borderRadius: BorderRadius.md,
+    overflow: "hidden",
+    alignItems: "flex-end",
+    justifyContent: "flex-start",
+  },
+  cardThumbImage: {
+    borderRadius: BorderRadius.md,
+  },
+  cardThumbOverlay: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
     alignItems: "center",
     justifyContent: "center",
+    margin: 4,
   },
   cardBody: { flex: 1 },
   cardTopRow: {

@@ -7,6 +7,7 @@ import {
   Linking,
   Platform,
   Share,
+  ImageBackground,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
@@ -20,7 +21,7 @@ import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { ThemedText } from "@/components/ThemedText";
 import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
 import { usePremium } from "@/lib/premium";
-import { TEMPLES, type LocationCategory } from "@/data/temples";
+import { TEMPLES, getLocationImageSource, type LocationCategory } from "@/data/temples";
 import {
   computeOpenStatus,
   distanceMiles,
@@ -164,14 +165,27 @@ export default function LocationDetailScreen() {
         contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 120 }]}
         showsVerticalScrollIndicator={false}
       >
-        <Animated.View entering={FadeIn.duration(400)} style={[styles.hero, { backgroundColor: accent.heroBg }]}>
-          <LinearGradient
-            colors={accent.heroGradient}
+        <Animated.View entering={FadeIn.duration(400)} style={styles.hero}>
+          <ImageBackground
+            source={getLocationImageSource(location)}
             style={StyleSheet.absoluteFill}
-          />
-          <View style={[styles.heroIconHalo, { backgroundColor: accent.haloBg }]}>
-            <View style={[styles.heroIconCore, { backgroundColor: accent.fg }]}>
-              <Feather name={accent.icon} size={32} color="#FFFFFF" />
+            resizeMode="cover"
+          >
+            <LinearGradient
+              colors={["rgba(0,0,0,0.05)", "rgba(0,0,0,0.55)"]}
+              style={StyleSheet.absoluteFill}
+            />
+          </ImageBackground>
+          <View style={styles.heroBottomRow}>
+            <View style={[styles.heroCategoryChip, { backgroundColor: accent.fg }]}>
+              <Feather name={accent.icon} size={12} color="#FFFFFF" />
+              <ThemedText style={styles.heroCategoryText}>
+                {location.category === "shiva"
+                  ? "Shiva Temple"
+                  : location.category === "hindu"
+                  ? "Hindu Temple"
+                  : "Meditation Center"}
+              </ThemedText>
             </View>
           </View>
           <Pressable
@@ -182,7 +196,7 @@ export default function LocationDetailScreen() {
             <Feather
               name="heart"
               size={20}
-              color={favorite ? AppColors.saffron : "rgba(255,255,255,0.9)"}
+              color={favorite ? AppColors.saffron : "rgba(255,255,255,0.95)"}
             />
           </Pressable>
         </Animated.View>
@@ -411,33 +425,28 @@ const styles = StyleSheet.create({
     color: AppColors.textSecondary,
   },
   hero: {
-    height: 200,
-    alignItems: "center",
-    justifyContent: "center",
+    height: 240,
     overflow: "hidden",
+    justifyContent: "flex-end",
   },
-  heroIconHalo: {
-    width: 110,
-    height: 110,
-    borderRadius: 55,
-    alignItems: "center",
-    justifyContent: "center",
+  heroBottomRow: {
+    paddingHorizontal: Spacing.lg,
+    paddingBottom: Spacing.xl + 16,
+    flexDirection: "row",
   },
-  heroIconCore: {
-    width: 78,
-    height: 78,
-    borderRadius: 39,
+  heroCategoryChip: {
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    ...Platform.select({
-      ios: {
-        shadowColor: "#000",
-        shadowOpacity: 0.3,
-        shadowRadius: 16,
-        shadowOffset: { width: 0, height: 6 },
-      },
-      android: { elevation: 8 },
-    }),
+    gap: 6,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 6,
+    borderRadius: BorderRadius.full,
+  },
+  heroCategoryText: {
+    color: "#FFFFFF",
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 0.5,
   },
   favBtn: {
     position: "absolute",
