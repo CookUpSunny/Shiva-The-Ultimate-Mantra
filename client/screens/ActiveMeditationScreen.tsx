@@ -56,6 +56,8 @@ export default function ActiveMeditationScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute<ActiveMeditationRouteProp>();
   const duration = route.params?.duration;
+  const locationName = route.params?.locationName;
+  const locationId = route.params?.locationId;
 
   const [isPlaying, setIsPlaying] = useState(true);
   const [timeRemaining, setTimeRemaining] = useState(duration ? duration * 60 : 0);
@@ -265,9 +267,12 @@ export default function ActiveMeditationScreen() {
     setShowCompleteModal(false);
     (navigation as any).navigate("Main", {
       screen: "WisdomTab",
-      params: { screen: "Journal", params: { sessionLength: sessionMinutes } },
+      params: {
+        screen: "Journal",
+        params: { sessionLength: sessionMinutes, locationName, locationId },
+      },
     });
-  }, [elapsedTime, navigation]);
+  }, [elapsedTime, navigation, locationName, locationId]);
 
   const handleChangeImage = useCallback(() => {
     if (!isPremium) {

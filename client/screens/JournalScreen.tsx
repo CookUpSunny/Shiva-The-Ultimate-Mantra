@@ -38,6 +38,8 @@ export default function JournalScreen() {
   const { colors } = useTheme();
 
   const prefillSessionLength = route.params?.sessionLength;
+  const prefillLocationName = route.params?.locationName;
+  const prefillLocationId = route.params?.locationId;
 
   const [entries, setEntries] = useState<JournalEntry[]>([]);
   const [modalVisible, setModalVisible] = useState(false);
@@ -45,6 +47,8 @@ export default function JournalScreen() {
   const [titleText, setTitleText] = useState("");
   const [bodyText, setBodyText] = useState("");
   const [sessionLengthText, setSessionLengthText] = useState("");
+  const [locationNameDraft, setLocationNameDraft] = useState<string | undefined>(undefined);
+  const [locationIdDraft, setLocationIdDraft] = useState<string | undefined>(undefined);
 
   const autoOpenedRef = useRef(false);
 
@@ -56,12 +60,14 @@ export default function JournalScreen() {
     if (prefillSessionLength && isPremium && !autoOpenedRef.current) {
       autoOpenedRef.current = true;
       setEditEntry(null);
-      setTitleText("");
+      setTitleText(prefillLocationName ? `Reflection at ${prefillLocationName}` : "");
       setBodyText("");
       setSessionLengthText(String(prefillSessionLength));
+      setLocationNameDraft(prefillLocationName);
+      setLocationIdDraft(prefillLocationId);
       setModalVisible(true);
     }
-  }, [prefillSessionLength, isPremium]);
+  }, [prefillSessionLength, prefillLocationName, prefillLocationId, isPremium]);
 
   const openNew = useCallback(() => {
     if (!isPremium) {
@@ -73,6 +79,8 @@ export default function JournalScreen() {
     setTitleText("");
     setBodyText("");
     setSessionLengthText("");
+    setLocationNameDraft(undefined);
+    setLocationIdDraft(undefined);
     setModalVisible(true);
   }, [isPremium, navigation]);
 
@@ -82,6 +90,8 @@ export default function JournalScreen() {
     setTitleText(entry.title);
     setBodyText(entry.body);
     setSessionLengthText(entry.sessionLength ? String(entry.sessionLength) : "");
+    setLocationNameDraft(entry.locationName);
+    setLocationIdDraft(entry.locationId);
     setModalVisible(true);
   }, [isPremium]);
 
@@ -96,7 +106,14 @@ export default function JournalScreen() {
     if (editEntry) {
       updated = entries.map(e =>
         e.id === editEntry.id
-          ? { ...e, title: titleText.trim(), body: bodyText.trim(), sessionLength }
+          ? {
+              ...e,
+              title: titleText.trim(),
+              body: bodyText.trim(),
+              sessionLength,
+              locationName: locationNameDraft,
+              locationId: locationIdDraft,
+            }
           : e
       );
     } else {
@@ -106,13 +123,15 @@ export default function JournalScreen() {
         title: titleText.trim() || "Untitled",
         body: bodyText.trim(),
         sessionLength,
+        locationName: locationNameDraft,
+        locationId: locationIdDraft,
       };
       updated = [newEntry, ...entries];
     }
     await saveJournalEntries(updated);
     setEntries(updated);
     setModalVisible(false);
-  }, [titleText, bodyText, sessionLengthText, editEntry, entries]);
+  }, [titleText, bodyText, sessionLengthText, editEntry, entries, locationNameDraft, locationIdDraft]);
 
   const deleteEntry = useCallback(async (id: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
@@ -141,6 +160,14 @@ export default function JournalScreen() {
               <View style={styles.sessionChip}>
                 <Feather name="clock" size={10} color={AppColors.saffron} />
                 <ThemedText style={styles.sessionChipText}>{item.sessionLength} min</ThemedText>
+              </View>
+            ) : null}
+            {item.locationName ? (
+              <View style={styles.locationChip}>
+                <Feather name="map-pin" size={10} color="#DA291C" />
+                <ThemedText style={styles.locationChipText} numberOfLines={1}>
+                  {item.locationName}
+                </ThemedText>
               </View>
             ) : null}
           </View>
@@ -296,6 +323,21 @@ const styles = StyleSheet.create({
   sessionChipText: {
     fontSize: 11,
     color: AppColors.saffron,
+    fontWeight: "600",
+  },
+  locationChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+    backgroundColor: "rgba(218, 41, 28, 0.10)",
+    borderRadius: 8,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    maxWidth: 180,
+  },
+  locationChipText: {
+    fontSize: 11,
+    color: "#DA291C",
     fontWeight: "600",
   },
   entryTitle: {

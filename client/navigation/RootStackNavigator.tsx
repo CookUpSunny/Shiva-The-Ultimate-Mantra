@@ -13,7 +13,11 @@ import { AppColors } from "@/constants/theme";
 
 export type RootStackParamList = {
   Main: undefined;
-  ActiveMeditation: { duration: number | null };
+  ActiveMeditation: {
+    duration: number | null;
+    locationName?: string;
+    locationId?: string;
+  };
   Settings: undefined;
   Premium: undefined;
   VisualSettings: undefined;

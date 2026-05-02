@@ -7,7 +7,13 @@ import { useScreenOptions } from "@/hooks/useScreenOptions";
 
 export type WisdomStackParamList = {
   Wisdom: undefined;
-  Journal: { sessionLength?: number } | undefined;
+  Journal:
+    | {
+        sessionLength?: number;
+        locationName?: string;
+        locationId?: string;
+      }
+    | undefined;
 };
 
 const Stack = createNativeStackNavigator<WisdomStackParamList>();

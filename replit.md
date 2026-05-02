@@ -4,6 +4,7 @@
 A React Native Expo meditation app centered on Shiva mantras with immersive audio-visual experience, meditation timer, gamified progress tracking, spiritual wisdom content, and premium subscription system. Uses bright glowing gold sanctuary theme evoking a divine sacred hallway of Lord Shiva.
 
 ## Recent Changes
+- 2026-05-02: Added Premium-only Sacred Locations / Temple Mode. New 5th tab "Sacred" (map-pin icon). Free users see beautiful locked preview card; premium users get curated dataset of 25 US Hindu/Shiva temples + meditation centers, GPS distance via expo-location, list/map view toggle (react-native-maps@1.18.0 with web fallback), filter chips (All/Shiva/Hindu/Meditation/Favorites), search by name/city/state/ZIP, location detail screen with Directions/Call/Website/Share/Save actions, Meditation Guidance section (best times, intention, session length 5/10/15/20/60), Temple Etiquette card (7 respectful guidelines), "Start Meditation Here" reusing ActiveMeditation flow with locationName/locationId tagging, location-tagged journal entries appear in Wisdom tab with red map-pin chip.
 - 2026-05-02: Splash screen — added 3D glowing Trishul logo (shiva-trishul-logo.png) centered with golden halo glow + breathing scale + pulsing aura halos. Splash duration trimmed from ~8.6s to 5s (timer 5000, Ken Burns 4400ms, fade-out delay 4400ms).
 - 2026-05-02: Replaced Stripe with Apple IAP (expo-iap / StoreKit 2). Rewrote client/lib/iap.ts with correct expo-iap API (fetchProducts type:'subs', requestPurchase type:'subs', ErrorCode enum, id/displayPrice fields). Fixed PremiumScreen.tsx field references. Updated backend routes.ts to accept transactionId+productId (no JWS). Created metro.config.js to stop Metro from crashing on transient Replit .local directories.
 - 2026-04-27: Added 5 new premium features: 28 Day Challenge (ProgressTab), Meditation Journal (WisdomTab), Sacred Gallery with downloads (new GalleryTab), Change Image button during session, Sacred Mode properly gated
@@ -33,11 +34,16 @@ A React Native Expo meditation app centered on Shiva mantras with immersive audi
 - **Premium**: AsyncStorage-based premium state + StoreKit 2 receipt verification
 
 ### Key Files
-- `client/screens/ActiveMeditationScreen.tsx` - Main meditation screen with Shiva bg image, Hindi/English lyrics toggle, timer, play/pause, Sacred Mode support
+- `client/screens/ActiveMeditationScreen.tsx` - Main meditation screen with Shiva bg image, Hindi/English lyrics toggle, timer, play/pause, Sacred Mode support, accepts locationName/locationId from Sacred Locations
 - `client/screens/MeditateScreen.tsx` - Meditation home with duration selection, golden glow symbol
 - `client/screens/ProgressScreen.tsx` - Streaks, levels, badges; premium users get weekly heatmap, milestones, premium badges
 - `client/screens/WisdomScreen.tsx` - Spiritual wisdom + Maha Mrityunjaya Mantra
 - `client/screens/SplashScreen.tsx` - Glowing Shiva silhouette splash with animated golden light rays, 5s hold
+- `client/screens/SacredLocationsScreen.tsx` - Premium Temple Mode: locked preview for free users; for premium: search bar, filter chips, list/map toggle, location cards with distance + open/closed status. Lazy-loads react-native-maps to avoid web crash.
+- `client/screens/LocationDetailScreen.tsx` - Sacred location detail: hero gradient with category icon, action row (Directions/Call/Website/Share/Save), About card, Meditation Guidance card with session length picker + Start Meditation Here button, Temple Etiquette card.
+- `client/data/temples.ts` - Curated dataset of 25 US Hindu/Shiva temples + meditation centers (id, name, category, address, lat/lng, phone, website, hours, bestTimes, intention, description) + CATEGORY_LABELS
+- `client/lib/locations.ts` - Distance helpers (haversine, formatDistance), open/closed status from hours, search filter, favorites in AsyncStorage `@shiva_sacred_favorites`, TEMPLE_ETIQUETTE constants
+- `client/navigation/SacredLocationsStackNavigator.tsx` - Stack with SacredLocations + LocationDetail screens
 - `client/screens/PremiumScreen.tsx` - Go Premium paywall with 2 tier cards (monthly/annual), IAP purchase flow, Apple-required disclosure text, Restore button, Privacy/ToS links
 - `client/screens/VisualSettingsScreen.tsx` - Visual packs selection (5 packs, 4 premium-gated)
 - `client/screens/SettingsScreen.tsx` - Notifications, volume, Sacred Mode toggle, Go Premium card, about
@@ -66,7 +72,7 @@ A React Native Expo meditation app centered on Shiva mantras with immersive audi
 ### Premium System
 - 2 tiers: Monthly (shiva_premium_monthly), Annual (shiva_premium_annual)
 - Product IDs must match App Store Connect exactly
-- Features: Visual Packs, Sacred Mode, Advanced Stats, Premium Badges, 28-Day Challenge, Meditation Journal, Sacred Gallery
+- Features: Visual Packs, Sacred Mode, Advanced Stats, Premium Badges, 28-Day Challenge, Meditation Journal, Sacred Gallery, Sacred Locations / Temple Mode
 - Premium state stored in AsyncStorage key `@shiva_premium_status`
 - PremiumProvider wraps App.tsx
 - StoreKit 2 transactions validated server-side at POST /api/iap/validate
