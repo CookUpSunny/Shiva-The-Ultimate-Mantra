@@ -4,6 +4,7 @@
 A React Native Expo meditation app centered on Shiva mantras with immersive audio-visual experience, meditation timer, gamified progress tracking, spiritual wisdom content, and premium subscription system. Uses bright glowing gold sanctuary theme evoking a divine sacred hallway of Lord Shiva.
 
 ## Recent Changes
+- 2026-05-02: Splash screen — added 3D glowing Trishul logo (shiva-trishul-logo.png) centered with golden halo glow + breathing scale + pulsing aura halos. Splash duration trimmed from ~8.6s to 5s (timer 5000, Ken Burns 4400ms, fade-out delay 4400ms).
 - 2026-05-02: Replaced Stripe with Apple IAP (expo-iap / StoreKit 2). Rewrote client/lib/iap.ts with correct expo-iap API (fetchProducts type:'subs', requestPurchase type:'subs', ErrorCode enum, id/displayPrice fields). Fixed PremiumScreen.tsx field references. Updated backend routes.ts to accept transactionId+productId (no JWS). Created metro.config.js to stop Metro from crashing on transient Replit .local directories.
 - 2026-04-27: Added 5 new premium features: 28 Day Challenge (ProgressTab), Meditation Journal (WisdomTab), Sacred Gallery with downloads (new GalleryTab), Change Image button during session, Sacred Mode properly gated
 - 2026-04-27: Created ChallengeScreen.tsx (28-day grid, progress tracking), JournalScreen.tsx (CRUD entries, modal editor), GalleryScreen.tsx (5 images, download via expo-media-library)
@@ -47,7 +48,9 @@ A React Native Expo meditation app centered on Shiva mantras with immersive audi
 - `client/navigation/RootStackNavigator.tsx` - Root stack with Premium and VisualSettings modal screens
 - `client/navigation/MeditateStackNavigator.tsx` - Meditate stack with Premium badge in header
 - `client/assets/shiva-meditation-bg.png` - Shiva image for meditation background
-- `client/assets/shiva-silhouette-splash.png` - Shiva silhouette image for splash screen
+- `client/assets/shiva-silhouette-splash.png` - Shiva silhouette image (legacy splash)
+- `client/assets/shiva-cosmic-splash.png` - Cosmic splash background image (currently used)
+- `client/assets/shiva-trishul-logo.png` - 3D rendered glowing golden Trishul logo (transparent bg) shown centered on splash with halo glow + breathing animation
 - `metro.config.js` - Metro bundler config; excludes .local dirs from file watcher (prevents Replit crash)
 - `server/db.ts` - Drizzle ORM + Neon PostgreSQL client
 - `server/routes.ts` - API routes (/api/iap/validate, /api/iap/notifications)

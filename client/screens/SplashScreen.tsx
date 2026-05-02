@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { View, StyleSheet, Image, Dimensions } from "react-native";
+import { View, StyleSheet, Image, Dimensions, Platform } from "react-native";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -27,6 +27,11 @@ export default function SplashScreen({ onAnimationComplete }: SplashScreenProps)
   const overlayOpacity = useSharedValue(0.55);
   const shimmerOpacity = useSharedValue(0);
   const fadeOut = useSharedValue(1);
+  const logoOpacity = useSharedValue(0);
+  const logoScale = useSharedValue(0.7);
+  const logoBreathe = useSharedValue(1);
+  const glowOpacity = useSharedValue(0);
+  const glowScale = useSharedValue(0.85);
   const hasCompleted = React.useRef(false);
 
   const triggerHaptic = () => {
@@ -79,6 +84,59 @@ export default function SplashScreen({ onAnimationComplete }: SplashScreenProps)
       )
     );
 
+    // 3D logo: graceful fade-in with elegant scale-up
+    logoOpacity.value = withDelay(
+      400,
+      withTiming(1, { duration: 1100, easing: Easing.out(Easing.cubic) })
+    );
+    logoScale.value = withDelay(
+      400,
+      withTiming(1, { duration: 1300, easing: Easing.out(Easing.back(1.4)) })
+    );
+
+    // Continuous gentle breathing for the logo
+    logoBreathe.value = withDelay(
+      1500,
+      withRepeat(
+        withSequence(
+          withTiming(1.05, { duration: 1600, easing: Easing.inOut(Easing.sin) }),
+          withTiming(1.0, { duration: 1600, easing: Easing.inOut(Easing.sin) })
+        ),
+        -1,
+        true
+      )
+    );
+
+    // Halo glow behind the logo: fade in then pulse
+    glowOpacity.value = withDelay(
+      300,
+      withSequence(
+        withTiming(0.85, { duration: 1000, easing: Easing.out(Easing.cubic) }),
+        withRepeat(
+          withSequence(
+            withTiming(0.55, { duration: 1500, easing: Easing.inOut(Easing.sin) }),
+            withTiming(0.9, { duration: 1500, easing: Easing.inOut(Easing.sin) })
+          ),
+          -1,
+          true
+        )
+      )
+    );
+    glowScale.value = withDelay(
+      300,
+      withSequence(
+        withTiming(1.05, { duration: 1000, easing: Easing.out(Easing.cubic) }),
+        withRepeat(
+          withSequence(
+            withTiming(1.18, { duration: 1500, easing: Easing.inOut(Easing.sin) }),
+            withTiming(1.0, { duration: 1500, easing: Easing.inOut(Easing.sin) })
+          ),
+          -1,
+          true
+        )
+      )
+    );
+
     // At 4.4s: fade everything out as the zoom rockets in
     fadeOut.value = withDelay(
       4400,
@@ -105,6 +163,21 @@ export default function SplashScreen({ onAnimationComplete }: SplashScreenProps)
     opacity: textOpacity.value * fadeOut.value,
   }));
 
+  const logoStyle = useAnimatedStyle(() => ({
+    opacity: logoOpacity.value * fadeOut.value,
+    transform: [{ scale: logoScale.value * logoBreathe.value }],
+  }));
+
+  const glowStyle = useAnimatedStyle(() => ({
+    opacity: glowOpacity.value * fadeOut.value,
+    transform: [{ scale: glowScale.value }],
+  }));
+
+  const innerGlowStyle = useAnimatedStyle(() => ({
+    opacity: glowOpacity.value * 0.85 * fadeOut.value,
+    transform: [{ scale: glowScale.value * 0.7 }],
+  }));
+
   return (
     <View style={styles.container}>
       <Animated.Image
@@ -116,6 +189,16 @@ export default function SplashScreen({ onAnimationComplete }: SplashScreenProps)
       <Animated.View style={[styles.darkOverlay, overlayStyle]} />
 
       <Animated.View style={[styles.shimmerOverlay, shimmerStyle]} />
+
+      <View style={styles.logoContainer} pointerEvents="none">
+        <Animated.View style={[styles.glowHalo, glowStyle]} />
+        <Animated.View style={[styles.glowHaloInner, innerGlowStyle]} />
+        <Animated.Image
+          source={require("../assets/shiva-trishul-logo.png")}
+          style={[styles.logo, logoStyle]}
+          resizeMode="contain"
+        />
+      </View>
 
       <Animated.View style={[styles.textContainer, textStyle]}>
         <ThemedText style={styles.title}>Shiva Meditation</ThemedText>
@@ -146,6 +229,60 @@ const styles = StyleSheet.create({
   shimmerOverlay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: "rgba(100, 60, 200, 0.18)",
+  },
+  logoContainer: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  glowHalo: {
+    position: "absolute",
+    width: 360,
+    height: 360,
+    borderRadius: 180,
+    backgroundColor: Platform.OS === "android" ? "rgba(255, 178, 70, 0.32)" : "rgba(255, 178, 70, 0.22)",
+    ...Platform.select({
+      ios: {
+        shadowColor: "#FFB23E",
+        shadowOffset: { width: 0, height: 0 },
+        shadowOpacity: 0.95,
+        shadowRadius: 80,
+      },
+      android: {},
+    }),
+  },
+  glowHaloInner: {
+    position: "absolute",
+    width: 220,
+    height: 220,
+    borderRadius: 110,
+    backgroundColor: Platform.OS === "android" ? "rgba(255, 210, 120, 0.55)" : "rgba(255, 210, 120, 0.45)",
+    ...Platform.select({
+      ios: {
+        shadowColor: "#FFD278",
+        shadowOffset: { width: 0, height: 0 },
+        shadowOpacity: 1,
+        shadowRadius: 50,
+      },
+      android: {},
+    }),
+  },
+  logo: {
+    width: 260,
+    height: 260,
+    ...Platform.select({
+      ios: {
+        shadowColor: "#FFB23E",
+        shadowOffset: { width: 0, height: 0 },
+        shadowOpacity: 1,
+        shadowRadius: 30,
+      },
+      android: {},
+    }),
   },
   textContainer: {
     position: "absolute",
