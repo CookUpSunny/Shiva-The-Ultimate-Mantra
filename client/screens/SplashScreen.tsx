@@ -41,7 +41,7 @@ export default function SplashScreen({ onAnimationComplete }: SplashScreenProps)
 
   // Guaranteed minimum display time — Reanimated callbacks can be unreliable on web
   useEffect(() => {
-    const timer = setTimeout(completeAnimation, 8600);
+    const timer = setTimeout(completeAnimation, 5000);
     return () => clearTimeout(timer);
   }, []);
 
@@ -49,9 +49,9 @@ export default function SplashScreen({ onAnimationComplete }: SplashScreenProps)
     // Fade image in quickly
     imageOpacity.value = withTiming(1, { duration: 1200, easing: Easing.out(Easing.cubic) });
 
-    // Slow Ken Burns until 8s, then hyper-zoom blast
+    // Slow Ken Burns until 4.4s, then hyper-zoom blast
     imageScale.value = withSequence(
-      withTiming(1.0, { duration: 8000, easing: Easing.out(Easing.quad) }),
+      withTiming(1.0, { duration: 4400, easing: Easing.out(Easing.quad) }),
       withTiming(5.5, { duration: 480, easing: Easing.in(Easing.cubic) })
     );
 
@@ -79,9 +79,9 @@ export default function SplashScreen({ onAnimationComplete }: SplashScreenProps)
       )
     );
 
-    // At 8s: fade everything out as the zoom rockets in
+    // At 4.4s: fade everything out as the zoom rockets in
     fadeOut.value = withDelay(
-      8000,
+      4400,
       withTiming(0, { duration: 480, easing: Easing.in(Easing.cubic) }, () => {
         runOnJS(completeAnimation)();
       })
