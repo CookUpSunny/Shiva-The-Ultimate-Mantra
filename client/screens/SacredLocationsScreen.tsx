@@ -34,26 +34,13 @@ import {
 } from "@/lib/locations";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 import type { SacredLocationsStackParamList } from "@/navigation/SacredLocationsStackNavigator";
+// Map module is platform-resolved (MapModule.web.ts stubs out on web)
+import { MapView, Marker, PROVIDER_DEFAULT, isMapAvailable } from "../lib/MapModule";
 
 type FilterKey = "all" | LocationCategory | "favorites";
 const FILTERS: FilterKey[] = ["all", "shiva", "hindu", "meditation", "favorites"];
 
 type ViewMode = "list" | "map";
-
-// Map module loaded lazily — react-native-maps crashes on web
-let MapView: any = null;
-let Marker: any = null;
-let PROVIDER_DEFAULT: any = null;
-if (Platform.OS !== "web") {
-  try {
-    const maps = require("react-native-maps");
-    MapView = maps.default;
-    Marker = maps.Marker;
-    PROVIDER_DEFAULT = maps.PROVIDER_DEFAULT;
-  } catch {
-    // gracefully degrade to list view
-  }
-}
 
 type SacredNav = NativeStackNavigationProp<SacredLocationsStackParamList, "SacredLocations">;
 type RootNav = NativeStackNavigationProp<RootStackParamList>;
@@ -370,7 +357,7 @@ function MapPanel({
   tabBarHeight: number;
   onPickLocation: (loc: SacredLocation) => void;
 }) {
-  if (Platform.OS === "web" || !MapView) {
+  if (!isMapAvailable || !MapView) {
     return (
       <View style={[styles.mapFallback, { paddingBottom: tabBarHeight + Spacing.xl }]}>
         <Feather name="map" size={48} color={AppColors.gold} />
