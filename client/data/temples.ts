@@ -20,7 +20,7 @@ export interface SacredLocation {
   imageUrl?: string;
 }
 
-// Category-themed hero photos used when a location has no specific imageUrl
+// Category-themed hero photos used when a location has no specific photo
 import type { ImageSourcePropType } from "react-native";
 const heroHindu = require("../assets/locations/hero-hindu.png");
 const heroShiva = require("../assets/locations/hero-shiva.png");
@@ -32,8 +32,39 @@ export const CATEGORY_HEROES: Record<LocationCategory, ImageSourcePropType> = {
   meditation: heroMeditation,
 };
 
+// Per-temple curated photos sourced from the public web. Static requires are
+// required so Metro can bundle them on iOS / Android / web.
+export const TEMPLE_PHOTOS: Record<string, ImageSourcePropType> = {
+  "baps-robbinsville-nj": require("../assets/locations/temples/baps-robbinsville-nj.jpg"),
+  "sri-venkateswara-pittsburgh-pa": require("../assets/locations/temples/sri-venkateswara-pittsburgh-pa.jpg"),
+  "sri-meenakshi-pearland-tx": require("../assets/locations/temples/sri-meenakshi-pearland-tx.jpg"),
+  "ganesha-temple-flushing-ny": require("../assets/locations/temples/ganesha-temple-flushing-ny.jpg"),
+  "malibu-hindu-temple-ca": require("../assets/locations/temples/malibu-hindu-temple-ca.jpg"),
+  "sri-shiva-vishnu-lanham-md": require("../assets/locations/temples/sri-shiva-vishnu-lanham-md.jpg"),
+  "shiva-murugan-concord-ca": require("../assets/locations/temples/shiva-murugan-concord-ca.jpg"),
+  "hindu-temple-greater-chicago-il": require("../assets/locations/temples/hindu-temple-greater-chicago-il.jpg"),
+  "hindu-temple-atlanta-ga": require("../assets/locations/temples/hindu-temple-atlanta-ga.jpg"),
+  "kashi-vishwanath-flint-mi": require("../assets/locations/temples/kashi-vishwanath-flint-mi.jpg"),
+  "iskcon-houston-tx": require("../assets/locations/temples/iskcon-houston-tx.jpg"),
+  "iskcon-new-vrindaban-wv": require("../assets/locations/temples/iskcon-new-vrindaban-wv.jpg"),
+  "self-realization-lake-shrine-ca": require("../assets/locations/temples/self-realization-lake-shrine-ca.jpg"),
+  "chinmaya-mission-houston-tx": require("../assets/locations/temples/chinmaya-mission-houston-tx.jpg"),
+  "vedanta-society-ny": require("../assets/locations/temples/vedanta-society-ny.jpg"),
+  "isha-tennessee": require("../assets/locations/temples/isha-tennessee.jpg"),
+  "sivananda-yoga-nyc": require("../assets/locations/temples/sivananda-yoga-nyc.jpg"),
+  "hindu-temple-cincinnati-oh": require("../assets/locations/temples/hindu-temple-cincinnati-oh.jpg"),
+  "shirdi-sai-baba-hayward-ca": require("../assets/locations/temples/shirdi-sai-baba-hayward-ca.jpg"),
+  "hindu-temple-san-antonio-tx": require("../assets/locations/temples/hindu-temple-san-antonio-tx.jpg"),
+  "baps-atlanta-ga": require("../assets/locations/temples/baps-atlanta-ga.jpg"),
+  "art-of-living-boone-nc": require("../assets/locations/temples/art-of-living-boone-nc.jpg"),
+  "shri-swaminarayan-chino-hills-ca": require("../assets/locations/temples/shri-swaminarayan-chino-hills-ca.jpg"),
+  "hindu-temple-tampa-fl": require("../assets/locations/temples/hindu-temple-tampa-fl.jpg"),
+  "shiva-vishnu-livermore-ca": require("../assets/locations/temples/shiva-vishnu-livermore-ca.jpg"),
+};
+
 export function getLocationImageSource(loc: SacredLocation): ImageSourcePropType {
   if (loc.imageUrl) return { uri: loc.imageUrl };
+  if (TEMPLE_PHOTOS[loc.id]) return TEMPLE_PHOTOS[loc.id];
   return CATEGORY_HEROES[loc.category];
 }
 
