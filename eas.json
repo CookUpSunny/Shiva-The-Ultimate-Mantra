@@ -25,7 +25,7 @@
       "autoIncrement": true,
       "ios": {
         "buildConfiguration": "Release",
-        "image": "macos-ventura-13.6-xcode-15.2",
+        "image": "macos-sequoia-15.3-xcode-16.3",
         "resourceClass": "m-medium"
       },
       "android": {
