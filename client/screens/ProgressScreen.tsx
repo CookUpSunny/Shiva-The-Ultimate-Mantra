@@ -801,6 +801,9 @@ const styles = StyleSheet.create({
   },
   weeklySection: {
     marginBottom: Spacing["3xl"],
+    borderRadius: 22,
+    padding: Spacing.lg,
+    overflow: "hidden",
   },
   weeklyRow: {
     flexDirection: "row",
