@@ -6,7 +6,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
 import { BlurView } from "expo-blur";
 import { Feather } from "@expo/vector-icons";
-import { Audio } from "expo-av";
+import { setAudioModeAsync } from "expo-audio";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -62,7 +62,7 @@ export default function ActiveMeditationScreen() {
   const [isPlaying, setIsPlaying] = useState(true);
   const [timeRemaining, setTimeRemaining] = useState(duration ? duration * 60 : 0);
   const [elapsedTime, setElapsedTime] = useState(0);
-  const [sound, setSound] = useState<Audio.Sound | null>(null);
+  const [sound, setSound] = useState<null>(null);
   const [showCompleteModal, setShowCompleteModal] = useState(false);
   const [lyricsLanguage, setLyricsLanguage] = useState<"hindi" | "english">("hindi");
   const [sacredMode, setSacredMode] = useState(false);
@@ -121,7 +121,7 @@ export default function ActiveMeditationScreen() {
   useEffect(() => {
     async function setupAudio() {
       try {
-        await Audio.setAudioModeAsync({
+        await setAudioModeAsync({
           allowsRecordingIOS: false,
           staysActiveInBackground: true,
           playsInSilentModeIOS: true,
