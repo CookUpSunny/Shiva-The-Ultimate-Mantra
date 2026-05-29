@@ -21,7 +21,7 @@ import {
 const PREMIUM_STORAGE_KEY = "@shiva_premium_status";
 
 // Preview override — flip to false before App Store submission
-const FORCE_PREMIUM_PREVIEW = true;
+const FORCE_PREMIUM_PREVIEW = false;
 
 export type PremiumTier = "monthly" | "annual" | null;
 
