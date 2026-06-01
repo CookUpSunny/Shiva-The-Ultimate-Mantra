@@ -6,7 +6,6 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
 import { BlurView } from "expo-blur";
 import { Feather } from "@expo/vector-icons";
-import { setAudioModeAsync } from "expo-audio";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -62,7 +61,6 @@ export default function ActiveMeditationScreen() {
   const [isPlaying, setIsPlaying] = useState(true);
   const [timeRemaining, setTimeRemaining] = useState(duration ? duration * 60 : 0);
   const [elapsedTime, setElapsedTime] = useState(0);
-  const [sound, setSound] = useState<null>(null);
   const [showCompleteModal, setShowCompleteModal] = useState(false);
   const [lyricsLanguage, setLyricsLanguage] = useState<"hindi" | "english">("hindi");
   const [sacredMode, setSacredMode] = useState(false);
@@ -119,19 +117,6 @@ export default function ActiveMeditationScreen() {
   }, [pulseScale, ring1Scale, ring2Scale, ring3Scale]);
 
   useEffect(() => {
-    async function setupAudio() {
-      try {
-        await setAudioModeAsync({
-          allowsRecordingIOS: false,
-          staysActiveInBackground: true,
-          playsInSilentModeIOS: true,
-        });
-      } catch (error) {
-        console.log("Audio setup error:", error);
-      }
-    }
-    setupAudio();
-
     async function loadSacredMode() {
       try {
         const settings = await getSettings();
@@ -204,13 +189,6 @@ export default function ActiveMeditationScreen() {
     };
   }, []);
 
-  useEffect(() => {
-    return () => {
-      if (sound) {
-        sound.unloadAsync();
-      }
-    };
-  }, [sound]);
 
   useEffect(() => {
     let fadeTimer: ReturnType<typeof setTimeout> | null = null;

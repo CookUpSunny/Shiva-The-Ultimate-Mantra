@@ -1,0 +1,594 @@
+Running "npm ci --include=dev" in /Users/expo/workingdir/build directory
+npm WARN
+EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'glob@13.0.0',
+npm WARN EBADENGINE   required: { node: '20 || >=22' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'lru-cache@11.2.4',
+npm WARN EBADENGINE   required: { node: '20 || >=22' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'minimatch@10.1.1',
+npm WARN EBADENGINE   required: { node: '20 || >=22' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'path-scurry@2.0.1',
+npm WARN EBADENGINE   required: { node: '20 || >=22' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'glob@13.0.0',
+npm
+WARN EBADENGINE   required: { node: '20 || >=22' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'lru-cache@11.2.4',
+npm WARN EBADENGINE   required: { node: '20 || >=22' },
+npm
+WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm
+WARN EBADENGINE   package: 'minimatch@10.1.1',
+npm WARN EBADENGINE   required: { node: '20 || >=22' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'path-scurry@2.0.1',
+npm
+WARN EBADENGINE   required: { node: '20 || >=22' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: '@isaacs/balanced-match@4.0.1',
+npm WARN EBADENGINE   required: { node: '20 || >=22' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE
+Unsupported engine {
+npm WARN EBADENGINE   package: '@isaacs/brace-expansion@5.0.0',
+npm WARN EBADENGINE   required: { node: '20 || >=22' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: '@react-native/assets-registry@0.81.5',
+npm WARN EBADENGINE   required: { node: '>= 20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: '@react-native/codegen@0.81.5',
+npm WARN EBADENGINE   required: { node: '>= 20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: '@react-native/community-cli-plugin@0.81.5',
+npm WARN EBADENGINE   required: { node: '>= 20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: '@react-native/debugger-frontend@0.81.5',
+npm WARN EBADENGINE   required: { node: '>= 20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: '@react-native/dev-middleware@0.81.5',
+npm WARN EBADENGINE   required: { node: '>= 20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: '@react-native/gradle-plugin@0.81.5',
+npm WARN EBADENGINE   required: { node: '>= 20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: '@react-native/js-polyfills@0.81.5',
+npm WARN EBADENGINE   required: { node: '>= 20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'lru-cache@11.3.5',
+npm WARN EBADENGINE   required: { node: '20 || >=22' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'metro@0.83.2',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'metro-babel-transformer@0.83.2',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN
+EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'metro-cache@0.83.2',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'metro-cache-key@0.83.2',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm
+WARN EBADENGINE   package: 'metro-config@0.83.2',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'metro-core@0.83.2',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'metro-file-map@0.83.2',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'metro-minify-terser@0.83.2',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'metro-resolver@0.83.2',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'metro-runtime@0.83.2',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'metro-source-map@0.83.2',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'metro-symbolicate@0.83.2',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'metro-transform-plugins@0.83.2',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'metro-transform-worker@0.83.2',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'ob1@0.83.2',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'react-native@0.81.5',
+npm WARN EBADENGINE   required: { node: '>= 20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: '@react-native/virtualized-lists@0.81.5',
+npm WARN EBADENGINE   required: { node: '>= 20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: '@expo/env@2.3.0',
+npm WARN EBADENGINE   required: { node: '>=20.12.0' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'metro@0.83.7',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'metro-babel-transformer@0.83.7',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'metro-cache@0.83.7',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'metro-cache-key@0.83.7',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'metro-config@0.83.7',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'metro-core@0.83.7',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'metro-file-map@0.83.7',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'metro-minify-terser@0.83.7',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'metro-resolver@0.83.7',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'metro-runtime@0.83.7',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'metro-source-map@0.83.7',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'metro-symbolicate@0.83.7',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN
+EBADENGINE   package: 'metro-transform-plugins@0.83.7',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'metro-transform-worker@0.83.7',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'lru-cache@11.5.1',
+npm WARN EBADENGINE   required: { node: '20 || >=22' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'lru-cache@11.5.1',
+npm WARN EBADENGINE   required: { node: '20 || >=22' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'ob1@0.83.7',
+npm WARN EBADENGINE   required: { node: '>=20.19.4' },
+npm WARN EBADENGINE
+current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: '@expo/env@2.1.2',
+npm WARN EBADENGINE   required: { node: '>=20.12.0' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'expo-server@55.0.11',
+npm WARN EBADENGINE   required: { node: '>=20.16.0' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: '@react-native/dev-middleware@0.83.6',
+npm WARN EBADENGINE   required: { node: '>= 20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: '@react-native/debugger-frontend@0.83.6',
+npm WARN EBADENGINE   required: { node: '>= 20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: '@react-native/debugger-shell@0.83.6',
+npm WARN EBADENGINE   required: { node: '>= 20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'fb-dotslash@0.5.8',
+npm WARN EBADENGINE   required: { node: '>=20' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: '@react-native/babel-preset@0.83.6',
+npm WARN EBADENGINE   required: { node: '>= 20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: '@react-native/babel-plugin-codegen@0.83.6',
+npm WARN EBADENGINE   required: { node: '>= 20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: '@react-native/codegen@0.83.6',
+npm WARN EBADENGINE   required: { node: '>= 20.19.4' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm WARN EBADENGINE Unsupported engine {
+npm WARN EBADENGINE   package: 'lru-cache@11.5.1',
+npm WARN EBADENGINE   required: { node: '20 || >=22' },
+npm WARN EBADENGINE   current: { node: 'v18.18.0', npm: '9.8.1' }
+npm WARN EBADENGINE }
+npm ERR! code EUSAGE
+npm ERR! 
+npm ERR! `npm ci` can only install packages when your package.json and package-lock.json or npm-shrinkwrap.json are in sync. Please update your lock file with `npm install` before continuing.
+npm ERR! 
+npm ERR! Invalid: lock file's expo@54.0.25 does not satisfy expo@55.0.26
+npm ERR!
+Invalid: lock file's @expo/cli@54.0.16 does not satisfy @expo/cli@55.0.32
+npm ERR! Missing: @expo/config@55.0.17 from lock file
+npm ERR! Missing: @expo/config-plugins@55.0.10 from lock file
+npm ERR! Invalid: lock file's @expo/devtools@0.1.7 does not satisfy @expo/devtools@55.0.3
+npm ERR! Invalid: lock file's @expo/fingerprint@0.15.3 does not satisfy @expo/fingerprint@0.16.7
+npm ERR! Missing: @expo/local-build-cache-provider@55.0.13 from lock file
+npm ERR! Missing: @expo/log-box@55.0.12 from lock file
+npm ERR! Invalid: lock file's @expo/metro@54.1.0 does not satisfy @expo/metro@55.1.1
+npm ERR! Missing: @expo/metro-config@55.0.23 from lock file
+npm ERR! Missing: babel-preset-expo@55.0.22 from lock file
+npm ERR! Missing: expo-asset@55.0.17 from lock file
+npm ERR! Missing: expo-constants@55.0.16 from lock file
+npm ERR! Missing: expo-file-system@55.0.22 from lock file
+npm ERR! Missing: expo-font@55.0.8 from lock file
+npm ERR! Missing: expo-keep-awake@55.0.8 from lock file
+npm ERR! Invalid: lock file's expo-modules-autolinking@3.0.22 does not satisfy expo-modules-autolinking@55.0.24
+npm ERR! Missing: expo-modules-core@55.0.25 from lock file
+npm ERR! Missing: react-native-worklets@0.8.3 from lock file
+npm ERR! Missing: @react-native/metro-config@0.85.3 from lock file
+npm ERR! Missing: whatwg-url-minimum@0.1.2 from lock file
+npm ERR! Missing: @expo/env@2.3.0 from lock file
+npm ERR! Invalid: lock file's glob@10.5.0 does not satisfy glob@13.0.6
+npm ERR! Invalid: lock file's minimatch@9.0.5 does not satisfy minimatch@10.2.5
+npm ERR! Invalid: lock file's semver@7.7.3 does not satisfy semver@7.8.1
+npm ERR! Missing: @expo/config@55.0.17 from lock file
+npm ERR! Missing: metro@0.83.7 from lock file
+npm ERR! Missing: metro-babel-transformer@0.83.7 from lock file
+npm ERR! Missing: metro-cache@0.83.7 from lock file
+npm ERR! Missing: metro-cache-key@0.83.7 from lock file
+npm ERR! Missing: metro-config@0.83.7 from lock file
+npm ERR! Missing: metro-core@0.83.7 from lock file
+npm ERR! Missing: metro-file-map@0.83.7 from lock file
+npm ERR! Missing: metro-minify-terser@0.83.7 from lock file
+npm ERR! Missing: metro-resolver@0.83.7 from lock file
+npm ERR! Missing: metro-runtime@0.83.7 from lock file
+npm ERR!
+Missing: metro-source-map@0.83.7 from lock file
+npm ERR! Missing: metro-symbolicate@0.83.7 from lock file
+npm ERR! Missing: metro-transform-plugins@0.83.7 from lock file
+npm ERR! Missing: metro-transform-worker@0.83.7 from lock file
+npm ERR! Missing: @react-native/js-polyfills@0.85.3 from lock file
+npm ERR! Missing: @react-native/metro-babel-transformer@0.85.3 from lock file
+npm ERR! Missing: metro-config@0.84.4 from lock file
+npm ERR! Missing: metro-runtime@0.84.4 from lock file
+npm ERR! Invalid: lock file's @react-native/babel-preset@0.81.5 does not satisfy @react-native/babel-preset@0.85.3
+npm ERR! Missing: hermes-parser@0.33.3 from lock file
+npm ERR! Invalid: lock file's @babel/plugin-proposal-export-default-from@7.27.1 does not satisfy @babel/plugin-proposal-export-default-from@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-syntax-export-default-from@7.27.1 does not satisfy @babel/plugin-syntax-export-default-from@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-async-generator-functions@7.28.0 does not satisfy @babel/plugin-transform-async-generator-functions@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-async-to-generator@7.27.1 does not satisfy @babel/plugin-transform-async-to-generator@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-block-scoping@7.28.5 does not satisfy @babel/plugin-transform-block-scoping@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-destructuring@7.28.5 does not satisfy @babel/plugin-transform-destructuring@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-flow-strip-types@7.27.1 does not satisfy @babel/plugin-transform-flow-strip-types@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-for-of@7.27.1 does not satisfy @babel/plugin-transform-for-of@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-named-capturing-groups-regex@7.27.1 does not satisfy @babel/plugin-transform-named-capturing-groups-regex@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-optional-catch-binding@7.27.1 does not satisfy @babel/plugin-transform-optional-catch-binding@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-private-methods@7.27.1 does not satisfy @babel/plugin-transform-private-methods@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-private-property-in-object@7.27.1 does not satisfy @babel/plugin-transform-private-property-in-object@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-react-display-name@7.28.0 does not satisfy @babel/plugin-transform-react-display-name@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-react-jsx@7.27.1 does not satisfy @babel/plugin-transform-react-jsx@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-react-jsx-self@7.27.1 does not satisfy @babel/plugin-transform-react-jsx-self@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-react-jsx-source@7.27.1 does not satisfy @babel/plugin-transform-react-jsx-source@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-regenerator@7.28.4 does not satisfy @babel/plugin-transform-regenerator@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-runtime@7.28.5 does not satisfy @babel/plugin-transform-runtime@7.29.7
+npm ERR! Invalid: lock file's @react-native/babel-plugin-codegen@0.81.5 does not satisfy @react-native/babel-plugin-codegen@0.85.3
+npm ERR! Missing: babel-plugin-syntax-hermes-parser@0.33.3 from lock file
+npm ERR! Invalid: lock file's @babel/helper-plugin-utils@7.27.1 does not satisfy @babel/helper-plugin-utils@7.29.7
+npm ERR! Invalid: lock file's @babel/helper-remap-async-to-generator@7.27.1 does not satisfy @babel/helper-remap-async-to-generator@7.29.7
+npm ERR! Invalid: lock file's @babel/traverse@7.28.5 does not satisfy @babel/traverse@7.29.7
+npm ERR! Invalid: lock file's @babel/helper-annotate-as-pure@7.27.3 does not satisfy @babel/helper-annotate-as-pure@7.29.7
+npm ERR! Invalid: lock file's @babel/helper-wrap-function@7.28.3 does not satisfy @babel/helper-wrap-function@7.29.7
+npm ERR! Invalid: lock file's @babel/types@7.28.5 does not satisfy @babel/types@7.29.7
+npm ERR! Invalid: lock file's @babel/template@7.27.2 does not satisfy @babel/template@7.29.7
+npm ERR! Invalid: lock file's @babel/helper-module-imports@7.27.1 does not satisfy @babel/helper-module-imports@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-syntax-flow@7.27.1 does not satisfy @babel/plugin-syntax-flow@7.29.7
+npm ERR! Invalid: lock file's @babel/helper-skip-transparent-expression-wrappers@7.27.1 does not satisfy @babel/helper-skip-transparent-expression-wrappers@7.29.7
+npm ERR! Invalid: lock file's @babel/helper-create-regexp-features-plugin@7.28.5 does not satisfy @babel/helper-create-regexp-features-plugin@7.29.7
+npm ERR! Invalid: lock file's @babel/helper-create-class-features-plugin@7.28.5 does not satisfy @babel/helper-create-class-features-plugin@7.29.7
+npm ERR! Invalid: lock file's @babel/helper-member-expression-to-functions@7.28.5 does not satisfy @babel/helper-member-expression-to-functions@7.29.7
+npm ERR! Invalid: lock file's @babel/helper-optimise-call-expression@7.27.1 does not satisfy @babel/helper-optimise-call-expression@7.29.7
+npm ERR! Invalid: lock file's @babel/helper-replace-supers@7.27.1 does not satisfy @babel/helper-replace-supers@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-syntax-jsx@7.27.1 does not satisfy @babel/plugin-syntax-jsx@7.29.7
+npm ERR! Invalid: lock file's babel-plugin-polyfill-corejs2@0.4.14 does not satisfy babel-plugin-polyfill-corejs2@0.4.17
+npm ERR! Invalid: lock file's babel-plugin-polyfill-regenerator@0.6.5 does not satisfy babel-plugin-polyfill-regenerator@0.6.8
+npm ERR! Invalid: lock file's @babel/code-frame@7.27.1 does not satisfy @babel/code-frame@7.29.7
+npm ERR! Invalid: lock file's @babel/parser@7.28.5 does not satisfy @babel/parser@7.29.7
+npm ERR! Invalid: lock file's @babel/helper-validator-identifier@7.28.5 does not satisfy @babel/helper-validator-identifier@7.29.7
+npm ERR! Invalid: lock file's @babel/generator@7.28.5 does not satisfy @babel/generator@7.29.7
+npm ERR! Invalid: lock file's @babel/helper-globals@7.28.0 does not satisfy @babel/helper-globals@7.29.7
+npm ERR! Invalid: lock file's @babel/helper-string-parser@7.27.1 does not satisfy @babel/helper-string-parser@7.29.7
+npm ERR! Missing: @react-native/codegen@0.85.3 from lock file
+npm ERR! Invalid: lock file's @babel/compat-data@7.28.5 does not satisfy @babel/compat-data@7.29.7
+npm ERR! Invalid: lock file's @babel/helper-define-polyfill-provider@0.6.5 does not satisfy @babel/helper-define-polyfill-provider@0.6.8
+npm ERR! Invalid: lock file's @babel/helper-compilation-targets@7.27.2 does not satisfy @babel/helper-compilation-targets@7.29.7
+npm ERR! Invalid: lock file's @babel/helper-validator-option@7.27.1 does not satisfy @babel/helper-validator-option@7.29.7
+npm ERR! Invalid: lock file's core-js-compat@3.47.0 does not satisfy core-js-compat@3.49.0
+npm ERR! Invalid: lock file's browserslist@4.28.0 does not satisfy browserslist@4.28.2
+npm ERR! Invalid: lock file's baseline-browser-mapping@2.8.32 does not satisfy baseline-browser-mapping@2.10.32
+npm ERR! Invalid: lock file's caniuse-lite@1.0.30001757 does not satisfy caniuse-lite@1.0.30001793
+npm ERR! Invalid: lock file's electron-to-chromium@1.5.263 does not satisfy electron-to-chromium@1.5.364
+npm ERR! Invalid: lock file's node-releases@2.0.27 does not satisfy node-releases@2.0.46
+npm ERR! Invalid: lock file's update-browserslist-db@1.1.4 does not satisfy update-browserslist-db@1.2.3
+npm ERR! Invalid: lock file's @expo/require-utils@55.0.4 does not satisfy @expo/require-utils@55.0.5
+npm ERR! Invalid: lock file's minipass@7.1.2 does not satisfy minipass@7.1.3
+npm ERR! Missing: path-scurry@2.0.2 from lock file
+npm ERR! Invalid: lock file's brace-expansion@2.0.2 does not satisfy brace-expansion@5.0.6
+npm ERR! Missing: balanced-match@4.0.4 from lock file
+npm ERR! Missing: lru-cache@11.5.1 from lock file
+npm ERR! Missing: @expo/config-plugins@55.0.10 from lock file
+npm ERR! Missing: @expo/config-types@55.0.5 from lock file
+npm ERR! Missing: @expo/json-file@10.2.0 from lock file
+npm ERR! Missing: glob@13.0.6 from lock file
+npm ERR!
+Missing: semver@7.8.1 from lock file
+npm ERR! Missing: @expo/json-file@10.0.16 from lock file
+npm ERR! Missing: @expo/plist@0.5.4 from lock file
+npm ERR! Missing: minimatch@10.2.5 from lock file
+npm ERR! Missing: minipass@7.1.3 from lock file
+npm ERR! Missing: path-scurry@2.0.2 from lock file
+npm ERR! Missing: brace-expansion@5.0.6 from lock file
+npm ERR! Missing: balanced-match@4.0.4 from lock file
+npm ERR! Missing: lru-cache@11.5.1 from lock file
+npm ERR! Missing: accepts@2.0.0 from lock file
+npm ERR! Missing: hermes-parser@0.35.0 from lock file
+npm ERR! Missing: mime-types@3.0.2 from lock file
+npm ERR! Missing: ws@7.5.11 from lock file
+npm ERR! Missing: negotiator@1.0.0 from lock file
+npm ERR! Missing: hermes-estree@0.35.0 from lock file
+npm ERR! Missing: ob1@0.83.7 from lock file
+npm ERR! Missing: mime-db@1.54.0 from lock file
+npm ERR! Missing: hermes-parser@0.33.3 from lock file
+npm ERR! Missing: hermes-estree@0.33.3 from lock file
+npm ERR! Missing: hermes-parser@0.33.3 from lock file
+npm ERR! Missing: hermes-estree@0.33.3 from lock file
+npm ERR! Missing: hermes-estree@0.33.3 from lock file
+npm ERR! Missing: metro@0.84.4 from lock file
+npm ERR! Missing: metro-cache@0.84.4 from lock file
+npm ERR! Missing: metro-core@0.84.4 from lock file
+npm ERR! Missing: accepts@2.0.0 from lock file
+npm ERR! Missing: hermes-parser@0.35.0 from lock file
+npm ERR! Missing: metro-babel-transformer@0.84.4 from lock file
+npm ERR! Missing: metro-cache-key@0.84.4 from lock file
+npm ERR! Missing: metro-file-map@0.84.4 from lock file
+npm ERR! Missing: metro-resolver@0.84.4 from lock file
+npm ERR! Missing: metro-source-map@0.84.4 from lock file
+npm ERR! Missing: metro-symbolicate@0.84.4 from lock file
+npm ERR! Missing: metro-transform-plugins@0.84.4 from lock file
+npm ERR! Missing: metro-transform-worker@0.84.4 from lock file
+npm ERR! Missing: mime-types@3.0.2 from lock file
+npm ERR! Missing: ws@7.5.11 from lock file
+npm ERR! Missing: negotiator@1.0.0 from lock file
+npm ERR! Missing: hermes-estree@0.35.0 from lock file
+npm ERR! Missing: ob1@0.84.4 from lock file
+npm ERR! Missing: metro-minify-terser@0.84.4 from lock file
+npm ERR! Missing: mime-db@1.54.0 from lock file
+npm ERR! Invalid: lock file's @expo/code-signing-certificates@0.0.5 does not satisfy @expo/code-signing-certificates@0.0.6
+npm ERR! Invalid: lock file's @expo/devcert@1.2.0 does not satisfy @expo/devcert@1.2.1
+npm ERR! Missing: @expo/env@2.1.2 from lock file
+npm ERR! Invalid: lock file's @expo/image-utils@0.8.13 does not satisfy @expo/image-utils@0.8.14
+npm ERR! Missing: @expo/json-file@10.2.0 from lock file
+npm ERR! Invalid: lock file's @expo/osascript@2.3.7 does not satisfy @expo/osascript@2.6.0
+npm ERR! Invalid: lock file's @expo/package-manager@1.9.8 does not satisfy @expo/package-manager@1.12.1
+npm ERR! Missing: @expo/plist@0.5.4 from lock file
+npm ERR! Missing: @expo/prebuild-config@55.0.18 from lock file
+npm ERR! Missing: @expo/router-server@55.0.18 from lock file
+npm ERR! Invalid: lock file's expo-server@1.0.4 does not satisfy expo-server@55.0.11
+npm ERR! Invalid: lock file's @expo/schema-utils@0.1.7 does not satisfy @expo/schema-utils@55.0.4
+npm ERR! Invalid: lock file's @expo/xcpretty@4.3.2 does not satisfy @expo/xcpretty@4.4.4
+npm ERR! Missing: @react-native/dev-middleware@0.83.6 from lock file
+npm ERR! Missing: dnssd-advertise@1.1.4 from lock file
+npm ERR! Missing: fetch-nodeshim@0.4.10 from lock file
+npm ERR! Invalid: lock file's glob@10.5.0 does not satisfy glob@13.0.6
+npm ERR! Invalid: lock file's lan-network@0.1.7 does not satisfy lan-network@0.2.1
+npm ERR! Missing: multitars@1.0.0 from lock file
+npm ERR! Invalid: lock file's node-forge@1.3.3 does not satisfy node-forge@1.4.0
+npm ERR! Invalid: lock file's picomatch@3.0.1 does not satisfy picomatch@4.0.4
+npm ERR! Invalid: lock file's semver@7.7.3 does not satisfy semver@7.8.1
+npm ERR! Invalid: lock file's send@0.19.1 does not satisfy send@0.19.2
+npm ERR! Missing: toqr@0.1.1 from lock file
+npm ERR! Invalid: lock file's @expo/spawn-async@1.7.2 does not satisfy @expo/spawn-async@1.8.0
+npm ERR! Missing: @expo/json-file@10.2.0 from lock file
+npm ERR! Invalid: lock file's semver@7.7.3 does not satisfy semver@7.8.1
+npm ERR! Missing: @expo/config-types@55.0.5 from lock file
+npm ERR! Missing: @expo/json-file@10.0.16 from lock file
+npm ERR! Missing: @expo/dom-webview@55.0.6 from lock file
+npm ERR! Missing: @expo/json-file@10.0.16 from lock file
+npm ERR! Missing: hermes-parser@0.32.1 from lock file
+npm ERR! Invalid: lock file's lightningcss@1.30.2 does not satisfy lightningcss@1.32.0
+npm ERR! Invalid: lock file's postcss@8.4.49 does not satisfy postcss@8.5.15
+npm ERR! Invalid: lock file's lightningcss-android-arm64@1.30.2 does not satisfy lightningcss-android-arm64@1.32.0
+npm ERR! Invalid: lock file's lightningcss-darwin-arm64@1.30.2 does not satisfy lightningcss-darwin-arm64@1.32.0
+npm ERR! Invalid: lock file's lightningcss-darwin-x64@1.30.2 does not satisfy lightningcss-darwin-x64@1.32.0
+npm ERR! Invalid: lock file's lightningcss-freebsd-x64@1.30.2 does not satisfy lightningcss-freebsd-x64@1.32.0
+npm ERR! Invalid: lock file's lightningcss-linux-arm-gnueabihf@1.30.2 does not satisfy lightningcss-linux-arm-gnueabihf@1.32.0
+npm ERR! Invalid: lock file's lightningcss-linux-arm64-gnu@1.30.2 does not satisfy lightningcss-linux-arm64-gnu@1.32.0
+npm ERR! Invalid: lock file's lightningcss-linux-arm64-musl@1.30.2 does not satisfy lightningcss-linux-arm64-musl@1.32.0
+npm ERR! Invalid: lock file's lightningcss-linux-x64-gnu@1.30.2 does not satisfy lightningcss-linux-x64-gnu@1.32.0
+npm ERR! Invalid: lock file's lightningcss-linux-x64-musl@1.30.2 does not satisfy lightningcss-linux-x64-musl@1.32.0
+npm ERR! Invalid: lock file's lightningcss-win32-arm64-msvc@1.30.2 does not satisfy lightningcss-win32-arm64-msvc@1.32.0
+npm ERR! Invalid: lock file's lightningcss-win32-x64-msvc@1.30.2 does not satisfy lightningcss-win32-x64-msvc@1.32.0
+npm ERR! Invalid: lock file's nanoid@3.3.11 does not satisfy nanoid@3.3.12
+npm ERR! Missing: @react-native/debugger-frontend@0.83.6 from lock file
+npm ERR! Missing: @react-native/debugger-shell@0.83.6 from lock file
+npm ERR! Missing: ws@7.5.11 from lock file
+npm ERR! Missing: fb-dotslash@0.5.8 from lock file
+npm ERR! Invalid: lock file's @babel/plugin-proposal-decorators@7.28.0 does not satisfy @babel/plugin-proposal-decorators@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-class-static-block@7.28.3 does not satisfy @babel/plugin-transform-class-static-block@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-export-namespace-from@7.27.1 does not satisfy @babel/plugin-transform-export-namespace-from@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-object-rest-spread@7.28.4 does not satisfy @babel/plugin-transform-object-rest-spread@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-parameters@7.27.7 does not satisfy @babel/plugin-transform-parameters@7.29.7
+npm ERR! Invalid: lock file's @babel/preset-react@7.28.5 does not satisfy @babel/preset-react@7.29.7
+npm ERR! Missing: @react-native/babel-preset@0.83.6 from lock file
+npm ERR! Missing: babel-plugin-syntax-hermes-parser@0.32.1 from lock file
+npm ERR! Invalid: lock file's @babel/plugin-syntax-decorators@7.27.1 does not satisfy @babel/plugin-syntax-decorators@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-react-jsx-development@7.27.1 does not satisfy @babel/plugin-transform-react-jsx-development@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-react-pure-annotations@7.27.1 does not satisfy @babel/plugin-transform-react-pure-annotations@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-computed-properties@7.27.1 does not satisfy @babel/plugin-transform-computed-properties@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-function-name@7.27.1 does not satisfy @babel/plugin-transform-function-name@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-literals@7.27.1 does not satisfy @babel/plugin-transform-literals@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-logical-assignment-operators@7.28.5 does not satisfy @babel/plugin-transform-logical-assignment-operators@
+7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-numeric-separator@7.27.1 does not satisfy @babel/plugin-transform-numeric-separator@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-spread@7.27.1 does not satisfy @babel/plugin-transform-spread@7.29.7
+npm ERR! Invalid: lock file's @babel/plugin-transform-sticky-regex@7.27.1 does not satisfy @babel/plugin-transform-sticky-regex@7.29.7
+npm ERR! Missing: @react-native/babel-plugin-codegen@0.83.6 from lock file
+npm ERR! Missing: babel-plugin-syntax-hermes-parser@0.32.0 from lock file
+npm ERR! Missing: @react-native/codegen@0.83.6 from lock file
+npm ERR! Missing: glob@7.2.3 from lock file
+npm ERR! Missing: hermes-parser@0.32.0 from lock file
+npm ERR! Missing: minimatch@10.2.5 from lock file
+npm ERR! Invalid: lock file's minipass@7.1.2 does not satisfy minipass@7.1.3
+npm ERR! Missing: path-scurry@2.0.2 from lock file
+npm ERR! Missing: hermes-estree@0.32.1 from lock file
+npm ERR! Missing: lru-cache@11.5.1 from lock file
+npm ERR! Missing: @babel/code-frame@7.10.4 from lock file
+npm ERR! Missing: @react-native/normalize-colors@0.83.6 from lock file
+npm ERR! Missing: @babel/code-frame@7.10.4 from lock file
+npm ERR! Missing: @babel/code-frame@7.10.4 from lock file
+npm ERR! Missing: hermes-parser@0.32.0 from lock file
+npm ERR! Missing: hermes-estree@0.32.0 from lock file
+npm ERR! Missing: hermes-estree@0.32.0 from lock file
+npm ERR! Invalid: lock file's brace-expansion@2.0.2 does not satisfy brace-expansion@5.0.6
+npm ERR! Missing: balanced-match@4.0.4 from lock file
+npm ERR! 
+npm ERR! Clean install a project
+npm ERR! 
+npm ERR! Usage:
+npm ERR! npm ci
+npm ERR! 
+npm ERR! Options:
+npm ERR! [--install-strategy <hoisted|nested|shallow|linked>] [--legacy-bundling]
+npm ERR! [--global-style] [--omit <dev|optional|peer> [--omit <dev|optional|peer> ...]]
+npm ERR! [--strict-peer-deps] [--foreground-scripts] [--ignore-scripts] [--no-audit]
+npm ERR! [--no-bin-links] [--no-fund] [--dry-run]
+npm ERR! [-w|--workspace <workspace-name> [-w|--workspace <workspace-name> ...]]
+npm ERR! [-ws|--workspaces] [--include-workspace-root] [--install-links]
+npm ERR! 
+npm ERR! aliases: clean-install, ic, install-clean, isntall-clean
+npm ERR! 
+npm ERR! Run "npm help ci" for more info
+
+npm ERR! A complete log of this run can be found in: /Users/expo/.npm/_logs/2026-05-29T19_59_32_113Z-debug-0.log
