@@ -170,7 +170,7 @@ export default function PremiumScreen() {
   const tierLabel = (id: ProductId): string => {
     const p = products.find((pr) => pr.id === id);
     if (p?.displayPrice) return p.displayPrice;
-    return id === PRODUCT_IDS.monthly ? "$4.99" : "$60";
+    return id === PRODUCT_IDS.monthly ? "$9.99" : "$79.99";
   };
 
   const savingsBadge = computeSavingsBadge(products);
