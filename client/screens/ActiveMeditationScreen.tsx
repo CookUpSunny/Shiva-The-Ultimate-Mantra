@@ -17,7 +17,7 @@ import Animated, {
   FadeIn,
 } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
-import { useAudioPlayer, setAudioModeAsync } from "expo-audio";
+import { useAudioPlayer, useAudioPlayerStatus, setAudioModeAsync } from "expo-audio";
 
 import { ThemedText } from "@/components/ThemedText";
 import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
@@ -25,8 +25,9 @@ import { recordMeditationSession, addMeditationToHistory, getSettings } from "@/
 import { usePremium } from "@/lib/premium";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
-// Mantra audio. Replace client/assets/audio/mantra.m4a with the real chant
-// (keep the same file name, or update this require). It loops for the session.
+// Maha Mrityunjaya Mantra recording. Loops for the whole session, keeps
+// playing in the background and on the lock screen, and stops when the
+// selected session length is reached.
 const MANTRA_AUDIO = require("../assets/audio/mantra.m4a");
 
 const SHIVA_IMAGES = [
@@ -47,9 +48,13 @@ const SHIVA_IMAGES = [
   require("../assets/shiva-bg-15.png"),
 ];
 
-const MANTRA_HINDI = "\u0913\u092E \u0928\u092E\u0903 \u0936\u093F\u0935\u093E\u092F\n\u0936\u093F\u0935 \u0915\u094B \u092A\u094D\u0930\u0923\u093E\u092E, \u091C\u094B \u0938\u092C\u0938\u0947 \u0936\u0941\u092D \u0939\u0948\u0902,\n\u0938\u092D\u0940 \u092A\u093E\u092A\u094B\u0902 \u0914\u0930 \u0926\u0941\u0916\u094B\u0902 \u0915\u093E \u0928\u093E\u0936 \u0915\u0930\u0928\u0947 \u0935\u093E\u0932\u0947\u0964";
+const MANTRA_TITLE = "Maha Mrityunjaya Mantra";
 
-const MANTRA_ENGLISH = "Om Namah Shivaya\nI bow to Lord Shiva, the auspicious one,\nthe source of all that is good,\nthe destroyer of all sins and suffering.";
+const MANTRA_SANSKRIT =
+  "\u0950 \u0924\u094D\u0930\u094D\u092F\u092E\u094D\u092C\u0915\u0902 \u092F\u091C\u093E\u092E\u0939\u0947\n\u0938\u0941\u0917\u0928\u094D\u0927\u093F\u0902 \u092A\u0941\u0937\u094D\u091F\u093F\u0935\u0930\u094D\u0927\u0928\u092E\u094D \u0964\n\u0909\u0930\u094D\u0935\u093E\u0930\u0941\u0915\u092E\u093F\u0935 \u092C\u0928\u094D\u0927\u0928\u093E\u0928\u094D\n\u092E\u0943\u0924\u094D\u092F\u094B\u0930\u094D\u092E\u0941\u0915\u094D\u0937\u0940\u092F \u092E\u093E\u093D\u092E\u0943\u0924\u093E\u0924\u094D \u0965";
+
+const MANTRA_ENGLISH =
+  "Om Tryambakam Yajamahe\nSugandhim Pushtivardhanam\nUrvarukamiva Bandhanan\nMrityor Mukshiya Maamritat\n\nWe worship the three-eyed one, fragrant, who nourishes all beings.\nAs the ripe fruit is freed from the vine,\nmay he free us from death, toward immortality.";
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -122,11 +127,15 @@ export default function ActiveMeditationScreen() {
   }, [pulseScale, ring1Scale, ring2Scale, ring3Scale]);
 
   const mantraPlayer = useAudioPlayer(MANTRA_AUDIO);
+  const playerStatus = useAudioPlayerStatus(mantraPlayer);
+  // Time of our own last play()/pause() call, so status changes we caused are
+  // not mistaken for interruptions or lock-screen controls.
+  const lastAudioCommandRef = useRef(0);
 
   useEffect(() => {
     setAudioModeAsync({
       playsInSilentMode: true,
-      shouldPlayInBackground: false,
+      shouldPlayInBackground: true,
       interruptionMode: "doNotMix",
     }).catch(() => {});
     mantraPlayer.loop = true;
@@ -135,9 +144,28 @@ export default function ActiveMeditationScreen() {
         mantraPlayer.volume = s.audioVolume ?? 0.8;
       })
       .catch(() => {});
+    try {
+      mantraPlayer.setActiveForLockScreen(true, {
+        title: MANTRA_TITLE,
+        artist: "Shiva Meditation",
+      });
+    } catch {
+      // lock screen controls are best-effort
+    }
+    return () => {
+      try {
+        mantraPlayer.clearLockScreenControls();
+        mantraPlayer.pause();
+      } catch {
+        // player already released
+      }
+    };
   }, [mantraPlayer]);
 
+  // Drive the player from session state. Changing the background image does
+  // not touch the player, so playback never restarts mid-session.
   useEffect(() => {
+    lastAudioCommandRef.current = Date.now();
     try {
       if (isPlaying && !showCompleteModal) {
         mantraPlayer.play();
@@ -148,6 +176,18 @@ export default function ActiveMeditationScreen() {
       // player may already be released on unmount
     }
   }, [isPlaying, showCompleteModal, mantraPlayer]);
+
+  // Keep session state in sync when iOS pauses or resumes audio on its own:
+  // a phone call or Siri interruption, headphones unplugged, or the
+  // play/pause button on the lock screen or Control Center.
+  useEffect(() => {
+    if (showCompleteModal) return;
+    if (Date.now() - lastAudioCommandRef.current < 1500) return;
+    if (playerStatus.isBuffering) return;
+    if (playerStatus.playing !== isPlaying) {
+      setIsPlaying(playerStatus.playing);
+    }
+  }, [playerStatus.playing, playerStatus.isBuffering, isPlaying, showCompleteModal]);
 
   useEffect(() => {
     async function loadSacredMode() {
@@ -183,45 +223,64 @@ export default function ActiveMeditationScreen() {
     };
   }, [startPulseAnimations, stopPulseAnimations]);
 
-  useEffect(() => {
-    if (isPlaying) {
-      timerRef.current = setInterval(() => {
-        setElapsedTime(prev => prev + 1);
-        if (duration) {
-          setTimeRemaining(prev => {
-            if (prev <= 1) {
-              handleSessionComplete();
-              return 0;
-            }
-            return prev - 1;
-          });
-        }
-      }, 1000);
-    } else {
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
+  // Wall-clock timer. Elapsed time is measured from timestamps rather than
+  // by counting interval ticks, so it stays correct when iOS throttles or
+  // suspends JavaScript in the background or with the screen locked.
+  const accumulatedMsRef = useRef(0);
+  const segmentStartRef = useRef<number | null>(null);
+  const completedRef = useRef(false);
+  const elapsedRef = useRef(0);
+  const handleSessionCompleteRef = useRef<() => void>(() => {});
+
+  const readElapsedSeconds = useCallback(() => {
+    const running = segmentStartRef.current ? Date.now() - segmentStartRef.current : 0;
+    return Math.floor((accumulatedMsRef.current + running) / 1000);
+  }, []);
+
+  const tick = useCallback(() => {
+    const elapsed = readElapsedSeconds();
+    elapsedRef.current = elapsed;
+    setElapsedTime(elapsed);
+    if (duration) {
+      const remaining = Math.max(0, duration * 60 - elapsed);
+      setTimeRemaining(remaining);
+      if (remaining === 0 && !completedRef.current) {
+        completedRef.current = true;
+        handleSessionCompleteRef.current();
       }
+    }
+  }, [duration, readElapsedSeconds]);
+
+  useEffect(() => {
+    if (isPlaying && !completedRef.current) {
+      if (segmentStartRef.current === null) segmentStartRef.current = Date.now();
+      tick();
+      timerRef.current = setInterval(tick, 500);
+    } else if (segmentStartRef.current !== null) {
+      accumulatedMsRef.current += Date.now() - segmentStartRef.current;
+      segmentStartRef.current = null;
+      tick();
     }
 
     return () => {
       if (timerRef.current) {
         clearInterval(timerRef.current);
+        timerRef.current = null;
       }
     };
-  }, [isPlaying, duration]);
+  }, [isPlaying, tick]);
 
+  // The session keeps running in the background (the mantra keeps playing).
+  // Recalculate as soon as the app is active again.
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (nextAppState) => {
-      if (nextAppState === "background" || nextAppState === "inactive") {
-        setIsPlaying(false);
-      }
+      if (nextAppState === "active") tick();
     });
 
     return () => {
       subscription.remove();
     };
-  }, []);
-
+  }, [tick]);
 
   useEffect(() => {
     let fadeTimer: ReturnType<typeof setTimeout> | null = null;
@@ -242,7 +301,7 @@ export default function ActiveMeditationScreen() {
     setIsPlaying(false);
     stopPulseAnimations();
     
-    const sessionDuration = Math.ceil(elapsedTime / 60);
+    const sessionDuration = Math.ceil(elapsedRef.current / 60);
     if (sessionDuration >= 1) {
       await recordMeditationSession(sessionDuration);
       await addMeditationToHistory({
@@ -254,18 +313,20 @@ export default function ActiveMeditationScreen() {
     }
     
     setShowCompleteModal(true);
-  }, [elapsedTime, stopPulseAnimations]);
+  }, [stopPulseAnimations]);
 
   const handleSessionComplete = useCallback(async () => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     await saveAndShowComplete(true);
   }, [saveAndShowComplete]);
+  handleSessionCompleteRef.current = handleSessionComplete;
 
   const handleClose = useCallback(async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    const completed = duration ? elapsedTime >= duration * 60 : true;
+    const completed = duration ? elapsedRef.current >= duration * 60 : true;
+    completedRef.current = true;
     await saveAndShowComplete(completed);
-  }, [elapsedTime, duration, saveAndShowComplete]);
+  }, [duration, saveAndShowComplete]);
 
   const handleDismissComplete = useCallback(() => {
     setShowCompleteModal(false);
@@ -445,7 +506,7 @@ export default function ActiveMeditationScreen() {
 
       {sacredMode ? null : (
         <Animated.View style={[styles.content, contentAnimatedStyle]}>
-          <ThemedText style={styles.mantraTitle}>Shiva Meditation</ThemedText>
+          <ThemedText style={styles.mantraTitle}>{MANTRA_TITLE}</ThemedText>
 
           <ThemedText style={styles.instructionText}>
             {isPlaying ? "Breathe deeply and focus on the mantra" : "Tap to resume your meditation"}
@@ -524,7 +585,7 @@ export default function ActiveMeditationScreen() {
                   testID="button-hindi-lyrics"
                 >
                   <ThemedText style={[styles.lyricsTabText, lyricsLanguage === "hindi" ? styles.lyricsTabTextActive : null]}>
-                    Hindi Lyrics
+                    Sanskrit
                   </ThemedText>
                 </Pressable>
                 <Pressable
@@ -533,13 +594,13 @@ export default function ActiveMeditationScreen() {
                   testID="button-english-lyrics"
                 >
                   <ThemedText style={[styles.lyricsTabText, lyricsLanguage === "english" ? styles.lyricsTabTextActive : null]}>
-                    English Lyrics
+                    English
                   </ThemedText>
                 </Pressable>
               </View>
 
               <ThemedText style={styles.lyricsText}>
-                {lyricsLanguage === "hindi" ? MANTRA_HINDI : MANTRA_ENGLISH}
+                {lyricsLanguage === "hindi" ? MANTRA_SANSKRIT : MANTRA_ENGLISH}
               </ThemedText>
             </View>
           </BlurView>
