@@ -16,7 +16,10 @@
         "NSPhotoLibraryUsageDescription": "Shiva Meditation needs access to your photo library to save sacred gallery images.",
         "NSPhotoLibraryAddUsageDescription": "Shiva Meditation saves sacred gallery images to your photo library.",
         "ITSAppUsesNonExemptEncryption": false,
-        "NSLocationWhenInUseUsageDescription": "Shiva Meditation uses your location to show how far sacred temples and meditation centers are from you."
+        "NSLocationWhenInUseUsageDescription": "Shiva Meditation uses your location to show how far sacred temples and meditation centers are from you.",
+        "UIBackgroundModes": [
+          "audio"
+        ]
       },
       "buildNumber": "4"
     },
