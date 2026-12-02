@@ -12,7 +12,6 @@ import {
   purchaseUpdatedListener,
   purchaseErrorListener,
   finishTransaction,
-  getReceiptIOS,
   ErrorCode,
 } from "expo-iap";
 import type {
@@ -23,7 +22,6 @@ import type {
 } from "expo-iap";
 import type { PurchaseError } from "expo-iap/build/utils/errorMapping";
 import { Platform } from "react-native";
-import { apiRequest } from "@/lib/query-client";
 
 // ── Product IDs — must match App Store Connect exactly ───────────────────────
 export const PRODUCT_IDS = {
@@ -166,47 +164,34 @@ export async function purchaseSubscription(
   }
 }
 
-// ── Server validation ─────────────────────────────────────────────────────────
-// Sends the transaction identifiers to the backend for record-keeping and validation.
-// TODO (production): Upgrade to full Apple StoreKit 2 JWS verification using
-// @apple/app-store-server-library with your App-Specific Shared Secret.
+// ── On-device validation ──────────────────────────────────────────────────────
+// StoreKit 2 transactions are cryptographically verified on the device by
+// Apple before expo-iap hands them to us, so entitlement is granted locally.
+// This keeps purchases working even when no backend is deployed (the old
+// version POSTed to a Replit server whose URL is not set in EAS builds, so
+// every purchase failed verification and was never finished).
+const OUR_PRODUCT_IDS = Object.values(PRODUCT_IDS) as string[];
+
+function expiryFromPurchase(purchase: Purchase): Date | null {
+  const raw =
+    "expirationDateIOS" in purchase
+      ? (purchase as PurchaseIOS).expirationDateIOS
+      : null;
+  return raw != null ? new Date(raw as number) : null;
+}
+
 export async function validateReceipt(
   purchase: Purchase
 ): Promise<ValidationResult> {
   const productId = purchase.productId ?? "";
-  const transactionId =
-    "transactionId" in purchase ? (purchase as PurchaseIOS).transactionId : "";
-  const originalTransactionId =
-    "originalTransactionIdentifierIOS" in purchase
-      ? (purchase as PurchaseIOS).originalTransactionIdentifierIOS ?? ""
-      : "";
-
-  // iOS: also send the App Store receipt for additional server-side validation
-  let receiptData: string | null = null;
-  if (Platform.OS === "ios") {
-    try {
-      receiptData = await getReceiptIOS();
-    } catch {
-      // receipt unavailable — proceed without it
-    }
-  }
-
-  try {
-    const res = await apiRequest("POST", "/api/iap/validate", {
-      transactionId,
-      originalTransactionId,
-      productId,
-      receiptData,
-    });
-
-    if (!res.ok) {
-      return { isValid: false, expirationDate: "", productId };
-    }
-
-    return (await res.json()) as ValidationResult;
-  } catch {
-    return { isValid: false, expirationDate: "", productId };
-  }
+  const isOurs = OUR_PRODUCT_IDS.includes(productId);
+  const expiry = expiryFromPurchase(purchase);
+  const notExpired = !expiry || expiry.getTime() > Date.now();
+  return {
+    isValid: isOurs && notExpired,
+    expirationDate: expiry ? expiry.toISOString() : "",
+    productId,
+  };
 }
 
 // ── Restore purchases ─────────────────────────────────────────────────────────
@@ -215,32 +200,21 @@ export async function restorePurchases(): Promise<SubscriptionStatus> {
     return { isPremium: false, expirationDate: null, productId: null };
   }
   try {
+    // Syncs with the App Store and finishes any unfinished transactions.
     const purchases = await getAvailablePurchases();
-    const productIdValues = Object.values(PRODUCT_IDS) as string[];
-    const ours = purchases
-      .filter((p) => productIdValues.includes(p.productId ?? ""))
-      .sort((a, b) => (b.transactionDate ?? 0) - (a.transactionDate ?? 0));
-
-    if (ours.length === 0) {
-      return { isPremium: false, expirationDate: null, productId: null };
+    for (const p of purchases) {
+      if (OUR_PRODUCT_IDS.includes(p.productId ?? "")) {
+        try {
+          await finishTransaction({ purchase: p, isConsumable: false });
+        } catch {
+          // already finished
+        }
+      }
     }
-
-    const validated = await validateReceipt(ours[0]);
-
-    if (!validated.isValid) {
-      return { isPremium: false, expirationDate: null, productId: null };
-    }
-
-    return {
-      isPremium: true,
-      expirationDate: validated.expirationDate
-        ? new Date(validated.expirationDate)
-        : null,
-      productId: validated.productId as ProductId,
-    };
   } catch {
-    return { isPremium: false, expirationDate: null, productId: null };
+    // fall through to the active-subscription check
   }
+  return checkSubscriptionStatus();
 }
 
 // ── Active subscription check ─────────────────────────────────────────────────

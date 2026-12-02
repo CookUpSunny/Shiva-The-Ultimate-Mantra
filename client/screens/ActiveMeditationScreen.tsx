@@ -17,12 +17,17 @@ import Animated, {
   FadeIn,
 } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
+import { useAudioPlayer, setAudioModeAsync } from "expo-audio";
 
 import { ThemedText } from "@/components/ThemedText";
 import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
 import { recordMeditationSession, addMeditationToHistory, getSettings } from "@/lib/storage";
 import { usePremium } from "@/lib/premium";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
+
+// Mantra audio. Replace client/assets/audio/mantra.m4a with the real chant
+// (keep the same file name, or update this require). It loops for the session.
+const MANTRA_AUDIO = require("../assets/audio/mantra.m4a");
 
 const SHIVA_IMAGES = [
   require("../assets/shiva-bg-01.png"),
@@ -115,6 +120,34 @@ export default function ActiveMeditationScreen() {
     ring2Scale.value = withTiming(1, { duration: 300 });
     ring3Scale.value = withTiming(1, { duration: 300 });
   }, [pulseScale, ring1Scale, ring2Scale, ring3Scale]);
+
+  const mantraPlayer = useAudioPlayer(MANTRA_AUDIO);
+
+  useEffect(() => {
+    setAudioModeAsync({
+      playsInSilentMode: true,
+      shouldPlayInBackground: false,
+      interruptionMode: "doNotMix",
+    }).catch(() => {});
+    mantraPlayer.loop = true;
+    getSettings()
+      .then((s) => {
+        mantraPlayer.volume = s.audioVolume ?? 0.8;
+      })
+      .catch(() => {});
+  }, [mantraPlayer]);
+
+  useEffect(() => {
+    try {
+      if (isPlaying && !showCompleteModal) {
+        mantraPlayer.play();
+      } else {
+        mantraPlayer.pause();
+      }
+    } catch {
+      // player may already be released on unmount
+    }
+  }, [isPlaying, showCompleteModal, mantraPlayer]);
 
   useEffect(() => {
     async function loadSacredMode() {

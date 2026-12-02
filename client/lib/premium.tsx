@@ -6,6 +6,7 @@ import React, {
   useCallback,
 } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Alert } from "react-native";
 import {
   initializeIAP,
   terminateIAP,
@@ -20,7 +21,7 @@ import {
 
 const PREMIUM_STORAGE_KEY = "@shiva_premium_status";
 
-// Preview override — flip to false before App Store submission
+// Preview override. Must stay false for TestFlight and App Store builds.
 const FORCE_PREMIUM_PREVIEW = false;
 
 export type PremiumTier = "monthly" | "annual" | null;
@@ -144,11 +145,17 @@ export function PremiumProvider({ children }: { children: React.ReactNode }) {
   const purchaseMonthly = useCallback(async (): Promise<boolean> => {
     const result = await purchaseSubscription(PRODUCT_IDS.monthly);
     // Success is handled by the purchaseUpdatedListener registered above
+    if (!result.success && !result.cancelled && result.message) {
+      Alert.alert("Purchase", result.message);
+    }
     return result.success;
   }, []);
 
   const purchaseAnnual = useCallback(async (): Promise<boolean> => {
     const result = await purchaseSubscription(PRODUCT_IDS.annual);
+    if (!result.success && !result.cancelled && result.message) {
+      Alert.alert("Purchase", result.message);
+    }
     return result.success;
   }, []);
 

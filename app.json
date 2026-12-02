@@ -7,18 +7,16 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "shivameditation",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "com.krazi.shivameditation",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "Shiva Meditation needs access to your photo library to save sacred gallery images.",
         "NSPhotoLibraryAddUsageDescription": "Shiva Meditation saves sacred gallery images to your photo library.",
-        "NSUserNotificationsUsageDescription": "Shiva Meditation sends reminders to help you maintain your daily meditation practice.",
-        "UIBackgroundModes": [
-          "audio"
-        ]
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSLocationWhenInUseUsageDescription": "Shiva Meditation uses your location to show how far sacred temples and meditation centers are from you."
       },
       "buildNumber": "4"
     },
@@ -32,8 +30,6 @@
       "package": "com.krazi.shivameditation",
       "permissions": [
         "READ_MEDIA_IMAGES",
-        "WRITE_EXTERNAL_STORAGE",
-        "READ_EXTERNAL_STORAGE",
         "RECEIVE_BOOT_COMPLETED",
         "VIBRATE"
       ]
@@ -72,7 +68,25 @@
           "color": "#D4A843",
           "defaultChannel": "meditation-reminders"
         }
-      ]
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Shiva Meditation uses your location to show how far sacred temples and meditation centers are from you.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "isIosBackgroundLocationEnabled": false,
+          "isAndroidBackgroundLocationEnabled": false
+        }
+      ],
+      "expo-asset"
     ],
     "experiments": {
       "reactCompiler": true
