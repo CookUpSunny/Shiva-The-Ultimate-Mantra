@@ -39,9 +39,11 @@ import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 const { width: SW } = Dimensions.get("window");
 const SHIMMER_WIDTH = SW * 0.55;
 
-// TODO: Replace with your actual hosted privacy policy and terms URLs
-const PRIVACY_POLICY_URL = "https://example.com/privacy";
-const TERMS_URL = "https://example.com/terms";
+const PRIVACY_POLICY_URL =
+  "https://cookupsunny.github.io/Shiva-The-Ultimate-Mantra/privacy.html";
+// Apple standard EULA (accepted by App Review for subscription apps)
+const TERMS_URL =
+  "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/";
 
 const FEATURES = [
   { icon: "image" as const, label: "Sacred Visual Packs" },
@@ -439,7 +441,7 @@ export default function PremiumScreen() {
               onPress={() => Linking.openURL(TERMS_URL)}
               testID="button-terms-of-service"
             >
-              <ThemedText style={styles.legalLink}>Terms of Service</ThemedText>
+              <ThemedText style={styles.legalLink}>Terms of Use (EULA)</ThemedText>
             </Pressable>
           </View>
         </Animated.View>
