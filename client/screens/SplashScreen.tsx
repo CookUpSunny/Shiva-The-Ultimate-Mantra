@@ -351,11 +351,11 @@ const styles = StyleSheet.create({
     left: 0,
   },
   darkOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "#000000",
   },
   shimmerOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(100, 60, 200, 0.18)",
   },
   logoContainer: {

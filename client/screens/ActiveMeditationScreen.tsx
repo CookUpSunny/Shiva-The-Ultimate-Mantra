@@ -698,7 +698,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#000",
   },
   bgImageWrapper: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -1090,7 +1090,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   sacredAuraOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     zIndex: 2,
     pointerEvents: "none",
   },
