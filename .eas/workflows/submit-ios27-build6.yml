@@ -1,0 +1,14 @@
+name: Upload Shiva iOS 27 build 6 to TestFlight
+on:
+  push:
+    branches: [build/ios-27-sdk]
+    paths:
+      - .eas/workflows/submit-ios27-build6.yml
+    if: ${{ github.commit_message == 'Upload Shiva iOS 27 build 6 to TestFlight' }}
+jobs:
+  upload_build_6:
+    name: Upload the signed Shiva build 6 to App Store Connect
+    type: submit
+    params:
+      build_id: 93ab547f-f655-4c80-a344-5019f036e7d8
+      profile: production
