@@ -1,0 +1,52 @@
+name: Shiva iOS 27 compile
+
+on:
+  push:
+    branches: [build/ios-27-sdk]
+    paths:
+      - .github/workflows/shiva-ios27-compile.yml
+
+permissions:
+  contents: read
+
+jobs:
+  release-compile:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      CI: '1'
+      EXPO_NO_TELEMETRY: '1'
+      DEVELOPER_DIR: /Applications/Xcode_27.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22.23.5'
+          package-manager-cache: false
+      - name: Verify Xcode and device SDK
+        shell: bash
+        run: |
+          xcodebuild -version
+          sdk="$(xcrun --sdk iphoneos --show-sdk-version)"
+          printf 'iPhoneOS SDK: %s\n' "$sdk"
+          [[ "$sdk" == 27 || "$sdk" == 27.* ]]
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Generate iOS workspace and install pods
+        run: |
+          ./node_modules/.bin/expo prebuild --platform ios --clean --no-install
+          pod install --project-directory=ios
+      - name: Compile Release for iOS device without signing
+        shell: bash
+        run: |
+          workspace="$(find ios -maxdepth 1 -name '*.xcworkspace' -print -quit)"
+          test -n "$workspace"
+          scheme="$(basename "$workspace" .xcworkspace)"
+          xcodebuild -list -workspace "$workspace"
+          set -o pipefail
+          xcodebuild -workspace "$workspace" -scheme "$scheme" \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/shiva-derived-data" \
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO build
