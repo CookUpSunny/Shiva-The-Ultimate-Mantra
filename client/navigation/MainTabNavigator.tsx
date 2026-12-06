@@ -1,6 +1,7 @@
 import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Feather } from "@expo/vector-icons";
+import { DivineTabBar } from "@/components/divine/DivineTabBar";
 
 import MeditateStackNavigator from "@/navigation/MeditateStackNavigator";
 import ProgressStackNavigator from "@/navigation/ProgressStackNavigator";
@@ -22,21 +23,8 @@ export default function MainTabNavigator() {
   return (
     <Tab.Navigator
       initialRouteName="MeditateTab"
-      screenOptions={{
-        tabBarActiveTintColor: "#FFD580",
-        tabBarInactiveTintColor: "rgba(255,255,255,0.80)",
-        tabBarStyle: {
-          backgroundColor: "rgb(12, 12, 22)",
-          borderTopWidth: 1,
-          borderTopColor: "rgba(255,255,255,0.10)",
-          elevation: 0,
-          paddingBottom: 16,
-          paddingTop: 8,
-          height: 80,
-        },
-        tabBarBackground: undefined,
-        headerShown: false,
-      }}
+      tabBar={(props) => <DivineTabBar {...props} />}
+      screenOptions={{ headerShown: false }}
     >
       <Tab.Screen
         name="ProgressTab"

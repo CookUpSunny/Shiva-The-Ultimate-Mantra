@@ -1,10 +1,10 @@
-name: Shiva iOS 27 compile
+name: Shiva redesign iOS 27 compile
 
 on:
   push:
-    branches: [build/ios-27-sdk]
+    branches: [redesign/shiva-ios27]
     paths:
-      - .github/workflows/shiva-ios27-compile.yml
+      - .github/workflows/shiva-redesign-ios27-compile.yml
 
 permissions:
   contents: read

@@ -1,502 +1,280 @@
-import React, { useState, useCallback } from "react";
-import { View, StyleSheet, Image, Pressable, Dimensions } from "react-native";
+import React, { useCallback, useState } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { LinearGradient } from "expo-linear-gradient";
-import { BlurView } from "expo-blur";
 import { Feather } from "@expo/vector-icons";
-import NativeMaskedView from "@react-native-masked-view/masked-view";
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withSpring,
-  withRepeat,
-  withSequence,
-  withTiming,
-  Easing,
-} from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
+import { LinearGradient } from "expo-linear-gradient";
+import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { ThemedText } from "@/components/ThemedText";
-import { Spacing } from "@/constants/theme";
+import { DivineBackdrop } from "@/components/divine/DivineBackdrop";
+import { Embers } from "@/components/divine/Embers";
+import { GlowButton } from "@/components/divine/GlowButton";
+import { Divine, DivineFonts } from "@/constants/divine";
+import { SESSION_LENGTHS, loopsFor } from "@/lib/mantra";
+import { usePremium } from "@/lib/premium";
+import { useImagery } from "@/lib/imagery";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
-// The package's declaration still references React Native's removed NativeMethods type.
-const MaskedView = NativeMaskedView as unknown as React.ComponentType<
-  React.ComponentProps<typeof View> & { maskElement: React.ReactElement }
->;
-
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
-const RAY_LENGTH = Math.sqrt(SCREEN_WIDTH ** 2 + SCREEN_HEIGHT ** 2) * 1.1;
-
-const RAY_ANGLES = [0, 20, 40, 60, 80, 100, 120, 140, 160];
-
-const TIMER_PRESETS = [
-  { label: "5 min", value: 5 },
-  { label: "10 min", value: 10 },
-  { label: "15 min", value: 15 },
-  { label: "20 min", value: 20 },
-  { label: "60 min", value: 60 },
-];
-
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
 export default function MeditateScreen() {
+  const insets = useSafeAreaInsets();
   const tabBarHeight = useBottomTabBarHeight();
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const [selectedDuration, setSelectedDuration] = useState<number | null>(null);
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { isPremium } = usePremium();
+  const { hero } = useImagery();
+  const [minutes, setMinutes] = useState<number | null>(20);
 
-  const playButtonScale = useSharedValue(1);
-  const raysRotation = useSharedValue(0);
-  const rays2Rotation = useSharedValue(0);
-  const floatY = useSharedValue(0);
-  const swirlRotation = useSharedValue(0);
-  const shimmerX = useSharedValue(-SCREEN_WIDTH);
-  const raysOpacity = useSharedValue(0);
-
-  React.useEffect(() => {
-    // Fade rays in
-    raysOpacity.value = withTiming(1, { duration: 1800 });
-
-    // Slow clockwise spin
-    raysRotation.value = withRepeat(
-      withTiming(360, { duration: 9000, easing: Easing.linear }),
-      -1,
-      false
-    );
-
-    // Slightly faster counter spin for second layer
-    rays2Rotation.value = withRepeat(
-      withTiming(-360, { duration: 6000, easing: Easing.linear }),
-      -1,
-      false
-    );
-
-    floatY.value = withRepeat(
-      withSequence(
-        withTiming(-8, { duration: 3000, easing: Easing.inOut(Easing.ease) }),
-        withTiming(0, { duration: 3000, easing: Easing.inOut(Easing.ease) })
-      ),
-      -1,
-      true
-    );
-
-    swirlRotation.value = withRepeat(
-      withTiming(360, { duration: 2800, easing: Easing.linear }),
-      -1,
-      false
-    );
-
-    const runShimmer = () => {
-      shimmerX.value = -SCREEN_WIDTH;
-      shimmerX.value = withTiming(SCREEN_WIDTH, { duration: 1800, easing: Easing.inOut(Easing.ease) });
-    };
-    runShimmer();
-    const shimmerInterval = setInterval(runShimmer, 3500);
-    return () => clearInterval(shimmerInterval);
-  }, []);
-
-  const handlePlayPress = useCallback(() => {
+  const play = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    navigation.navigate("ActiveMeditation", { duration: selectedDuration });
-  }, [selectedDuration, navigation]);
+    navigation.navigate("ActiveMeditation", { duration: minutes });
+  }, [minutes, navigation]);
 
-  const handlePresetPress = useCallback((value: number) => {
+  const choose = useCallback((m: number | null) => {
     Haptics.selectionAsync();
-    setSelectedDuration(prev => prev === value ? null : value);
+    setMinutes(m);
   }, []);
 
-  const playButtonAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: playButtonScale.value }],
-  }));
-
-  const raysAnimatedStyle = useAnimatedStyle(() => ({
-    opacity: raysOpacity.value,
-    transform: [{ rotate: `${raysRotation.value}deg` }],
-  }));
-
-  const rays2AnimatedStyle = useAnimatedStyle(() => ({
-    opacity: raysOpacity.value * 0.6,
-    transform: [{ rotate: `${rays2Rotation.value}deg` }],
-  }));
-
-  const floatAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: floatY.value }],
-  }));
-
-  const swirlStyle = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${swirlRotation.value}deg` }],
-  }));
-
-  const shimmerStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: shimmerX.value }],
-  }));
-
-  const handlePressIn = () => { playButtonScale.value = withSpring(0.95); };
-  const handlePressOut = () => { playButtonScale.value = withSpring(1); };
+  const helper = minutes
+    ? `Mantra loops ×${loopsFor(minutes)} · ends gently at ${minutes} min`
+    : "Mantra loops until you end the session";
 
   return (
     <View style={styles.container}>
-      <LinearGradient
-        colors={["#050508", "#0A0A14", "#0F0A1E", "#180C28"]}
-        style={StyleSheet.absoluteFill}
-        start={{ x: 0.3, y: 0 }}
-        end={{ x: 0.7, y: 1 }}
-      />
+      <DivineBackdrop image={hero} reach={0.78} />
+      <Embers count={14} />
 
-      {/* Primary spinning ray layer */}
-      <Animated.View style={[styles.raysContainer, raysAnimatedStyle]} pointerEvents="none">
-        {RAY_ANGLES.map((angle) => (
-          <View key={`r1-${angle}`} style={[styles.rayWrapper, { transform: [{ rotate: `${angle}deg` }] }]}>
-            <LinearGradient
-              colors={["transparent", "rgba(140,100,255,0.14)", "rgba(180,140,255,0.28)", "rgba(220,190,255,0.16)", "transparent"]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 0, y: 1 }}
-              style={[styles.ray]}
-            />
-          </View>
-        ))}
-      </Animated.View>
-
-      {/* Counter-spinning second ray layer — offset angles */}
-      <Animated.View style={[styles.raysContainer, rays2AnimatedStyle]} pointerEvents="none">
-        {RAY_ANGLES.map((angle) => (
-          <View key={`r2-${angle}`} style={[styles.rayWrapper, { transform: [{ rotate: `${angle + 10}deg` }] }]}>
-            <LinearGradient
-              colors={["transparent", "rgba(90,70,220,0.10)", "rgba(120,200,255,0.20)", "rgba(90,70,220,0.10)", "transparent"]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 0, y: 1 }}
-              style={[styles.ray]}
-            />
-          </View>
-        ))}
-      </Animated.View>
-
-      {/* Top spacer pushes content to lower portion of screen */}
-      <View style={styles.topSpacer} />
-      <View style={styles.centerColumn}>
-
-        {/* Logo — clean, no local glow rings */}
-        <Animated.View style={[styles.symbolContainer, floatAnimatedStyle]}>
-          <Image
-            source={require("../assets/shiva-symbol.png")}
-            style={styles.shivaSymbol}
-            resizeMode="contain"
-          />
-        </Animated.View>
-
-        <ThemedText style={styles.subtitleText}>
-          Begin your sacred journey
-        </ThemedText>
-
-        {/* Metallic shimmer title */}
-        <View style={styles.metallicTitleWrapper}>
-          {/* Per-letter gold glow — same text, absolutely positioned behind */}
-          <ThemedText style={styles.glowText} pointerEvents="none">Shiva Meditation</ThemedText>
-          <MaskedView
-            style={styles.maskedView}
-            maskElement={
-              <View style={styles.maskContainer}>
-                <ThemedText style={styles.mantraTextMask}>Shiva Meditation</ThemedText>
-              </View>
-            }
-          >
-            <LinearGradient
-              colors={["#8A8A9A", "#FFFFFF", "#D4A843", "#FFFFFF", "#C0C0D8", "#FFE5A0", "#FFFFFF", "#9090AA"]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.mantraGradient}
-            />
-          </MaskedView>
-          <Animated.View style={[styles.shimmerOverlay, shimmerStyle]} pointerEvents="none">
-            <LinearGradient
-              colors={["transparent", "rgba(255,255,255,0.55)", "transparent"]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={StyleSheet.absoluteFill}
-            />
-          </Animated.View>
+      <View style={[styles.topBar, { paddingTop: insets.top + 6 }]}>
+        <View style={styles.brand}>
+          <ThemedText style={styles.brandOm} maxFontSizeMultiplier={1}>
+            ॐ
+          </ThemedText>
+          <ThemedText style={styles.brandText} maxFontSizeMultiplier={1.2}>
+            SHIVA
+          </ThemedText>
         </View>
-
-        {/* Play button */}
-        <AnimatedPressable
-          onPress={handlePlayPress}
-          onPressIn={handlePressIn}
-          onPressOut={handlePressOut}
-          style={[styles.playButton, playButtonAnimatedStyle]}
-          testID="button-play-mantra"
-        >
-          <BlurView intensity={20} tint="dark" style={styles.playButtonBlur}>
-            <View style={styles.playButtonInner}>
-              <LinearGradient
-                colors={["#3A1A88", "#1A3AAA", "#5A20CC"]}
-                style={StyleSheet.absoluteFill}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-              />
-              <Animated.View style={[styles.swirlContainer, swirlStyle]}>
-                <LinearGradient
-                  colors={["transparent", "rgba(160,120,255,0.55)", "rgba(100,180,255,0.45)", "transparent", "rgba(200,160,255,0.3)", "transparent"]}
-                  style={styles.swirlGradient}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                />
-              </Animated.View>
-              <Animated.View style={[styles.swirlContainer2, { transform: [{ rotate: `${swirlRotation.value * 0.6}deg` }] }]}>
-                <LinearGradient
-                  colors={["transparent", "rgba(80,140,255,0.35)", "transparent", "rgba(180,100,255,0.3)", "transparent"]}
-                  style={styles.swirlGradient}
-                  start={{ x: 1, y: 0 }}
-                  end={{ x: 0, y: 1 }}
-                />
-              </Animated.View>
-              <Feather name="play" size={26} color="#FFFFFF" style={styles.playIcon} />
-              <ThemedText style={styles.playButtonText}>Play Mantra</ThemedText>
+        <View style={styles.actions}>
+          {isPremium ? (
+            <View style={styles.proBadge}>
+              <Feather name="award" size={12} color={Divine.gold} />
+              <ThemedText style={styles.proText} maxFontSizeMultiplier={1.2}>
+                PRO
+              </ThemedText>
             </View>
-          </BlurView>
-        </AnimatedPressable>
+          ) : (
+            <Pressable
+              onPress={() => navigation.navigate("Premium")}
+              style={styles.iconBtn}
+              testID="button-premium-badge"
+              accessibilityLabel="Premium"
+            >
+              <Feather name="star" size={16} color={Divine.gold} />
+            </Pressable>
+          )}
+          <Pressable
+            onPress={() => navigation.navigate("Settings")}
+            style={styles.iconBtn}
+            accessibilityLabel="Settings"
+          >
+            <Feather name="settings" size={17} color={Divine.text} />
+          </Pressable>
+        </View>
+      </View>
 
-        <ThemedText style={styles.durationLabel}>
-          {selectedDuration ? `${selectedDuration} minute session` : "Choose duration or play freely"}
+      <View style={{ flex: 1 }} />
+
+      <Animated.View
+        entering={FadeInDown.duration(900).delay(300)}
+        style={[styles.panel, { paddingBottom: tabBarHeight + 18 }]}
+      >
+        <LinearGradient
+          colors={["transparent", "rgba(7,5,13,0.75)", "rgba(7,5,13,0.92)"]}
+          locations={[0, 0.3, 1]}
+          style={styles.panelShade}
+          pointerEvents="none"
+        />
+        <ThemedText style={styles.eyebrow}>TODAY&apos;S MANTRA</ThemedText>
+        <ThemedText style={styles.title} numberOfLines={1} adjustsFontSizeToFit>
+          Maha Mrityunjaya
+        </ThemedText>
+        <ThemedText
+          style={styles.sanskrit}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+        >
+          ॐ त्र्यम्बकं यजामहे
         </ThemedText>
 
-        {/* Preset chips */}
-        <View style={styles.presetsContainer}>
-          {TIMER_PRESETS.map((preset, index) => {
-            const isSelected = selectedDuration === preset.value;
-            const diagonalOffset = (index - 2) * 12;
+        <GlowButton
+          label="PLAY MANTRA"
+          onPress={play}
+          style={styles.play}
+          testID="button-play-mantra"
+        />
+
+        <View style={styles.lengthHeader}>
+          <ThemedText style={styles.lengthLabel}>SESSION LENGTH</ThemedText>
+          <ThemedText style={styles.lengthUnit}>minutes</ThemedText>
+        </View>
+        <View style={styles.chips}>
+          {SESSION_LENGTHS.map((s) => {
+            const on = s.minutes === minutes;
             return (
-              <View key={preset.value} style={[styles.presetRow, { marginLeft: diagonalOffset > 0 ? diagonalOffset : 0, marginRight: diagonalOffset < 0 ? -diagonalOffset : 0 }]}>
-                <Pressable
-                  onPress={() => handlePresetPress(preset.value)}
-                  style={styles.presetChipWrapper}
-                  testID={`button-duration-${preset.value}`}
+              <Pressable
+                key={s.label}
+                onPress={() => choose(s.minutes)}
+                style={[styles.chip, on && styles.chipOn]}
+                testID={
+                  s.minutes
+                    ? `button-duration-${s.minutes}`
+                    : "button-duration-free"
+                }
+                accessibilityLabel={
+                  s.minutes ? `${s.minutes} minutes` : "No limit"
+                }
+                accessibilityState={{ selected: on }}
+              >
+                <ThemedText
+                  style={[styles.chipText, on && styles.chipTextOn]}
+                  maxFontSizeMultiplier={1.3}
                 >
-                  <BlurView
-                    intensity={isSelected ? 50 : 30}
-                    tint="light"
-                    style={[styles.presetChipBlur, isSelected ? styles.presetChipSelected : null]}
-                  >
-                    <View style={[styles.presetChipInner, isSelected ? styles.presetChipInnerSelected : null]}>
-                      <ThemedText style={[styles.presetText, isSelected ? styles.presetTextSelected : null]}>
-                        {preset.label}
-                      </ThemedText>
-                    </View>
-                  </BlurView>
-                </Pressable>
-              </View>
+                  {s.label}
+                </ThemedText>
+              </Pressable>
             );
           })}
         </View>
-
-      </View>
-      <View style={{ height: tabBarHeight + Spacing.xl }} />
+        <View style={styles.helperRow}>
+          <Feather name="repeat" size={12} color={Divine.textFaint} />
+          <ThemedText style={styles.helper}>{helper}</ThemedText>
+        </View>
+      </Animated.View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#050508",
-  },
-  raysContainer: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  rayWrapper: {
-    position: "absolute",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  ray: {
-    width: 28,
-    height: RAY_LENGTH,
-  },
-  topSpacer: {
-    flex: 1,
-  },
-  centerColumn: {
-    alignItems: "center",
-    paddingHorizontal: Spacing.lg,
-    gap: Spacing.md,
-  },
-  symbolContainer: {
-    width: 130,
-    height: 130,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: Spacing.xs,
-  },
-  shivaSymbol: {
-    width: 130,
-    height: 130,
-    borderRadius: 65,
-  },
-  subtitleText: {
-    fontSize: 13,
-    color: "rgba(255,255,255,0.45)",
-    textAlign: "center",
-    fontStyle: "italic",
-    letterSpacing: 0.5,
-  },
-  metallicTitleWrapper: {
-    alignItems: "center",
-    position: "relative",
-    height: 50,
-    justifyContent: "center",
-  },
-  maskedView: {
-    height: 50,
-    width: SCREEN_WIDTH - Spacing.lg * 2,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  maskContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "transparent",
-  },
-  mantraTextMask: {
-    fontSize: 29,
-    lineHeight: 40,
-    fontWeight: "800",
-    textAlign: "center",
-    letterSpacing: 2,
-    color: "#FFFFFF",
-  },
-  mantraGradient: {
-    width: SCREEN_WIDTH - Spacing.lg * 2,
-    height: 50,
-  },
-  shimmerOverlay: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    width: 80,
-  },
-  glowText: {
-    position: "absolute",
-    fontSize: 29,
-    lineHeight: 40,
-    fontWeight: "800",
-    letterSpacing: 2,
-    textAlign: "center",
-    color: "rgba(255, 215, 0, 0.75)",
-    textShadowColor: "#FFD700",
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 20,
-  },
-  playButton: {
-    borderRadius: 36,
-    overflow: "hidden",
-    borderWidth: 1.5,
-    borderColor: "rgba(180, 140, 255, 0.5)",
-    shadowColor: "#7B5FFF",
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.75,
-    shadowRadius: 26,
-    elevation: 14,
-  },
-  playButtonBlur: {
-    borderRadius: 36,
-    overflow: "hidden",
-  },
-  playButtonInner: {
+  container: { flex: 1, backgroundColor: Divine.night },
+  topBar: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 20,
+  },
+  brand: { flexDirection: "row", alignItems: "center", gap: 8 },
+  brandOm: {
+    fontSize: 22,
+    color: Divine.gold,
+    textShadowColor: "rgba(255,170,60,0.8)",
+    textShadowRadius: 10,
+    textShadowOffset: { width: 0, height: 0 },
+  },
+  brandText: {
+    fontFamily: DivineFonts.display,
+    fontSize: 15,
+    letterSpacing: 6,
+    color: Divine.text,
+  },
+  actions: { flexDirection: "row", alignItems: "center", gap: 10 },
+  iconBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
     justifyContent: "center",
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing["3xl"],
-    overflow: "hidden",
-    position: "relative",
-  },
-  swirlContainer: {
-    position: "absolute",
-    width: 300,
-    height: 300,
-    top: -100,
-    left: -80,
-  },
-  swirlContainer2: {
-    position: "absolute",
-    width: 300,
-    height: 300,
-    top: -100,
-    left: -80,
-  },
-  swirlGradient: {
-    width: 300,
-    height: 300,
-  },
-  playIcon: {
-    marginRight: Spacing.sm,
-    marginLeft: -4,
-    zIndex: 2,
-  },
-  playButtonText: {
-    fontSize: 17,
-    fontWeight: "700",
-    color: "#FFFFFF",
-    letterSpacing: 0.5,
-    zIndex: 2,
-  },
-  durationLabel: {
-    fontSize: 12,
-    color: "rgba(255,255,255,0.48)",
-  },
-  presetsContainer: {
-    width: "100%",
-    alignItems: "center",
-    gap: Spacing.xs,
-  },
-  presetRow: {
-    width: "100%",
-    alignItems: "center",
-  },
-  presetChipWrapper: {
-    borderRadius: 24,
-    overflow: "hidden",
+    backgroundColor: "rgba(7,5,13,0.45)",
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.38)",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    elevation: 3,
+    borderColor: Divine.hairline,
   },
-  presetChipBlur: {
-    borderRadius: 24,
+  proBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 10,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: "rgba(7,5,13,0.45)",
+    borderWidth: 1,
+    borderColor: Divine.hairline,
   },
-  presetChipSelected: {
-    borderWidth: 0,
-  },
-  presetChipInner: {
-    paddingVertical: 6,
-    paddingHorizontal: Spacing.xl,
-    backgroundColor: "rgba(255, 255, 255, 0.18)",
-    borderRadius: 24,
-  },
-  presetChipInnerSelected: {
-    backgroundColor: "rgba(123, 95, 255, 0.28)",
-  },
-  presetText: {
-    fontSize: 13,
-    color: "rgba(255,255,255,0.70)",
-    fontWeight: "500",
-    textAlign: "center",
-  },
-  presetTextSelected: {
-    color: "#C4B0FF",
+  proText: {
+    fontSize: 11,
     fontWeight: "700",
+    color: Divine.gold,
+    letterSpacing: 1,
   },
+  panel: { paddingHorizontal: 24, alignItems: "center" },
+  panelShade: { position: "absolute", left: 0, right: 0, top: -70, bottom: 0 },
+  eyebrow: {
+    fontFamily: DivineFonts.bodyBold,
+    fontSize: 11,
+    letterSpacing: 4,
+    color: Divine.gold,
+  },
+  title: {
+    fontFamily: DivineFonts.display,
+    fontSize: 32,
+    color: Divine.text,
+    marginTop: 6,
+    textAlign: "center",
+    textShadowColor: "rgba(255,170,60,0.55)",
+    textShadowRadius: 18,
+    textShadowOffset: { width: 0, height: 0 },
+  },
+  sanskrit: {
+    fontSize: 16,
+    color: Divine.textSoft,
+    marginTop: 2,
+    letterSpacing: 1,
+  },
+  play: { alignSelf: "stretch", marginTop: 22, marginBottom: 22 },
+  lengthHeader: {
+    flexDirection: "row",
+    alignSelf: "stretch",
+    justifyContent: "space-between",
+    alignItems: "baseline",
+  },
+  lengthLabel: {
+    fontFamily: DivineFonts.bodyBold,
+    fontSize: 11,
+    letterSpacing: 3,
+    color: Divine.textSoft,
+  },
+  lengthUnit: { fontSize: 12, color: Divine.textFaint },
+  chips: { flexDirection: "row", gap: 6, alignSelf: "stretch", marginTop: 10 },
+  chip: {
+    flex: 1,
+    height: 46,
+    borderRadius: 23,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: Divine.glass,
+    borderWidth: 1,
+    borderColor: "rgba(255,236,200,0.16)",
+  },
+  chipOn: {
+    backgroundColor: "rgba(242,194,107,0.2)",
+    borderColor: Divine.gold,
+    shadowColor: Divine.ember,
+    shadowOpacity: 0.8,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 0 },
+  },
+  chipText: {
+    fontFamily: DivineFonts.bodyBold,
+    fontSize: 16,
+    color: Divine.textSoft,
+  },
+  chipTextOn: { color: Divine.goldBright },
+  helperRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginTop: 12,
+    alignSelf: "stretch",
+  },
+  helper: { fontSize: 12.5, color: Divine.textFaint, flexShrink: 1 },
 });

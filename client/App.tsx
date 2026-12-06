@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { StyleSheet } from "react-native";
-import { NavigationContainer } from "@react-navigation/native";
+import { NavigationContainer, DefaultTheme } from "@react-navigation/native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { PremiumProvider } from "@/lib/premium";
+import { ImageryProvider } from "@/lib/imagery";
 import { ThemeProvider, useTheme } from "@/lib/theme-context";
 import {
   useFonts,
@@ -27,11 +28,16 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/lib/query-client";
 
 import RootStackNavigator from "@/navigation/RootStackNavigator";
-import SplashScreenComponent from "@/screens/SplashScreen";
+import { SacredDoors } from "@/components/divine/SacredDoors";
+import { DivineArt } from "@/constants/divine";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { AppColors } from "@/constants/theme";
 
 SplashScreen.preventAutoHideAsync();
+
+const NavTheme = {
+  ...DefaultTheme,
+  colors: { ...DefaultTheme.colors, background: "#07050D" },
+};
 
 function AppInner() {
   const { isDark } = useTheme();
@@ -75,21 +81,25 @@ export default function App() {
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
           <PremiumProvider>
-            <SafeAreaProvider>
-              <GestureHandlerRootView style={styles.root}>
-                <KeyboardProvider>
-                  {showSplash ? (
-                    <SplashScreenComponent
-                      onAnimationComplete={handleSplashComplete}
-                    />
-                  ) : (
-                    <NavigationContainer>
+            <ImageryProvider>
+              <SafeAreaProvider>
+                <GestureHandlerRootView style={styles.root}>
+                  <KeyboardProvider>
+                    {/* The app renders behind the temple doors, so opening
+                      them reveals the main menu itself. */}
+                    <NavigationContainer theme={NavTheme}>
                       <AppInner />
                     </NavigationContainer>
-                  )}
-                </KeyboardProvider>
-              </GestureHandlerRootView>
-            </SafeAreaProvider>
+                    {showSplash ? (
+                      <SacredDoors
+                        onOpened={handleSplashComplete}
+                        art={DivineArt.door}
+                      />
+                    ) : null}
+                  </KeyboardProvider>
+                </GestureHandlerRootView>
+              </SafeAreaProvider>
+            </ImageryProvider>
           </PremiumProvider>
         </ThemeProvider>
       </QueryClientProvider>
@@ -100,6 +110,6 @@ export default function App() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: AppColors.background,
+    backgroundColor: "#07050D",
   },
 });

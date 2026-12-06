@@ -16,6 +16,7 @@ import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
 import { getSettings, saveSettings, AppSettings } from "@/lib/storage";
 import { usePremium } from "@/lib/premium";
 import { useTheme } from "@/lib/theme-context";
+import { useImagery } from "@/lib/imagery";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 export default function SettingsScreen() {
@@ -24,6 +25,7 @@ export default function SettingsScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { isPremium } = usePremium();
   const { isDark, colors, toggleTheme } = useTheme();
+  const imagery = useImagery();
 
   const [settings, setSettings] = useState<AppSettings>({
     dailyReminderEnabled: false,
@@ -168,6 +170,45 @@ export default function SettingsScreen() {
               ios_backgroundColor="rgba(123,95,255,0.2)"
               testID="toggle-dark-mode"
             />
+          </View>
+        </View>
+
+        {/* Imagery */}
+        <View style={styles.section}>
+          <ThemedText style={[styles.sectionTitle, sectionTitleColor]}>Imagery</ThemedText>
+          <View style={[styles.settingRow, { backgroundColor: colors.surface, flexDirection: "column", alignItems: "stretch", gap: Spacing.md }]}>
+            <View style={styles.settingInfo}>
+              <View style={[styles.settingIconContainer, { backgroundColor: "rgba(242,194,107,0.15)" }]}>
+                <Feather name="image" size={20} color={AppColors.gold} />
+              </View>
+              <View style={styles.settingText}>
+                <ThemedText style={[styles.settingLabel, labelColor]}>Shiva imagery</ThemedText>
+                <ThemedText style={[styles.settingDescription, descColor]}>
+                  Classic art, or Shiva as people of today
+                </ThemedText>
+              </View>
+            </View>
+            <View style={styles.segment}>
+              {(["classic", "modern"] as const).map((opt) => {
+                const on = imagery.style === opt;
+                return (
+                  <Pressable
+                    key={opt}
+                    onPress={() => {
+                      Haptics.selectionAsync();
+                      imagery.setStyle(opt);
+                    }}
+                    style={[styles.segmentItem, on && styles.segmentItemOn]}
+                    testID={`button-imagery-${opt}`}
+                    accessibilityState={{ selected: on }}
+                  >
+                    <ThemedText style={[styles.segmentText, on ? styles.segmentTextOn : descColor]}>
+                      {opt === "classic" ? "Classic" : "Modern day"}
+                    </ThemedText>
+                  </Pressable>
+                );
+              })}
+            </View>
           </View>
         </View>
 
@@ -332,6 +373,17 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
+  segment: {
+    flexDirection: "row",
+    padding: 4,
+    borderRadius: 14,
+    backgroundColor: "rgba(127,127,127,0.12)",
+    gap: 4,
+  },
+  segmentItem: { flex: 1, height: 40, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  segmentItemOn: { backgroundColor: AppColors.gold },
+  segmentText: { fontSize: 14, fontWeight: "600" },
+  segmentTextOn: { color: "#2A1606" },
   container: {
     flex: 1,
   },
