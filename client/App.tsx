@@ -7,6 +7,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { PremiumProvider } from "@/lib/premium";
+import { ImageryProvider } from "@/lib/imagery";
 import { ThemeProvider, useTheme } from "@/lib/theme-context";
 import {
   useFonts,
@@ -28,6 +29,7 @@ import { queryClient } from "@/lib/query-client";
 
 import RootStackNavigator from "@/navigation/RootStackNavigator";
 import { SacredDoors } from "@/components/divine/SacredDoors";
+import { DivineArt } from "@/constants/divine";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 SplashScreen.preventAutoHideAsync();
@@ -79,20 +81,25 @@ export default function App() {
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
           <PremiumProvider>
-            <SafeAreaProvider>
-              <GestureHandlerRootView style={styles.root}>
-                <KeyboardProvider>
-                  {/* The app renders behind the temple doors, so opening
+            <ImageryProvider>
+              <SafeAreaProvider>
+                <GestureHandlerRootView style={styles.root}>
+                  <KeyboardProvider>
+                    {/* The app renders behind the temple doors, so opening
                       them reveals the main menu itself. */}
-                  <NavigationContainer theme={NavTheme}>
-                    <AppInner />
-                  </NavigationContainer>
-                  {showSplash ? (
-                    <SacredDoors onOpened={handleSplashComplete} />
-                  ) : null}
-                </KeyboardProvider>
-              </GestureHandlerRootView>
-            </SafeAreaProvider>
+                    <NavigationContainer theme={NavTheme}>
+                      <AppInner />
+                    </NavigationContainer>
+                    {showSplash ? (
+                      <SacredDoors
+                        onOpened={handleSplashComplete}
+                        art={DivineArt.door}
+                      />
+                    ) : null}
+                  </KeyboardProvider>
+                </GestureHandlerRootView>
+              </SafeAreaProvider>
+            </ImageryProvider>
           </PremiumProvider>
         </ThemeProvider>
       </QueryClientProvider>

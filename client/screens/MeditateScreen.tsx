@@ -13,9 +13,10 @@ import { ThemedText } from "@/components/ThemedText";
 import { DivineBackdrop } from "@/components/divine/DivineBackdrop";
 import { Embers } from "@/components/divine/Embers";
 import { GlowButton } from "@/components/divine/GlowButton";
-import { Divine, DivineArt, DivineFonts } from "@/constants/divine";
+import { Divine, DivineFonts } from "@/constants/divine";
 import { SESSION_LENGTHS, loopsFor } from "@/lib/mantra";
 import { usePremium } from "@/lib/premium";
+import { useImagery } from "@/lib/imagery";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 export default function MeditateScreen() {
@@ -24,6 +25,7 @@ export default function MeditateScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { isPremium } = usePremium();
+  const { hero } = useImagery();
   const [minutes, setMinutes] = useState<number | null>(20);
 
   const play = useCallback(() => {
@@ -42,7 +44,7 @@ export default function MeditateScreen() {
 
   return (
     <View style={styles.container}>
-      <DivineBackdrop image={DivineArt.hero} reach={0.78} />
+      <DivineBackdrop image={hero} reach={0.78} />
       <Embers count={14} />
 
       <View style={[styles.topBar, { paddingTop: insets.top + 6 }]}>

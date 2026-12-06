@@ -27,6 +27,7 @@ export const DivineFonts = {
 // Swap these for Mazi's art when it arrives: every screen reads from here.
 // aspect = height / width of the image file, so it can be fitted without crops.
 export const DivineArt = {
+  door: { source: require("../assets/art/door-blue-orange.jpg"), aspect: 1456 / 816 },
   hero: {
     source: require("../assets/shiva-cosmic-splash.png"),
     aspect: 1448 / 1086,

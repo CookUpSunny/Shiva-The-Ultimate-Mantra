@@ -23,6 +23,7 @@ import { ThemedText } from "@/components/ThemedText";
 import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
 import { recordMeditationSession, addMeditationToHistory, getSettings } from "@/lib/storage";
 import { usePremium } from "@/lib/premium";
+import { useImagery } from "@/lib/imagery";
 import { DivineBackdrop } from "@/components/divine/DivineBackdrop";
 import { EdgeGlow } from "@/components/divine/EdgeGlow";
 import { LightTrail } from "@/components/divine/LightTrail";
@@ -33,23 +34,7 @@ import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 // selected session length is reached.
 const MANTRA_AUDIO = require("../assets/audio/mantra.m4a");
 
-const SHIVA_IMAGES = [
-  require("../assets/shiva-bg-01.png"),
-  require("../assets/shiva-bg-02.png"),
-  require("../assets/shiva-bg-03.png"),
-  require("../assets/shiva-bg-04.png"),
-  require("../assets/shiva-bg-05.png"),
-  require("../assets/shiva-bg-06.png"),
-  require("../assets/shiva-bg-07.png"),
-  require("../assets/shiva-bg-08.png"),
-  require("../assets/shiva-bg-09.png"),
-  require("../assets/shiva-bg-10.png"),
-  require("../assets/shiva-bg-11.png"),
-  require("../assets/shiva-bg-12.png"),
-  require("../assets/shiva-bg-13.png"),
-  require("../assets/shiva-bg-14.png"),
-  require("../assets/shiva-bg-15.png"),
-];
+// Session backgrounds come from the chosen imagery style (lib/imagery).
 
 const MANTRA_TITLE = "Maha Mrityunjaya Mantra";
 
@@ -77,8 +62,9 @@ export default function ActiveMeditationScreen() {
   const [showCompleteModal, setShowCompleteModal] = useState(false);
   const [lyricsLanguage, setLyricsLanguage] = useState<"hindi" | "english">("hindi");
   const [sacredMode, setSacredMode] = useState(false);
-  const [bgImageIndex, setBgImageIndex] = useState(() => Math.floor(Math.random() * SHIVA_IMAGES.length));
-  const bgImage = SHIVA_IMAGES[bgImageIndex];
+  const [bgImageIndex, setBgImageIndex] = useState(() => Math.floor(Math.random() * 1000));
+  const { session: sessionImages } = useImagery();
+  const bgImage = sessionImages[bgImageIndex % sessionImages.length];
 
   const { isPremium } = usePremium();
 
@@ -355,7 +341,7 @@ export default function ActiveMeditationScreen() {
       return;
     }
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setBgImageIndex(prev => (prev + 1) % SHIVA_IMAGES.length);
+    setBgImageIndex((prev) => prev + 1);
   }, [isPremium, navigation]);
 
   const togglePlayPause = useCallback(() => {
@@ -425,7 +411,7 @@ export default function ActiveMeditationScreen() {
     <View style={styles.container}>
       <View style={styles.bgImageWrapper}>
         <DivineBackdrop
-          image={{ source: bgImage, aspect: [1, 2, 3].includes(bgImageIndex) ? 1448 / 1086 : 1.5 }}
+          image={bgImage}
           reach={0.8}
           dim={0.22}
         />

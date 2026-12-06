@@ -1,11 +1,10 @@
-import React, { useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import {
   Image,
   Pressable,
   StyleSheet,
   View,
   useWindowDimensions,
-  type ImageSourcePropType,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
@@ -20,17 +19,48 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { ThemedText } from "@/components/ThemedText";
-import { Divine, DivineFonts } from "@/constants/divine";
+import { Divine, DivineFonts, type DivineImage } from "@/constants/divine";
+import { DoorLightGPU } from "@/components/divine/DoorLightGPU";
 
 interface SacredDoorsProps {
   onOpened: () => void;
-  /** Optional artwork for each door leaf; the carved doors are drawn in code until then. */
-  leftArt?: ImageSourcePropType;
-  rightArt?: ImageSourcePropType;
+  /** Door artwork with the seam at its horizontal centre; split into two leaves. Drawn in code when absent. */
+  art?: DivineImage;
 }
 
 const GOLD = "rgba(242, 194, 107, 0.85)";
 const GOLD_DIM = "rgba(242, 194, 107, 0.35)";
+
+/** One half of the door artwork, cover-fitted to the screen and split at the seam. */
+function ArtHalf({
+  side,
+  half,
+  height,
+  art,
+}: {
+  side: "left" | "right";
+  half: number;
+  height: number;
+  art: DivineImage;
+}) {
+  const screenW = half * 2;
+  const imgW = Math.max(screenW, height / art.aspect);
+  const imgH = imgW * art.aspect;
+  const left = (screenW - imgW) / 2 - (side === "right" ? half : 0);
+  return (
+    <Image
+      source={art.source}
+      resizeMode="cover"
+      style={{
+        position: "absolute",
+        left,
+        top: (height - imgH) / 2,
+        width: imgW,
+        height: imgH,
+      }}
+    />
+  );
+}
 
 /** One carved leaf of the temple door. `side` decides which half of the centre emblem it carries. */
 function DoorLeaf({
@@ -42,7 +72,7 @@ function DoorLeaf({
   side: "left" | "right";
   width: number;
   height: number;
-  art?: ImageSourcePropType;
+  art?: DivineImage;
 }) {
   const inner = side === "left" ? { right: 0 } : { left: 0 };
   const emblem = Math.min(width * 1.25, 230);
@@ -51,11 +81,7 @@ function DoorLeaf({
   return (
     <View style={{ width, height, overflow: "hidden" }}>
       {art ? (
-        <Image
-          source={art}
-          resizeMode="cover"
-          style={StyleSheet.absoluteFill}
-        />
+        <ArtHalf side={side} half={width} height={height} art={art} />
       ) : (
         <>
           <LinearGradient
@@ -116,26 +142,30 @@ function DoorLeaf({
         </>
       )}
       {/* half of the Om emblem, split by the seam */}
-      <View
-        style={[
-          styles.emblem,
-          {
-            width: emblem,
-            height: emblem,
-            borderRadius: emblem / 2,
-            top: height * 0.36 - emblem / 2,
-            [side === "left" ? "right" : "left"]: -emblem / 2,
-          },
-        ]}
-      >
-        <View style={[styles.emblemInner, { borderRadius: emblem / 2 - 10 }]} />
-        <ThemedText
-          style={[styles.om, { fontSize: emblem * 0.5 }]}
-          maxFontSizeMultiplier={1}
+      {art ? null : (
+        <View
+          style={[
+            styles.emblem,
+            {
+              width: emblem,
+              height: emblem,
+              borderRadius: emblem / 2,
+              top: height * 0.36 - emblem / 2,
+              [side === "left" ? "right" : "left"]: -emblem / 2,
+            },
+          ]}
         >
-          ॐ
-        </ThemedText>
-      </View>
+          <View
+            style={[styles.emblemInner, { borderRadius: emblem / 2 - 10 }]}
+          />
+          <ThemedText
+            style={[styles.om, { fontSize: emblem * 0.5 }]}
+            maxFontSizeMultiplier={1}
+          >
+            ॐ
+          </ThemedText>
+        </View>
+      )}
       {/* edge shading toward the seam */}
       <LinearGradient
         colors={
@@ -155,10 +185,15 @@ function DoorLeaf({
  * The opening: carved temple doors with light leaking through the seam,
  * which swing open onto the main menu waiting behind them. Tap to skip.
  */
-export function SacredDoors({ onOpened, leftArt, rightArt }: SacredDoorsProps) {
+export function SacredDoors({ onOpened, art }: SacredDoorsProps) {
   const { width, height } = useWindowDimensions();
   const half = width / 2;
   const done = useRef(false);
+  // The TypeGPU light draws its own seam; hide the simple fallback once it runs.
+  const fallback = useSharedValue(1);
+  const onGpuReady = useCallback(() => {
+    fallback.value = withTiming(0, { duration: 300 });
+  }, [fallback]);
 
   const enter = useSharedValue(0);
   const seam = useSharedValue(0);
@@ -256,7 +291,7 @@ export function SacredDoors({ onOpened, leftArt, rightArt }: SacredDoorsProps) {
     ],
   }));
   const seamStyle = useAnimatedStyle(() => ({
-    opacity: seam.value * (1 - open.value),
+    opacity: seam.value * (1 - open.value) * fallback.value,
     transform: [{ scaleX: 0.4 + seam.value * 1.2 + open.value * 6 }],
   }));
   const flashStyle = useAnimatedStyle(() => ({ opacity: flash.value * 0.5 }));
@@ -288,7 +323,7 @@ export function SacredDoors({ onOpened, leftArt, rightArt }: SacredDoorsProps) {
             leftStyle,
           ]}
         >
-          <DoorLeaf side="left" width={half} height={height} art={leftArt} />
+          <DoorLeaf side="left" width={half} height={height} art={art} />
         </Animated.View>
         <Animated.View
           style={[
@@ -298,7 +333,7 @@ export function SacredDoors({ onOpened, leftArt, rightArt }: SacredDoorsProps) {
             rightStyle,
           ]}
         >
-          <DoorLeaf side="right" width={half} height={height} art={rightArt} />
+          <DoorLeaf side="right" width={half} height={height} art={art} />
         </Animated.View>
 
         {/* light leaking through the seam */}
@@ -316,6 +351,18 @@ export function SacredDoors({ onOpened, leftArt, rightArt }: SacredDoorsProps) {
             ]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
+            style={StyleSheet.absoluteFill}
+          />
+        </Animated.View>
+
+        <DoorLightGPU seam={seam} open={open} onReady={onGpuReady} />
+
+        <Animated.View
+          style={[styles.titleShade, { height: height * 0.4 }, titleStyle]}
+          pointerEvents="none"
+        >
+          <LinearGradient
+            colors={["transparent", "rgba(7,5,13,0.85)"]}
             style={StyleSheet.absoluteFill}
           />
         </Animated.View>
@@ -434,6 +481,7 @@ const styles = StyleSheet.create({
   },
   seamShade: { position: "absolute", top: 0, bottom: 0, width: 40 },
   seam: { position: "absolute", top: 0, width: 60 },
+  titleShade: { position: "absolute", left: 0, right: 0, bottom: 0 },
   titleWrap: {
     position: "absolute",
     left: 24,

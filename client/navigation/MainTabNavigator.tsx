@@ -1,8 +1,7 @@
 import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Feather } from "@expo/vector-icons";
-import { Platform, StyleSheet } from "react-native";
-import { BlurView } from "expo-blur";
+import { DivineTabBar } from "@/components/divine/DivineTabBar";
 
 import MeditateStackNavigator from "@/navigation/MeditateStackNavigator";
 import ProgressStackNavigator from "@/navigation/ProgressStackNavigator";
@@ -24,38 +23,8 @@ export default function MainTabNavigator() {
   return (
     <Tab.Navigator
       initialRouteName="MeditateTab"
-      screenOptions={{
-        tabBarActiveTintColor: "#F2C26B",
-        tabBarInactiveTintColor: "rgba(255,240,215,0.55)",
-        // No fixed height: React Navigation adds the home-indicator inset
-        // itself, so labels are never pushed under it on Face ID iPhones.
-        tabBarStyle: {
-          position: "absolute",
-          backgroundColor:
-            Platform.OS === "ios" ? "transparent" : "rgba(7,5,13,0.94)",
-          borderTopWidth: StyleSheet.hairlineWidth,
-          borderTopColor: "rgba(242,194,107,0.28)",
-          elevation: 0,
-        },
-        tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: "600",
-          letterSpacing: 0.3,
-        },
-        tabBarAllowFontScaling: false,
-        tabBarBackground: () =>
-          Platform.OS === "ios" ? (
-            <BlurView
-              intensity={60}
-              tint="dark"
-              style={[
-                StyleSheet.absoluteFill,
-                { backgroundColor: "rgba(7,5,13,0.55)" },
-              ]}
-            />
-          ) : null,
-        headerShown: false,
-      }}
+      tabBar={(props) => <DivineTabBar {...props} />}
+      screenOptions={{ headerShown: false }}
     >
       <Tab.Screen
         name="ProgressTab"
