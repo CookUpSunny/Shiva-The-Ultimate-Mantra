@@ -23,6 +23,9 @@ import { ThemedText } from "@/components/ThemedText";
 import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
 import { recordMeditationSession, addMeditationToHistory, getSettings } from "@/lib/storage";
 import { usePremium } from "@/lib/premium";
+import { DivineBackdrop } from "@/components/divine/DivineBackdrop";
+import { EdgeGlow } from "@/components/divine/EdgeGlow";
+import { LightTrail } from "@/components/divine/LightTrail";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 // Maha Mrityunjaya Mantra recording. Loops for the whole session, keeps
@@ -421,10 +424,10 @@ export default function ActiveMeditationScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.bgImageWrapper}>
-        <Image
-          source={bgImage}
-          style={styles.bgImage}
-          resizeMode="cover"
+        <DivineBackdrop
+          image={{ source: bgImage, aspect: [1, 2, 3].includes(bgImageIndex) ? 1448 / 1086 : 1.5 }}
+          reach={0.8}
+          dim={0.22}
         />
         <LinearGradient
           colors={sacredMode
@@ -460,6 +463,8 @@ export default function ActiveMeditationScreen() {
           />
         </Animated.View>
       ) : null}
+
+      <EdgeGlow active={isPlaying && !showCompleteModal} />
 
       <View style={[styles.topBar, { paddingTop: insets.top + Spacing["2xl"] }]}>
         <Pressable
@@ -529,7 +534,7 @@ export default function ActiveMeditationScreen() {
               testID="button-play-pause"
             >
               <LinearGradient
-                colors={[AppColors.saffron, "#D46A15"]}
+                colors={["#FFE7B0", "#F2B95A", "#B9772A"]}
                 style={styles.playButtonGradient}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
@@ -537,11 +542,14 @@ export default function ActiveMeditationScreen() {
                 <Feather
                   name={isPlaying ? "pause" : "play"}
                   size={isPlaying ? 28 : 36}
-                  color="#FFFFFF"
+                  color="#2A1606"
                   style={isPlaying ? undefined : styles.playIconOffset}
                 />
               </LinearGradient>
             </AnimatedPressable>
+            <View pointerEvents="none" style={styles.playTrail}>
+              <LightTrail width={60} height={60} radius={30} period={3} length={0.3} stroke={1.6} active={isPlaying} />
+            </View>
           </View>
         </View>
       ) : (
@@ -560,7 +568,7 @@ export default function ActiveMeditationScreen() {
                 testID="button-play-pause"
               >
                 <LinearGradient
-                  colors={[AppColors.saffron, "#D46A15"]}
+                  colors={["#FFE7B0", "#F2B95A", "#B9772A"]}
                   style={styles.playButtonGradient}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
@@ -568,15 +576,18 @@ export default function ActiveMeditationScreen() {
                   <Feather
                     name={isPlaying ? "pause" : "play"}
                     size={isPlaying ? 28 : 36}
-                    color="#FFFFFF"
+                    color="#2A1606"
                     style={isPlaying ? undefined : styles.playIconOffset}
                   />
                 </LinearGradient>
               </AnimatedPressable>
+              <View pointerEvents="none" style={styles.playTrail}>
+                <LightTrail width={60} height={60} radius={30} period={3} length={0.3} stroke={1.6} active={isPlaying} />
+              </View>
             </View>
           </View>
 
-          <BlurView intensity={40} tint="light" style={styles.lyricsGlassCard}>
+          <BlurView intensity={40} tint="dark" style={styles.lyricsGlassCard}>
             <View style={styles.lyricsGlassInner}>
               <View style={styles.lyricsToggleRow}>
                 <Pressable
@@ -606,7 +617,7 @@ export default function ActiveMeditationScreen() {
           </BlurView>
 
           <Pressable onPress={handleClose} style={styles.endButton} testID="button-end-session">
-            <BlurView intensity={30} tint="light" style={styles.endButtonBlur}>
+            <BlurView intensity={30} tint="dark" style={styles.endButtonBlur}>
               <ThemedText style={styles.endButtonText}>End Session</ThemedText>
             </BlurView>
           </Pressable>
@@ -656,7 +667,7 @@ export default function ActiveMeditationScreen() {
 
             <Pressable onPress={handleDismissComplete} style={styles.modalCloseButton} testID="button-continue">
               <LinearGradient
-                colors={[AppColors.saffron, "#D46A15"]}
+                colors={["#FFE7B0", "#F2B95A", "#B9772A"]}
                 style={styles.modalCloseGradient}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
@@ -750,10 +761,11 @@ const styles = StyleSheet.create({
     letterSpacing: 2,
   },
   timerText: {
-    fontSize: 24,
-    fontWeight: "300",
-    color: "#FFFFFF",
-    letterSpacing: 3,
+    fontFamily: "Cinzel_400Regular",
+    fontSize: 30,
+    color: "#FFE3A3",
+    letterSpacing: 4,
+    marginTop: 4,
     textShadowColor: "rgba(0, 0, 0, 0.5)",
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 6,
@@ -765,8 +777,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
   },
   mantraTitle: {
+    fontFamily: "Cinzel_700Bold",
     fontSize: 26,
-    fontWeight: "700",
     color: "#FFFFFF",
     textAlign: "center",
     marginBottom: Spacing.xl,
@@ -813,6 +825,13 @@ const styles = StyleSheet.create({
     backgroundColor: AppColors.gold,
     opacity: 0.25,
   },
+  playTrail: {
+    position: "absolute",
+    left: 30,
+    top: 30,
+    width: 60,
+    height: 60,
+  },
   playButton: {
     width: 60,
     height: 60,
@@ -847,7 +866,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.45)",
+    borderColor: "rgba(242, 194, 107, 0.35)",
     marginBottom: Spacing.md,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 4 },
@@ -856,7 +875,7 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   lyricsGlassInner: {
-    backgroundColor: "rgba(255, 255, 255, 0.18)",
+    backgroundColor: "rgba(7, 5, 13, 0.45)",
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.md,
     paddingBottom: Spacing.sm,
