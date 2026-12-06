@@ -27,8 +27,14 @@ export const DivineFonts = {
 // Swap these for Mazi's art when it arrives: every screen reads from here.
 // aspect = height / width of the image file, so it can be fitted without crops.
 export const DivineArt = {
-  hero: { source: require("../assets/shiva-cosmic-splash.png"), aspect: 1448 / 1086 },
-  session: { source: require("../assets/shiva-bg-01.png"), aspect: 1537 / 1023 },
+  hero: {
+    source: require("../assets/shiva-cosmic-splash.png"),
+    aspect: 1448 / 1086,
+  },
+  session: {
+    source: require("../assets/shiva-bg-01.png"),
+    aspect: 1537 / 1023,
+  },
 };
 
 export type DivineImage = { source: number; aspect: number };

@@ -41,18 +41,39 @@ export function EdgeGlow({ active }: { active: boolean }) {
   }, [active, breathe, shown]);
 
   const wrapStyle = useAnimatedStyle(() => ({ opacity: shown.value }));
-  const glowStyle = useAnimatedStyle(() => ({ opacity: 0.35 + breathe.value * 0.5 }));
+  const glowStyle = useAnimatedStyle(() => ({
+    opacity: 0.35 + breathe.value * 0.5,
+  }));
 
   const edge = "rgba(255, 170, 70, 0.42)";
   const inset = 3;
 
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, wrapStyle]} pointerEvents="none">
+    <Animated.View
+      style={[StyleSheet.absoluteFill, wrapStyle]}
+      pointerEvents="none"
+    >
       <Animated.View style={[StyleSheet.absoluteFill, glowStyle]}>
-        <LinearGradient colors={[edge, "transparent"]} style={[styles.h, { top: 0 }]} />
-        <LinearGradient colors={["transparent", edge]} style={[styles.h, { bottom: 0 }]} />
-        <LinearGradient colors={[edge, "transparent"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.v, { left: 0 }]} />
-        <LinearGradient colors={["transparent", edge]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.v, { right: 0 }]} />
+        <LinearGradient
+          colors={[edge, "transparent"]}
+          style={[styles.h, { top: 0 }]}
+        />
+        <LinearGradient
+          colors={["transparent", edge]}
+          style={[styles.h, { bottom: 0 }]}
+        />
+        <LinearGradient
+          colors={[edge, "transparent"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={[styles.v, { left: 0 }]}
+        />
+        <LinearGradient
+          colors={["transparent", edge]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={[styles.v, { right: 0 }]}
+        />
       </Animated.View>
       <View style={{ position: "absolute", left: inset, top: inset }}>
         <LightTrail
@@ -73,4 +94,3 @@ const styles = StyleSheet.create({
   h: { position: "absolute", left: 0, right: 0, height: 46 },
   v: { position: "absolute", top: 0, bottom: 0, width: 34 },
 });
-

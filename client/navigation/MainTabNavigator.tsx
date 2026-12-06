@@ -31,16 +31,28 @@ export default function MainTabNavigator() {
         // itself, so labels are never pushed under it on Face ID iPhones.
         tabBarStyle: {
           position: "absolute",
-          backgroundColor: Platform.OS === "ios" ? "transparent" : "rgba(7,5,13,0.94)",
+          backgroundColor:
+            Platform.OS === "ios" ? "transparent" : "rgba(7,5,13,0.94)",
           borderTopWidth: StyleSheet.hairlineWidth,
           borderTopColor: "rgba(242,194,107,0.28)",
           elevation: 0,
         },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: "600", letterSpacing: 0.3 },
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: "600",
+          letterSpacing: 0.3,
+        },
         tabBarAllowFontScaling: false,
         tabBarBackground: () =>
           Platform.OS === "ios" ? (
-            <BlurView intensity={60} tint="dark" style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(7,5,13,0.55)" }]} />
+            <BlurView
+              intensity={60}
+              tint="dark"
+              style={[
+                StyleSheet.absoluteFill,
+                { backgroundColor: "rgba(7,5,13,0.55)" },
+              ]}
+            />
           ) : null,
         headerShown: false,
       }}

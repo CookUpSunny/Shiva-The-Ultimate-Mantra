@@ -11,12 +11,27 @@ import Animated, {
 
 import { Divine } from "@/constants/divine";
 
-function Ember({ x, size, delay, duration, rise, sway }: {
-  x: number; size: number; delay: number; duration: number; rise: number; sway: number;
+function Ember({
+  x,
+  size,
+  delay,
+  duration,
+  rise,
+  sway,
+}: {
+  x: number;
+  size: number;
+  delay: number;
+  duration: number;
+  rise: number;
+  sway: number;
 }) {
   const t = useSharedValue(0);
   useEffect(() => {
-    t.value = withDelay(delay, withRepeat(withTiming(1, { duration, easing: Easing.linear }), -1, false));
+    t.value = withDelay(
+      delay,
+      withRepeat(withTiming(1, { duration, easing: Easing.linear }), -1, false),
+    );
   }, [t, delay, duration]);
   const style = useAnimatedStyle(() => ({
     opacity: Math.sin(t.value * Math.PI) * 0.9,
@@ -29,7 +44,13 @@ function Ember({ x, size, delay, duration, rise, sway }: {
     <Animated.View
       style={[
         styles.ember,
-        { left: x, width: size, height: size, borderRadius: size / 2, shadowRadius: size * 2 },
+        {
+          left: x,
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          shadowRadius: size * 2,
+        },
         style,
       ]}
     />
@@ -42,7 +63,8 @@ export function Embers({ count = 16 }: { count?: number }) {
   const embers = useMemo(
     () =>
       Array.from({ length: count }, (_, i) => {
-        const r = (n: number) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
+        const r = (n: number) =>
+          (((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1) + 1) % 1;
         return {
           x: r(1) * width,
           size: 2 + r(2) * 3.5,

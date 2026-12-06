@@ -114,7 +114,16 @@ export function LightTrail({
   return (
     <View
       pointerEvents="none"
-      style={[{ position: "absolute", left: -pad, top: -pad, width: w + pad * 2, height: h + pad * 2 }, style]}
+      style={[
+        {
+          position: "absolute",
+          left: -pad,
+          top: -pad,
+          width: w + pad * 2,
+          height: h + pad * 2,
+        },
+        style,
+      ]}
     >
       <Svg width={w + pad * 2} height={h + pad * 2}>
         <Defs>

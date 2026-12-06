@@ -21,7 +21,8 @@ import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 export default function MeditateScreen() {
   const insets = useSafeAreaInsets();
   const tabBarHeight = useBottomTabBarHeight();
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { isPremium } = usePremium();
   const [minutes, setMinutes] = useState<number | null>(20);
 
@@ -46,14 +47,20 @@ export default function MeditateScreen() {
 
       <View style={[styles.topBar, { paddingTop: insets.top + 6 }]}>
         <View style={styles.brand}>
-          <ThemedText style={styles.brandOm} maxFontSizeMultiplier={1}>ॐ</ThemedText>
-          <ThemedText style={styles.brandText} maxFontSizeMultiplier={1.2}>SHIVA</ThemedText>
+          <ThemedText style={styles.brandOm} maxFontSizeMultiplier={1}>
+            ॐ
+          </ThemedText>
+          <ThemedText style={styles.brandText} maxFontSizeMultiplier={1.2}>
+            SHIVA
+          </ThemedText>
         </View>
         <View style={styles.actions}>
           {isPremium ? (
             <View style={styles.proBadge}>
               <Feather name="award" size={12} color={Divine.gold} />
-              <ThemedText style={styles.proText} maxFontSizeMultiplier={1.2}>PRO</ThemedText>
+              <ThemedText style={styles.proText} maxFontSizeMultiplier={1.2}>
+                PRO
+              </ThemedText>
             </View>
           ) : (
             <Pressable
@@ -87,15 +94,24 @@ export default function MeditateScreen() {
           style={styles.panelShade}
           pointerEvents="none"
         />
-        <ThemedText style={styles.eyebrow}>TODAY'S MANTRA</ThemedText>
+        <ThemedText style={styles.eyebrow}>TODAY&apos;S MANTRA</ThemedText>
         <ThemedText style={styles.title} numberOfLines={1} adjustsFontSizeToFit>
           Maha Mrityunjaya
         </ThemedText>
-        <ThemedText style={styles.sanskrit} numberOfLines={1} adjustsFontSizeToFit>
+        <ThemedText
+          style={styles.sanskrit}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+        >
           ॐ त्र्यम्बकं यजामहे
         </ThemedText>
 
-        <GlowButton label="PLAY MANTRA" onPress={play} style={styles.play} testID="button-play-mantra" />
+        <GlowButton
+          label="PLAY MANTRA"
+          onPress={play}
+          style={styles.play}
+          testID="button-play-mantra"
+        />
 
         <View style={styles.lengthHeader}>
           <ThemedText style={styles.lengthLabel}>SESSION LENGTH</ThemedText>
@@ -109,11 +125,20 @@ export default function MeditateScreen() {
                 key={s.label}
                 onPress={() => choose(s.minutes)}
                 style={[styles.chip, on && styles.chipOn]}
-                testID={s.minutes ? `button-duration-${s.minutes}` : "button-duration-free"}
-                accessibilityLabel={s.minutes ? `${s.minutes} minutes` : "No limit"}
+                testID={
+                  s.minutes
+                    ? `button-duration-${s.minutes}`
+                    : "button-duration-free"
+                }
+                accessibilityLabel={
+                  s.minutes ? `${s.minutes} minutes` : "No limit"
+                }
                 accessibilityState={{ selected: on }}
               >
-                <ThemedText style={[styles.chipText, on && styles.chipTextOn]} maxFontSizeMultiplier={1.3}>
+                <ThemedText
+                  style={[styles.chipText, on && styles.chipTextOn]}
+                  maxFontSizeMultiplier={1.3}
+                >
                   {s.label}
                 </ThemedText>
               </Pressable>
@@ -145,7 +170,12 @@ const styles = StyleSheet.create({
     textShadowRadius: 10,
     textShadowOffset: { width: 0, height: 0 },
   },
-  brandText: { fontFamily: DivineFonts.display, fontSize: 15, letterSpacing: 6, color: Divine.text },
+  brandText: {
+    fontFamily: DivineFonts.display,
+    fontSize: 15,
+    letterSpacing: 6,
+    color: Divine.text,
+  },
   actions: { flexDirection: "row", alignItems: "center", gap: 10 },
   iconBtn: {
     width: 40,
@@ -168,10 +198,20 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Divine.hairline,
   },
-  proText: { fontSize: 11, fontWeight: "700", color: Divine.gold, letterSpacing: 1 },
+  proText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: Divine.gold,
+    letterSpacing: 1,
+  },
   panel: { paddingHorizontal: 24, alignItems: "center" },
   panelShade: { position: "absolute", left: 0, right: 0, top: -70, bottom: 0 },
-  eyebrow: { fontFamily: DivineFonts.bodyBold, fontSize: 11, letterSpacing: 4, color: Divine.gold },
+  eyebrow: {
+    fontFamily: DivineFonts.bodyBold,
+    fontSize: 11,
+    letterSpacing: 4,
+    color: Divine.gold,
+  },
   title: {
     fontFamily: DivineFonts.display,
     fontSize: 32,
@@ -182,10 +222,25 @@ const styles = StyleSheet.create({
     textShadowRadius: 18,
     textShadowOffset: { width: 0, height: 0 },
   },
-  sanskrit: { fontSize: 16, color: Divine.textSoft, marginTop: 2, letterSpacing: 1 },
+  sanskrit: {
+    fontSize: 16,
+    color: Divine.textSoft,
+    marginTop: 2,
+    letterSpacing: 1,
+  },
   play: { alignSelf: "stretch", marginTop: 22, marginBottom: 22 },
-  lengthHeader: { flexDirection: "row", alignSelf: "stretch", justifyContent: "space-between", alignItems: "baseline" },
-  lengthLabel: { fontFamily: DivineFonts.bodyBold, fontSize: 11, letterSpacing: 3, color: Divine.textSoft },
+  lengthHeader: {
+    flexDirection: "row",
+    alignSelf: "stretch",
+    justifyContent: "space-between",
+    alignItems: "baseline",
+  },
+  lengthLabel: {
+    fontFamily: DivineFonts.bodyBold,
+    fontSize: 11,
+    letterSpacing: 3,
+    color: Divine.textSoft,
+  },
   lengthUnit: { fontSize: 12, color: Divine.textFaint },
   chips: { flexDirection: "row", gap: 6, alignSelf: "stretch", marginTop: 10 },
   chip: {
@@ -206,8 +261,18 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 0 },
   },
-  chipText: { fontFamily: DivineFonts.bodyBold, fontSize: 16, color: Divine.textSoft },
+  chipText: {
+    fontFamily: DivineFonts.bodyBold,
+    fontSize: 16,
+    color: Divine.textSoft,
+  },
   chipTextOn: { color: Divine.goldBright },
-  helperRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 12, alignSelf: "stretch" },
+  helperRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginTop: 12,
+    alignSelf: "stretch",
+  },
   helper: { fontSize: 12.5, color: Divine.textFaint, flexShrink: 1 },
 });

@@ -1,5 +1,12 @@
 import React, { useEffect, useRef } from "react";
-import { Image, Pressable, StyleSheet, View, useWindowDimensions, type ImageSourcePropType } from "react-native";
+import {
+  Image,
+  Pressable,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+  type ImageSourcePropType,
+} from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import Animated, {
@@ -26,7 +33,17 @@ const GOLD = "rgba(242, 194, 107, 0.85)";
 const GOLD_DIM = "rgba(242, 194, 107, 0.35)";
 
 /** One carved leaf of the temple door. `side` decides which half of the centre emblem it carries. */
-function DoorLeaf({ side, width, height, art }: { side: "left" | "right"; width: number; height: number; art?: ImageSourcePropType }) {
+function DoorLeaf({
+  side,
+  width,
+  height,
+  art,
+}: {
+  side: "left" | "right";
+  width: number;
+  height: number;
+  art?: ImageSourcePropType;
+}) {
   const inner = side === "left" ? { right: 0 } : { left: 0 };
   const emblem = Math.min(width * 1.25, 230);
   const panelW = width - 44;
@@ -34,7 +51,11 @@ function DoorLeaf({ side, width, height, art }: { side: "left" | "right"; width:
   return (
     <View style={{ width, height, overflow: "hidden" }}>
       {art ? (
-        <Image source={art} resizeMode="cover" style={StyleSheet.absoluteFill} />
+        <Image
+          source={art}
+          resizeMode="cover"
+          style={StyleSheet.absoluteFill}
+        />
       ) : (
         <>
           <LinearGradient
@@ -45,26 +66,53 @@ function DoorLeaf({ side, width, height, art }: { side: "left" | "right"; width:
             style={StyleSheet.absoluteFill}
           />
           {/* carved panels */}
-          <View style={[styles.frame, { left: 14, right: 14, top: 14, bottom: 14 }]} />
+          <View
+            style={[styles.frame, { left: 14, right: 14, top: 14, bottom: 14 }]}
+          />
           {[{ top: height * 0.07 }, { bottom: height * 0.07 }].map((pos, i) => (
-            <View key={i} style={[styles.panel, { width: panelW, height: height * 0.24, left: 22 }, pos]}>
+            <View
+              key={i}
+              style={[
+                styles.panel,
+                { width: panelW, height: height * 0.24, left: 22 },
+                pos,
+              ]}
+            >
               <View style={styles.panelInner}>
-                <View style={[styles.diamond, { width: panelW * 0.42, height: panelW * 0.42 }]}>
+                <View
+                  style={[
+                    styles.diamond,
+                    { width: panelW * 0.42, height: panelW * 0.42 },
+                  ]}
+                >
                   <View style={[styles.diamondInner]} />
                 </View>
               </View>
             </View>
           ))}
           {/* bell hanging at the top of each leaf */}
-          <View style={[styles.bell, { left: width / 2 - 9, top: height * 0.07 + height * 0.24 + 6 }]} />
+          <View
+            style={[
+              styles.bell,
+              { left: width / 2 - 9, top: height * 0.07 + height * 0.24 + 6 },
+            ]}
+          />
           {/* bronze studs */}
           {[0.36, 0.64].map((y) =>
             [0.25, 0.55].map((x) => (
-              <View key={`${x}${y}`} style={[styles.stud, { top: height * y, left: width * x }]} />
+              <View
+                key={`${x}${y}`}
+                style={[styles.stud, { top: height * y, left: width * x }]}
+              />
             )),
           )}
           {/* door ring near the seam */}
-          <View style={[styles.ring, { top: height * 0.56, [side === "left" ? "right" : "left"]: 26 }]} />
+          <View
+            style={[
+              styles.ring,
+              { top: height * 0.56, [side === "left" ? "right" : "left"]: 26 },
+            ]}
+          />
         </>
       )}
       {/* half of the Om emblem, split by the seam */}
@@ -81,13 +129,20 @@ function DoorLeaf({ side, width, height, art }: { side: "left" | "right"; width:
         ]}
       >
         <View style={[styles.emblemInner, { borderRadius: emblem / 2 - 10 }]} />
-        <ThemedText style={[styles.om, { fontSize: emblem * 0.5 }]} maxFontSizeMultiplier={1}>
+        <ThemedText
+          style={[styles.om, { fontSize: emblem * 0.5 }]}
+          maxFontSizeMultiplier={1}
+        >
           ॐ
         </ThemedText>
       </View>
       {/* edge shading toward the seam */}
       <LinearGradient
-        colors={side === "left" ? ["transparent", "rgba(0,0,0,0.5)"] : ["rgba(0,0,0,0.5)", "transparent"]}
+        colors={
+          side === "left"
+            ? ["transparent", "rgba(0,0,0,0.5)"]
+            : ["rgba(0,0,0,0.5)", "transparent"]
+        }
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0 }}
         style={[styles.seamShade, inner]}
@@ -116,25 +171,42 @@ export function SacredDoors({ onOpened, leftArt, rightArt }: SacredDoorsProps) {
     done.current = true;
     onOpened();
   };
-  const thud = () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {});
+  const thud = () =>
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {});
 
   useEffect(() => {
-    enter.value = withTiming(1, { duration: 900, easing: Easing.out(Easing.cubic) });
-    title.value = withDelay(400, withSequence(
-      withTiming(1, { duration: 900 }),
-      withDelay(700, withTiming(0, { duration: 500 })),
-    ));
-    seam.value = withDelay(900, withTiming(1, { duration: 1100, easing: Easing.inOut(Easing.quad) }));
+    enter.value = withTiming(1, {
+      duration: 900,
+      easing: Easing.out(Easing.cubic),
+    });
+    title.value = withDelay(
+      400,
+      withSequence(
+        withTiming(1, { duration: 900 }),
+        withDelay(700, withTiming(0, { duration: 500 })),
+      ),
+    );
+    seam.value = withDelay(
+      900,
+      withTiming(1, { duration: 1100, easing: Easing.inOut(Easing.quad) }),
+    );
     open.value = withDelay(
       2100,
-      withTiming(1, { duration: 1700, easing: Easing.bezier(0.65, 0, 0.25, 1) }, (ok) => {
-        if (ok) runOnJS(finish)();
-      }),
+      withTiming(
+        1,
+        { duration: 1700, easing: Easing.bezier(0.65, 0, 0.25, 1) },
+        (ok) => {
+          if (ok) runOnJS(finish)();
+        },
+      ),
     );
-    flash.value = withDelay(2050, withSequence(
-      withTiming(1, { duration: 450, easing: Easing.out(Easing.quad) }),
-      withTiming(0, { duration: 1300, easing: Easing.in(Easing.quad) }),
-    ));
+    flash.value = withDelay(
+      2050,
+      withSequence(
+        withTiming(1, { duration: 450, easing: Easing.out(Easing.quad) }),
+        withTiming(0, { duration: 1300, easing: Easing.in(Easing.quad) }),
+      ),
+    );
     const t1 = setTimeout(thud, 2150);
     const guard = setTimeout(finish, 5200);
     return () => {
@@ -145,14 +217,25 @@ export function SacredDoors({ onOpened, leftArt, rightArt }: SacredDoorsProps) {
 
   const skip = () => {
     if (open.value > 0) return;
-    open.value = withTiming(1, { duration: 900, easing: Easing.bezier(0.65, 0, 0.25, 1) }, (ok) => {
-      if (ok) runOnJS(finish)();
-    });
-    flash.value = withSequence(withTiming(0.8, { duration: 250 }), withTiming(0, { duration: 700 }));
+    open.value = withTiming(
+      1,
+      { duration: 900, easing: Easing.bezier(0.65, 0, 0.25, 1) },
+      (ok) => {
+        if (ok) runOnJS(finish)();
+      },
+    );
+    flash.value = withSequence(
+      withTiming(0.8, { duration: 250 }),
+      withTiming(0, { duration: 700 }),
+    );
   };
 
-  const wrapStyle = useAnimatedStyle(() => ({ opacity: 1 - Math.max(0, open.value - 0.75) * 4 }));
-  const backStyle = useAnimatedStyle(() => ({ opacity: 1 - Math.min(1, open.value * 2.5) }));
+  const wrapStyle = useAnimatedStyle(() => ({
+    opacity: 1 - Math.max(0, open.value - 0.75) * 4,
+  }));
+  const backStyle = useAnimatedStyle(() => ({
+    opacity: 1 - Math.min(1, open.value * 2.5),
+  }));
   const doorsIn = useAnimatedStyle(() => ({ opacity: enter.value }));
   const leftStyle = useAnimatedStyle(() => ({
     transform: [
@@ -184,34 +267,78 @@ export function SacredDoors({ onOpened, leftArt, rightArt }: SacredDoorsProps) {
 
   return (
     <Animated.View style={[StyleSheet.absoluteFill, wrapStyle]}>
-      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: Divine.night }, backStyle]} pointerEvents="none" />
-      <Pressable style={StyleSheet.absoluteFill} onPress={skip} accessibilityLabel="Open the doors">
-        <Animated.View style={[styles.leaf, { left: 0, width: half, height }, doorsIn, leftStyle]}>
+      <Animated.View
+        style={[
+          StyleSheet.absoluteFill,
+          { backgroundColor: Divine.night },
+          backStyle,
+        ]}
+        pointerEvents="none"
+      />
+      <Pressable
+        style={StyleSheet.absoluteFill}
+        onPress={skip}
+        accessibilityLabel="Open the doors"
+      >
+        <Animated.View
+          style={[
+            styles.leaf,
+            { left: 0, width: half, height },
+            doorsIn,
+            leftStyle,
+          ]}
+        >
           <DoorLeaf side="left" width={half} height={height} art={leftArt} />
         </Animated.View>
-        <Animated.View style={[styles.leaf, { left: half, width: half, height }, doorsIn, rightStyle]}>
+        <Animated.View
+          style={[
+            styles.leaf,
+            { left: half, width: half, height },
+            doorsIn,
+            rightStyle,
+          ]}
+        >
           <DoorLeaf side="right" width={half} height={height} art={rightArt} />
         </Animated.View>
 
         {/* light leaking through the seam */}
-        <Animated.View style={[styles.seam, { left: half - 30, height }, seamStyle]} pointerEvents="none">
+        <Animated.View
+          style={[styles.seam, { left: half - 30, height }, seamStyle]}
+          pointerEvents="none"
+        >
           <LinearGradient
-            colors={["transparent", "rgba(255,190,90,0.55)", "rgba(255,245,220,1)", "rgba(255,190,90,0.55)", "transparent"]}
+            colors={[
+              "transparent",
+              "rgba(255,190,90,0.55)",
+              "rgba(255,245,220,1)",
+              "rgba(255,190,90,0.55)",
+              "transparent",
+            ]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             style={StyleSheet.absoluteFill}
           />
         </Animated.View>
 
-        <Animated.View style={[styles.titleWrap, { bottom: height * 0.12 }, titleStyle]} pointerEvents="none">
+        <Animated.View
+          style={[styles.titleWrap, { bottom: height * 0.12 }, titleStyle]}
+          pointerEvents="none"
+        >
           <ThemedText style={styles.sanskrit}>ॐ नमः शिवाय</ThemedText>
-          <ThemedText style={styles.title} adjustsFontSizeToFit numberOfLines={1}>
+          <ThemedText
+            style={styles.title}
+            adjustsFontSizeToFit
+            numberOfLines={1}
+          >
             SHIVA
           </ThemedText>
           <ThemedText style={styles.subtitle}>THE ULTIMATE MANTRA</ThemedText>
         </Animated.View>
 
-        <Animated.View style={[StyleSheet.absoluteFill, styles.flash, flashStyle]} pointerEvents="none" />
+        <Animated.View
+          style={[StyleSheet.absoluteFill, styles.flash, flashStyle]}
+          pointerEvents="none"
+        />
       </Pressable>
     </Animated.View>
   );
@@ -219,12 +346,50 @@ export function SacredDoors({ onOpened, leftArt, rightArt }: SacredDoorsProps) {
 
 const styles = StyleSheet.create({
   leaf: { position: "absolute", top: 0, backfaceVisibility: "hidden" },
-  frame: { position: "absolute", borderWidth: 1.5, borderColor: GOLD_DIM, borderRadius: 4 },
-  panel: { position: "absolute", borderWidth: 1.5, borderColor: GOLD, borderRadius: 6, padding: 7, backgroundColor: "rgba(0,0,0,0.18)" },
-  panelInner: { flex: 1, borderWidth: 1, borderColor: GOLD_DIM, borderRadius: 3, alignItems: "center", justifyContent: "center" },
-  diamond: { transform: [{ rotate: "45deg" }], borderWidth: 1.5, borderColor: GOLD, padding: 6 },
-  diamondInner: { flex: 1, borderWidth: 1, borderColor: GOLD_DIM, backgroundColor: "rgba(242,194,107,0.08)" },
-  bell: { position: "absolute", width: 18, height: 14, borderTopLeftRadius: 9, borderTopRightRadius: 9, backgroundColor: "#B9852F", borderWidth: 1, borderColor: "#FFE3A3" },
+  frame: {
+    position: "absolute",
+    borderWidth: 1.5,
+    borderColor: GOLD_DIM,
+    borderRadius: 4,
+  },
+  panel: {
+    position: "absolute",
+    borderWidth: 1.5,
+    borderColor: GOLD,
+    borderRadius: 6,
+    padding: 7,
+    backgroundColor: "rgba(0,0,0,0.18)",
+  },
+  panelInner: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: GOLD_DIM,
+    borderRadius: 3,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  diamond: {
+    transform: [{ rotate: "45deg" }],
+    borderWidth: 1.5,
+    borderColor: GOLD,
+    padding: 6,
+  },
+  diamondInner: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: GOLD_DIM,
+    backgroundColor: "rgba(242,194,107,0.08)",
+  },
+  bell: {
+    position: "absolute",
+    width: 18,
+    height: 14,
+    borderTopLeftRadius: 9,
+    borderTopRightRadius: 9,
+    backgroundColor: "#B9852F",
+    borderWidth: 1,
+    borderColor: "#FFE3A3",
+  },
   stud: {
     position: "absolute",
     width: 10,
@@ -238,7 +403,14 @@ const styles = StyleSheet.create({
     shadowRadius: 2,
     shadowOffset: { width: 0, height: 1 },
   },
-  ring: { position: "absolute", width: 34, height: 40, borderRadius: 18, borderWidth: 3.5, borderColor: "#C9932F" },
+  ring: {
+    position: "absolute",
+    width: 34,
+    height: 40,
+    borderRadius: 18,
+    borderWidth: 3.5,
+    borderColor: "#C9932F",
+  },
   emblem: {
     position: "absolute",
     alignItems: "center",
@@ -247,7 +419,12 @@ const styles = StyleSheet.create({
     borderColor: GOLD,
     backgroundColor: "rgba(20, 10, 4, 0.85)",
   },
-  emblemInner: { ...StyleSheet.absoluteFillObject, margin: 10, borderWidth: 1, borderColor: GOLD_DIM },
+  emblemInner: {
+    ...StyleSheet.absoluteFillObject,
+    margin: 10,
+    borderWidth: 1,
+    borderColor: GOLD_DIM,
+  },
   om: {
     fontFamily: undefined,
     color: Divine.gold,
@@ -257,8 +434,18 @@ const styles = StyleSheet.create({
   },
   seamShade: { position: "absolute", top: 0, bottom: 0, width: 40 },
   seam: { position: "absolute", top: 0, width: 60 },
-  titleWrap: { position: "absolute", left: 24, right: 24, alignItems: "center" },
-  sanskrit: { fontSize: 18, color: Divine.goldBright, letterSpacing: 2, marginBottom: 6 },
+  titleWrap: {
+    position: "absolute",
+    left: 24,
+    right: 24,
+    alignItems: "center",
+  },
+  sanskrit: {
+    fontSize: 18,
+    color: Divine.goldBright,
+    letterSpacing: 2,
+    marginBottom: 6,
+  },
   title: {
     fontFamily: DivineFonts.display,
     fontSize: 46,
@@ -268,6 +455,12 @@ const styles = StyleSheet.create({
     textShadowRadius: 22,
     textShadowOffset: { width: 0, height: 0 },
   },
-  subtitle: { fontFamily: DivineFonts.displayRegular, fontSize: 12, letterSpacing: 5, color: Divine.textSoft, marginTop: 4 },
+  subtitle: {
+    fontFamily: DivineFonts.displayRegular,
+    fontSize: 12,
+    letterSpacing: 5,
+    color: Divine.textSoft,
+    marginTop: 4,
+  },
   flash: { backgroundColor: "#FFF4DC" },
 });

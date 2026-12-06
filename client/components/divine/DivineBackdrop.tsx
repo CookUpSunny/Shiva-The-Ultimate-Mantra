@@ -24,7 +24,11 @@ interface DivineBackdropProps {
  * temple darkness. Replaces "cover", which cut off Shiva's crown and trident
  * on tall iPhones.
  */
-export function DivineBackdrop({ image, reach = 0.72, dim = 0 }: DivineBackdropProps) {
+export function DivineBackdrop({
+  image,
+  reach = 0.72,
+  dim = 0,
+}: DivineBackdropProps) {
   const { width, height } = useWindowDimensions();
   const imgH = Math.min(width * image.aspect, height * reach + 80);
   const imgW = imgH / image.aspect;
@@ -38,11 +42,15 @@ export function DivineBackdrop({ image, reach = 0.72, dim = 0 }: DivineBackdropP
     );
   }, [drift]);
 
-  const driftStyle = useAnimatedStyle(() => ({ transform: [{ scale: drift.value }] }));
+  const driftStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: drift.value }],
+  }));
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: Divine.night }]} />
+      <View
+        style={[StyleSheet.absoluteFill, { backgroundColor: Divine.night }]}
+      />
       <Image
         source={image.source}
         blurRadius={40}
@@ -50,9 +58,22 @@ export function DivineBackdrop({ image, reach = 0.72, dim = 0 }: DivineBackdropP
         style={[StyleSheet.absoluteFill, { opacity: 0.5 }]}
       />
       <Animated.View
-        style={[{ position: "absolute", top: 0, left: (width - imgW) / 2, width: imgW, height: imgH }, driftStyle]}
+        style={[
+          {
+            position: "absolute",
+            top: 0,
+            left: (width - imgW) / 2,
+            width: imgW,
+            height: imgH,
+          },
+          driftStyle,
+        ]}
       >
-        <Image source={image.source} resizeMode="cover" style={{ width: imgW, height: imgH }} />
+        <Image
+          source={image.source}
+          resizeMode="cover"
+          style={{ width: imgW, height: imgH }}
+        />
         {imgW < width ? (
           <>
             <LinearGradient
@@ -71,11 +92,24 @@ export function DivineBackdrop({ image, reach = 0.72, dim = 0 }: DivineBackdropP
         ) : null}
       </Animated.View>
       <LinearGradient
-        colors={["rgba(7,5,13,0.55)", "transparent", "transparent", "rgba(7,5,13,0.85)", Divine.night]}
+        colors={[
+          "rgba(7,5,13,0.55)",
+          "transparent",
+          "transparent",
+          "rgba(7,5,13,0.85)",
+          Divine.night,
+        ]}
         locations={fadeStops(imgH / height)}
         style={StyleSheet.absoluteFill}
       />
-      {dim ? <View style={[StyleSheet.absoluteFill, { backgroundColor: `rgba(7,5,13,${dim})` }]} /> : null}
+      {dim ? (
+        <View
+          style={[
+            StyleSheet.absoluteFill,
+            { backgroundColor: `rgba(7,5,13,${dim})` },
+          ]}
+        />
+      ) : null}
     </View>
   );
 }

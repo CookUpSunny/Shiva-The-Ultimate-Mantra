@@ -25,21 +25,41 @@ interface GlowButtonProps {
 }
 
 /** The Play Mantra button: molten gold, a breathing halo, and light running round its edge. */
-export function GlowButton({ label, icon = "play", onPress, height = 64, style, testID }: GlowButtonProps) {
+export function GlowButton({
+  label,
+  icon = "play",
+  onPress,
+  height = 64,
+  style,
+  testID,
+}: GlowButtonProps) {
   const [size, setSize] = useState({ w: 0, h: 0 });
   const press = useSharedValue(1);
   const halo = useSharedValue(0);
   const sheen = useSharedValue(-1);
 
   useEffect(() => {
-    halo.value = withRepeat(withTiming(1, { duration: 2600, easing: Easing.inOut(Easing.sin) }), -1, true);
-    sheen.value = withRepeat(withTiming(2, { duration: 3600, easing: Easing.inOut(Easing.cubic) }), -1, false);
+    halo.value = withRepeat(
+      withTiming(1, { duration: 2600, easing: Easing.inOut(Easing.sin) }),
+      -1,
+      true,
+    );
+    sheen.value = withRepeat(
+      withTiming(2, { duration: 3600, easing: Easing.inOut(Easing.cubic) }),
+      -1,
+      false,
+    );
   }, [halo, sheen]);
 
-  const pressStyle = useAnimatedStyle(() => ({ transform: [{ scale: press.value }] }));
+  const pressStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: press.value }],
+  }));
   const haloStyle = useAnimatedStyle(() => ({
     opacity: 0.35 + halo.value * 0.45,
-    transform: [{ scaleX: 1 + halo.value * 0.04 }, { scaleY: 1 + halo.value * 0.18 }],
+    transform: [
+      { scaleX: 1 + halo.value * 0.04 },
+      { scaleY: 1 + halo.value * 0.18 },
+    ],
   }));
   const sheenStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: sheen.value * size.w }, { rotate: "18deg" }],
@@ -49,12 +69,20 @@ export function GlowButton({ label, icon = "play", onPress, height = 64, style, 
 
   return (
     <Animated.View style={[{ height }, style, pressStyle]}>
-      <Animated.View style={[styles.halo, { borderRadius: r }, haloStyle]} pointerEvents="none" />
+      <Animated.View
+        style={[styles.halo, { borderRadius: r }, haloStyle]}
+        pointerEvents="none"
+      />
       <Pressable
         onPress={onPress}
         onPressIn={() => (press.value = withSpring(0.96))}
         onPressOut={() => (press.value = withSpring(1))}
-        onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
+        onLayout={(e) =>
+          setSize({
+            w: e.nativeEvent.layout.width,
+            h: e.nativeEvent.layout.height,
+          })
+        }
         style={[styles.body, { borderRadius: r, height }]}
         accessibilityRole="button"
         accessibilityLabel={label}
@@ -67,7 +95,14 @@ export function GlowButton({ label, icon = "play", onPress, height = 64, style, 
           end={{ x: 0.9, y: 1 }}
           style={StyleSheet.absoluteFill}
         />
-        <Animated.View style={[styles.sheen, { height: height * 3, top: -height }, sheenStyle]} pointerEvents="none">
+        <Animated.View
+          style={[
+            styles.sheen,
+            { height: height * 3, top: -height },
+            sheenStyle,
+          ]}
+          pointerEvents="none"
+        >
           <LinearGradient
             colors={["transparent", "rgba(255,255,255,0.55)", "transparent"]}
             start={{ x: 0, y: 0 }}
@@ -77,14 +112,33 @@ export function GlowButton({ label, icon = "play", onPress, height = 64, style, 
         </Animated.View>
         <View style={styles.row}>
           <View style={styles.iconDisc}>
-            <Feather name={icon} size={18} color={Divine.goldBright} style={icon === "play" ? { marginLeft: 2 } : null} />
+            <Feather
+              name={icon}
+              size={18}
+              color={Divine.goldBright}
+              style={icon === "play" ? { marginLeft: 2 } : null}
+            />
           </View>
-          <ThemedText style={styles.label} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.3}>
+          <ThemedText
+            style={styles.label}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            maxFontSizeMultiplier={1.3}
+          >
             {label}
           </ThemedText>
         </View>
       </Pressable>
-      {size.w ? <LightTrail width={size.w} height={size.h} radius={r} period={3.6} length={0.2} stroke={2} /> : null}
+      {size.w ? (
+        <LightTrail
+          width={size.w}
+          height={size.h}
+          radius={r}
+          period={3.6}
+          length={0.2}
+          stroke={2}
+        />
+      ) : null}
     </Animated.View>
   );
 }
@@ -106,7 +160,12 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255, 240, 200, 0.7)",
   },
   sheen: { position: "absolute", left: 0, width: 70 },
-  row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 24 },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: 24,
+  },
   iconDisc: {
     width: 36,
     height: 36,
