@@ -230,17 +230,24 @@ export async function checkSubscriptionStatus(): Promise<SubscriptionStatus> {
       return { isPremium: false, expirationDate: null, productId: null };
     }
 
-    const latest = [...active].sort(
-      (a, b) => (b.transactionDate ?? 0) - (a.transactionDate ?? 0)
-    )[0];
+    // Never grant access based on an unknown SKU or a known-expired purchase.
+    // StoreKit remains the source of truth for active subscription status.
+    const latest = [...active]
+      .filter((purchase) => OUR_PRODUCT_IDS.includes(purchase.productId ?? ""))
+      .filter((purchase) => {
+        const expiry = expiryFromPurchase(purchase);
+        return expiry === null || (Number.isFinite(expiry.getTime()) && expiry.getTime() > Date.now());
+      })
+      .sort((a, b) => (b.transactionDate ?? 0) - (a.transactionDate ?? 0))[0];
+
+    if (!latest) {
+      return { isPremium: false, expirationDate: null, productId: null };
+    }
 
     return {
       isPremium: true,
-      expirationDate:
-        "expirationDateIOS" in latest && latest.expirationDateIOS != null
-          ? new Date(latest.expirationDateIOS as number)
-          : null,
-      productId: (latest.productId ?? null) as ProductId | null,
+      expirationDate: expiryFromPurchase(latest),
+      productId: latest.productId as ProductId,
     };
   } catch {
     return { isPremium: false, expirationDate: null, productId: null };
