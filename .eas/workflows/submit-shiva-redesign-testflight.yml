@@ -1,0 +1,14 @@
+name: Upload Shiva redesign build 7 to TestFlight
+on:
+  push:
+    branches: [redesign/shiva-ios27]
+    paths:
+      - .eas/workflows/submit-shiva-redesign-testflight.yml
+    if: ${{ github.commit_message == 'Upload Shiva redesign build 7 to TestFlight' }}
+jobs:
+  upload_redesign_build_7:
+    name: Upload the signed Shiva redesign build 7 to App Store Connect
+    type: submit
+    params:
+      build_id: eb4ba34d-6d02-41c5-af28-8109d8028f7c
+      profile: production
