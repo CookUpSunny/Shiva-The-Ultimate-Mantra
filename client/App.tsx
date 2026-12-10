@@ -7,7 +7,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { PremiumProvider } from "@/lib/premium";
-import { ImageryProvider } from "@/lib/imagery";
+import { ImageryProvider, useImagery } from "@/lib/imagery";
 import { ThemeProvider, useTheme } from "@/lib/theme-context";
 import {
   useFonts,
@@ -38,6 +38,17 @@ const NavTheme = {
   ...DefaultTheme,
   colors: { ...DefaultTheme.colors, background: "#07050D" },
 };
+
+// Classic imagery opens through the blue door, modern-day imagery through the teal one.
+function TempleDoors({ onOpened }: { onOpened: () => void }) {
+  const { style } = useImagery();
+  return (
+    <SacredDoors
+      onOpened={onOpened}
+      art={style === "modern" ? DivineArt.doorModern : DivineArt.door}
+    />
+  );
+}
 
 function AppInner() {
   const { isDark } = useTheme();
@@ -91,10 +102,7 @@ export default function App() {
                       <AppInner />
                     </NavigationContainer>
                     {showSplash ? (
-                      <SacredDoors
-                        onOpened={handleSplashComplete}
-                        art={DivineArt.door}
-                      />
+                      <TempleDoors onOpened={handleSplashComplete} />
                     ) : null}
                   </KeyboardProvider>
                 </GestureHandlerRootView>

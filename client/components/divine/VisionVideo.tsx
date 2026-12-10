@@ -43,7 +43,14 @@ export function VisionVideo({ height, fadeTo, style }: VisionVideoProps) {
   return (
     <View
       style={[
-        { position: "absolute", top: 0, left: 0, right: 0, height },
+        {
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          height,
+          overflow: "hidden",
+        },
         style,
       ]}
       pointerEvents="none"
@@ -56,7 +63,12 @@ export function VisionVideo({ height, fadeTo, style }: VisionVideoProps) {
         allowsPictureInPicture={false}
       />
       <LinearGradient
-        colors={["rgba(7,5,13,0.55)", "transparent", "transparent", fadeTo]}
+        colors={[
+          "rgba(7,5,13,0.6)",
+          "transparent",
+          "rgba(7,5,13,0.35)",
+          fadeTo,
+        ]}
         locations={[0, 0.25, 0.6, 1]}
         style={StyleSheet.absoluteFill}
       />

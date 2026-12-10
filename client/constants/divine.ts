@@ -28,6 +28,9 @@ export const DivineFonts = {
 // aspect = height / width of the image file, so it can be fitted without crops.
 export const DivineArt = {
   door: { source: require("../assets/art/door-blue-orange.jpg"), aspect: 1456 / 816 },
+  doorModern: { source: require("../assets/art/door-teal-red.jpg"), aspect: 1456 / 816 },
+  templeHall: { source: require("../assets/art/temple-hall-blue.jpg"), aspect: 1456 / 816 },
+  shivaDoorway: { source: require("../assets/art/shiva-doorway.jpg"), aspect: 1456 / 816 },
   hero: {
     source: require("../assets/shiva-cosmic-splash.png"),
     aspect: 1448 / 1086,

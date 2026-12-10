@@ -1,5 +1,12 @@
 import React, { useState, useCallback } from "react";
-import { View, StyleSheet, Image, ScrollView, Pressable } from "react-native";
+import {
+  View,
+  StyleSheet,
+  Image,
+  ScrollView,
+  Pressable,
+  useWindowDimensions,
+} from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -16,8 +23,14 @@ import Animated, {
 import * as Haptics from "expo-haptics";
 
 import { ThemedText } from "@/components/ThemedText";
+import { ScreenHero } from "@/components/divine/ScreenHero";
+import { DivineArt } from "@/constants/divine";
 import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
-import { WISDOM_DATA, MANTRA_DATA, WisdomCard as WisdomCardType } from "@/lib/wisdom-data";
+import {
+  WISDOM_DATA,
+  MANTRA_DATA,
+  WisdomCard as WisdomCardType,
+} from "@/lib/wisdom-data";
 import { useTheme } from "@/lib/theme-context";
 
 interface WisdomCardProps {
@@ -32,7 +45,7 @@ function WisdomCard({ card, index }: WisdomCardProps) {
 
   const toggleExpanded = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setExpanded(prev => !prev);
+    setExpanded((prev) => !prev);
     rotateValue.value = withTiming(expanded ? 0 : 1, { duration: 200 });
   }, [expanded, rotateValue]);
 
@@ -41,22 +54,32 @@ function WisdomCard({ card, index }: WisdomCardProps) {
   }));
 
   return (
-    <Animated.View
-      entering={FadeInDown.delay(100 + index * 80).duration(400)}
-    >
-      <Pressable onPress={toggleExpanded} style={[styles.wisdomCard, { backgroundColor: colors.surface }]}>
+    <Animated.View entering={FadeInDown.delay(100 + index * 80).duration(400)}>
+      <Pressable
+        onPress={toggleExpanded}
+        style={[styles.wisdomCard, { backgroundColor: colors.surface }]}
+      >
         <View style={styles.cardHeader}>
           <View style={styles.categoryBadge}>
             <ThemedText style={styles.categoryText}>{card.category}</ThemedText>
           </View>
           <Animated.View style={chevronStyle}>
-            <Feather name="chevron-down" size={20} color={colors.textSecondary} />
+            <Feather
+              name="chevron-down"
+              size={20}
+              color={colors.textSecondary}
+            />
           </Animated.View>
         </View>
 
-        <ThemedText style={[styles.cardTitle, { color: colors.textPrimary }]}>{card.title}</ThemedText>
-        
-        <ThemedText style={[styles.cardExcerpt, { color: colors.textSecondary }]} numberOfLines={expanded ? undefined : 2}>
+        <ThemedText style={[styles.cardTitle, { color: colors.textPrimary }]}>
+          {card.title}
+        </ThemedText>
+
+        <ThemedText
+          style={[styles.cardExcerpt, { color: colors.textSecondary }]}
+          numberOfLines={expanded ? undefined : 2}
+        >
           {expanded ? card.fullText : card.excerpt}
         </ThemedText>
 
@@ -74,13 +97,20 @@ function MantraSection() {
 
   const toggleSection = useCallback((section: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setExpandedSection(prev => (prev === section ? null : section));
+    setExpandedSection((prev) => (prev === section ? null : section));
   }, []);
 
   return (
-    <Animated.View entering={FadeInDown.delay(50).duration(500)} style={[styles.mantraContainer, { backgroundColor: colors.surface }]}>
+    <Animated.View
+      entering={FadeInDown.delay(50).duration(500)}
+      style={[styles.mantraContainer, { backgroundColor: colors.surface }]}
+    >
       <LinearGradient
-        colors={["rgba(212, 168, 67, 0.12)", "rgba(212, 168, 67, 0.03)", "transparent"]}
+        colors={[
+          "rgba(212, 168, 67, 0.12)",
+          "rgba(212, 168, 67, 0.03)",
+          "transparent",
+        ]}
         style={styles.mantraGradient}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
@@ -91,20 +121,40 @@ function MantraSection() {
         <ThemedText style={styles.mantraSectionLabel}>Shiva Mantra</ThemedText>
       </View>
 
-      <ThemedText style={[styles.mantraTitle, { color: colors.textPrimary }]}>{MANTRA_DATA.title}</ThemedText>
-      <ThemedText style={[styles.mantraSubtitle, { color: colors.textSecondary }]}>{MANTRA_DATA.subtitle}</ThemedText>
+      <ThemedText style={[styles.mantraTitle, { color: colors.textPrimary }]}>
+        {MANTRA_DATA.title}
+      </ThemedText>
+      <ThemedText
+        style={[styles.mantraSubtitle, { color: colors.textSecondary }]}
+      >
+        {MANTRA_DATA.subtitle}
+      </ThemedText>
 
       <View style={styles.sanskritBox}>
-        <ThemedText style={styles.sanskritText}>{MANTRA_DATA.sanskrit}</ThemedText>
+        <ThemedText style={styles.sanskritText}>
+          {MANTRA_DATA.sanskrit}
+        </ThemedText>
       </View>
 
       <View style={styles.transliterationBox}>
-        <ThemedText style={[styles.transliterationLabel, { color: colors.textSecondary }]}>Transliteration</ThemedText>
-        <ThemedText style={[styles.transliterationText, { color: colors.textPrimary }]}>{MANTRA_DATA.transliteration}</ThemedText>
+        <ThemedText
+          style={[styles.transliterationLabel, { color: colors.textSecondary }]}
+        >
+          Transliteration
+        </ThemedText>
+        <ThemedText
+          style={[styles.transliterationText, { color: colors.textPrimary }]}
+        >
+          {MANTRA_DATA.transliteration}
+        </ThemedText>
       </View>
 
       <View style={styles.meaningSection}>
-        <ThemedText style={[styles.subSectionTitle, { color: colors.textPrimary }]}>Word-by-Word Meaning</ThemedText>
+        <ThemedText
+          style={[styles.subSectionTitle, { color: colors.textPrimary }]}
+        >
+          Word-by-Word Meaning
+        </ThemedText>
         {MANTRA_DATA.meaning.map((verse, i) => (
           <View key={i} style={styles.meaningRow}>
             <ThemedText style={styles.meaningLabel}>{verse.label}</ThemedText>
@@ -148,7 +198,13 @@ interface CollapsibleListProps {
   onToggle: () => void;
 }
 
-function CollapsibleList({ title, icon, items, expanded, onToggle }: CollapsibleListProps) {
+function CollapsibleList({
+  title,
+  icon,
+  items,
+  expanded,
+  onToggle,
+}: CollapsibleListProps) {
   const rotateValue = useSharedValue(expanded ? 1 : 0);
   const { colors } = useTheme();
 
@@ -167,7 +223,11 @@ function CollapsibleList({ title, icon, items, expanded, onToggle }: Collapsible
           <View style={styles.collapsibleIconContainer}>
             <Feather name={icon} size={16} color={AppColors.saffron} />
           </View>
-          <ThemedText style={[styles.collapsibleTitle, { color: colors.textPrimary }]}>{title}</ThemedText>
+          <ThemedText
+            style={[styles.collapsibleTitle, { color: colors.textPrimary }]}
+          >
+            {title}
+          </ThemedText>
         </View>
         <Animated.View style={chevronStyle}>
           <Feather name="chevron-down" size={18} color={colors.textSecondary} />
@@ -178,7 +238,11 @@ function CollapsibleList({ title, icon, items, expanded, onToggle }: Collapsible
           {items.map((item, i) => (
             <View key={i} style={styles.bulletRow}>
               <View style={styles.bullet} />
-              <ThemedText style={[styles.bulletText, { color: colors.textSecondary }]}>{item}</ThemedText>
+              <ThemedText
+                style={[styles.bulletText, { color: colors.textSecondary }]}
+              >
+                {item}
+              </ThemedText>
             </View>
           ))}
         </View>
@@ -188,6 +252,7 @@ function CollapsibleList({ title, icon, items, expanded, onToggle }: Collapsible
 }
 
 export default function WisdomScreen() {
+  const { height: windowHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const tabBarHeight = useBottomTabBarHeight();
@@ -202,13 +267,18 @@ export default function WisdomScreen() {
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
       />
+      <ScreenHero
+        image={DivineArt.shivaDoorway}
+        height={windowHeight * 0.58}
+        fadeTo={colors.background}
+      />
 
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={[
           styles.content,
           {
-            paddingTop: headerHeight + Spacing.xl,
+            paddingTop: headerHeight + windowHeight * 0.3,
             paddingBottom: tabBarHeight + Spacing["3xl"],
           },
         ]}
@@ -233,17 +303,29 @@ export default function WisdomScreen() {
                 <Feather name="edit-3" size={20} color="#7EAFFF" />
               </View>
               <View>
-                <ThemedText style={styles.journalBannerTitle}>My Journal</ThemedText>
-                <ThemedText style={styles.journalBannerSub}>Record your spiritual reflections</ThemedText>
+                <ThemedText style={styles.journalBannerTitle}>
+                  My Journal
+                </ThemedText>
+                <ThemedText style={styles.journalBannerSub}>
+                  Record your spiritual reflections
+                </ThemedText>
               </View>
             </View>
-            <Feather name="chevron-right" size={20} color="rgba(126,175,255,0.7)" />
+            <Feather
+              name="chevron-right"
+              size={20}
+              color="rgba(126,175,255,0.7)"
+            />
           </Pressable>
         </Animated.View>
 
         <MantraSection />
 
-        <ThemedText style={[styles.insightsSectionTitle, { color: colors.textPrimary }]}>Spiritual Insights</ThemedText>
+        <ThemedText
+          style={[styles.insightsSectionTitle, { color: colors.textPrimary }]}
+        >
+          Spiritual Insights
+        </ThemedText>
 
         {WISDOM_DATA.length > 0 ? (
           <View style={styles.cardsList}>
@@ -258,7 +340,9 @@ export default function WisdomScreen() {
               style={styles.emptyImage}
               resizeMode="contain"
             />
-            <ThemedText style={styles.emptyTitle}>More Wisdom Coming</ThemedText>
+            <ThemedText style={styles.emptyTitle}>
+              More Wisdom Coming
+            </ThemedText>
             <ThemedText style={styles.emptyText}>
               We are preparing sacred teachings for your spiritual journey
             </ThemedText>
