@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from "react";
-import { View, StyleSheet, Image, ScrollView, RefreshControl, Pressable, ActivityIndicator } from "react-native";
+import { View, StyleSheet, Image, ScrollView, RefreshControl, Pressable, ActivityIndicator, useWindowDimensions } from "react-native";
+import { VisionVideo } from "@/components/divine/VisionVideo";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
@@ -59,6 +60,7 @@ function getDayAbbreviation(dateStr: string): string {
 }
 
 export default function ProgressScreen() {
+  const { height: windowHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const tabBarHeight = useBottomTabBarHeight();
@@ -148,13 +150,14 @@ export default function ProgressScreen() {
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
       />
+      <VisionVideo height={windowHeight * 0.62} fadeTo={colors.background} />
 
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={[
           styles.content,
           {
-            paddingTop: headerHeight + Spacing.xl,
+            paddingTop: headerHeight + windowHeight * 0.3,
             paddingBottom: tabBarHeight + Spacing["3xl"],
           },
         ]}

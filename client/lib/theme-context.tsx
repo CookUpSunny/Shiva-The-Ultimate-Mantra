@@ -55,18 +55,21 @@ interface ThemeContextType {
 }
 
 const ThemeContext = createContext<ThemeContextType>({
-  isDark: false,
-  colors: LIGHT,
+  isDark: true,
+  colors: DARK,
   toggleTheme: () => {},
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [isDark, setIsDark] = useState(false);
+  // Dark is the default look of the redesign; light stays available in Settings.
+  const [isDark, setIsDark] = useState(true);
 
   useEffect(() => {
-    AsyncStorage.getItem(THEME_KEY).then(val => {
-      if (val === "dark") setIsDark(true);
-    }).catch(() => {});
+    AsyncStorage.getItem(THEME_KEY)
+      .then((val) => {
+        if (val === "light") setIsDark(false);
+      })
+      .catch(() => {});
   }, []);
 
   const toggleTheme = async () => {
@@ -78,7 +81,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <ThemeContext.Provider value={{ isDark, colors: isDark ? DARK : LIGHT, toggleTheme }}>
+    <ThemeContext.Provider
+      value={{ isDark, colors: isDark ? DARK : LIGHT, toggleTheme }}
+    >
       {children}
     </ThemeContext.Provider>
   );

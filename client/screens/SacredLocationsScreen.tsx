@@ -10,6 +10,7 @@ import {
   Linking,
   ActivityIndicator,
   ImageBackground,
+  useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
@@ -23,9 +24,19 @@ import Animated, { FadeInDown, FadeIn } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
 
 import { ThemedText } from "@/components/ThemedText";
+import { DivineBackdrop } from "@/components/divine/DivineBackdrop";
+import { Embers } from "@/components/divine/Embers";
+import { GlowButton } from "@/components/divine/GlowButton";
+import { Divine, DivineArt, DivineFonts } from "@/constants/divine";
 import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
 import { usePremium } from "@/lib/premium";
-import { TEMPLES, CATEGORY_LABELS, getLocationImageSource, type SacredLocation, type LocationCategory } from "@/data/temples";
+import {
+  TEMPLES,
+  CATEGORY_LABELS,
+  getLocationImageSource,
+  type SacredLocation,
+  type LocationCategory,
+} from "@/data/temples";
 import {
   distanceMiles,
   formatDistance,
@@ -36,14 +47,30 @@ import {
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 import type { SacredLocationsStackParamList } from "@/navigation/SacredLocationsStackNavigator";
 // Map module is platform-resolved (MapModule.web.ts stubs out on web)
-import { MapView, Marker, PROVIDER_DEFAULT, isMapAvailable } from "../lib/MapModule";
+import {
+  MapView,
+  Marker,
+  PROVIDER_DEFAULT,
+  isMapAvailable,
+} from "../lib/MapModule";
+
+const TEMPLE_HALL = DivineArt.templeHall;
 
 type FilterKey = "all" | LocationCategory | "favorites";
-const FILTERS: FilterKey[] = ["all", "shiva", "hindu", "meditation", "favorites"];
+const FILTERS: FilterKey[] = [
+  "all",
+  "shiva",
+  "hindu",
+  "meditation",
+  "favorites",
+];
 
 type ViewMode = "list" | "map";
 
-type SacredNav = NativeStackNavigationProp<SacredLocationsStackParamList, "SacredLocations">;
+type SacredNav = NativeStackNavigationProp<
+  SacredLocationsStackParamList,
+  "SacredLocations"
+>;
 type RootNav = NativeStackNavigationProp<RootStackParamList>;
 
 export default function SacredLocationsScreen() {
@@ -56,14 +83,19 @@ export default function SacredLocationsScreen() {
   const [filter, setFilter] = useState<FilterKey>("all");
   const [view, setView] = useState<ViewMode>("list");
   const [search, setSearch] = useState("");
-  const [userCoords, setUserCoords] = useState<{ lat: number; lon: number } | null>(null);
-  const [locationStatus, setLocationStatus] = useState<"idle" | "requesting" | "granted" | "denied">("idle");
+  const [userCoords, setUserCoords] = useState<{
+    lat: number;
+    lon: number;
+  } | null>(null);
+  const [locationStatus, setLocationStatus] = useState<
+    "idle" | "requesting" | "granted" | "denied"
+  >("idle");
   const [favorites, setFavorites] = useState<string[]>([]);
 
   useFocusEffect(
     useCallback(() => {
       getFavoriteLocationIds().then(setFavorites);
-    }, [])
+    }, []),
   );
 
   const requestLocation = useCallback(async () => {
@@ -91,7 +123,12 @@ export default function SacredLocationsScreen() {
   const enriched = useMemo(() => {
     return TEMPLES.map((loc) => {
       const distance = userCoords
-        ? distanceMiles(userCoords.lat, userCoords.lon, loc.latitude, loc.longitude)
+        ? distanceMiles(
+            userCoords.lat,
+            userCoords.lon,
+            loc.latitude,
+            loc.longitude,
+          )
         : null;
       return { ...loc, distance };
     });
@@ -106,7 +143,8 @@ export default function SacredLocationsScreen() {
     }
     list = searchLocations(list, search);
     return [...list].sort((a, b) => {
-      if (a.distance == null && b.distance == null) return a.name.localeCompare(b.name);
+      if (a.distance == null && b.distance == null)
+        return a.name.localeCompare(b.name);
       if (a.distance == null) return 1;
       if (b.distance == null) return -1;
       return a.distance - b.distance;
@@ -114,7 +152,13 @@ export default function SacredLocationsScreen() {
   }, [enriched, filter, search, favorites]);
 
   if (!isPremium) {
-    return <LockedPreview onUnlock={() => navigation.navigate("Premium")} headerHeight={headerHeight} tabBarHeight={tabBarHeight} />;
+    return (
+      <LockedPreview
+        onUnlock={() => navigation.navigate("Premium")}
+        headerHeight={headerHeight}
+        tabBarHeight={tabBarHeight}
+      />
+    );
   }
 
   const initialRegion = userCoords
@@ -138,7 +182,9 @@ export default function SacredLocationsScreen() {
         style={StyleSheet.absoluteFill}
       />
 
-      <View style={[styles.headerArea, { paddingTop: headerHeight + Spacing.sm }]}>
+      <View
+        style={[styles.headerArea, { paddingTop: headerHeight + Spacing.sm }]}
+      >
         <View style={styles.searchRow}>
           <Feather name="search" size={16} color={AppColors.textSecondary} />
           <TextInput
@@ -152,7 +198,11 @@ export default function SacredLocationsScreen() {
           />
           {search.length > 0 ? (
             <Pressable onPress={() => setSearch("")} hitSlop={10}>
-              <Feather name="x-circle" size={16} color={AppColors.textSecondary} />
+              <Feather
+                name="x-circle"
+                size={16}
+                color={AppColors.textSecondary}
+              />
             </Pressable>
           ) : null}
         </View>
@@ -174,7 +224,9 @@ export default function SacredLocationsScreen() {
                 style={[styles.chip, active && styles.chipActive]}
                 testID={`filter-${key}`}
               >
-                <ThemedText style={[styles.chipText, active && styles.chipTextActive]}>
+                <ThemedText
+                  style={[styles.chipText, active && styles.chipTextActive]}
+                >
                   {CATEGORY_LABELS[key]}
                 </ThemedText>
               </Pressable>
@@ -205,9 +257,15 @@ export default function SacredLocationsScreen() {
               <ActivityIndicator size="small" color={AppColors.saffron} />
             ) : (
               <Feather
-                name={locationStatus === "granted" ? "navigation-2" : "navigation"}
+                name={
+                  locationStatus === "granted" ? "navigation-2" : "navigation"
+                }
                 size={16}
-                color={locationStatus === "granted" ? AppColors.saffron : AppColors.textSecondary}
+                color={
+                  locationStatus === "granted"
+                    ? AppColors.saffron
+                    : AppColors.textSecondary
+                }
               />
             )}
           </Pressable>
@@ -254,7 +312,9 @@ export default function SacredLocationsScreen() {
             <View style={styles.empty}>
               <Feather name="compass" size={48} color={AppColors.border} />
               <ThemedText style={styles.emptyTitle}>
-                {filter === "favorites" ? "No favorites yet" : "No locations found"}
+                {filter === "favorites"
+                  ? "No favorites yet"
+                  : "No locations found"}
               </ThemedText>
               <ThemedText style={styles.emptyBody}>
                 {filter === "favorites"
@@ -286,8 +346,14 @@ function ToolbarToggle({
       style={[styles.toolbarBtn, active && styles.toolbarBtnActive]}
       testID={`view-${label.toLowerCase()}`}
     >
-      <Feather name={icon} size={14} color={active ? "#FFFFFF" : AppColors.warmBrown} />
-      <ThemedText style={[styles.toolbarBtnText, active && styles.toolbarBtnTextActive]}>
+      <Feather
+        name={icon}
+        size={14}
+        color={active ? "#FFFFFF" : AppColors.warmBrown}
+      />
+      <ThemedText
+        style={[styles.toolbarBtnText, active && styles.toolbarBtnTextActive]}
+      >
         {label}
       </ThemedText>
     </Pressable>
@@ -310,14 +376,23 @@ function LocationCard({
 
   return (
     <Animated.View entering={FadeInDown.delay(index * 50).duration(350)}>
-      <Pressable onPress={onPress} style={styles.card} testID={`card-location-${location.id}`}>
+      <Pressable
+        onPress={onPress}
+        style={styles.card}
+        testID={`card-location-${location.id}`}
+      >
         <ImageBackground
           source={getLocationImageSource(location)}
           style={styles.cardThumb}
           imageStyle={styles.cardThumbImage}
           resizeMode="cover"
         >
-          <View style={[styles.cardThumbOverlay, { backgroundColor: accent.fg + "55" }]}>
+          <View
+            style={[
+              styles.cardThumbOverlay,
+              { backgroundColor: accent.fg + "55" },
+            ]}
+          >
             <Feather name={accent.icon} size={16} color="#FFFFFF" />
           </View>
         </ImageBackground>
@@ -332,7 +407,9 @@ function LocationCard({
           </View>
           <ThemedText style={styles.cardLocation} numberOfLines={1}>
             {location.city}, {location.state}
-            {location.distance != null ? `  ·  ${formatDistance(location.distance)}` : ""}
+            {location.distance != null
+              ? `  ·  ${formatDistance(location.distance)}`
+              : ""}
           </ThemedText>
           {status ? (
             <View style={styles.cardStatusRow}>
@@ -348,7 +425,11 @@ function LocationCard({
             </View>
           ) : null}
         </View>
-        <Feather name="chevron-right" size={18} color={AppColors.textSecondary} />
+        <Feather
+          name="chevron-right"
+          size={18}
+          color={AppColors.textSecondary}
+        />
       </Pressable>
     </Animated.View>
   );
@@ -367,9 +448,16 @@ function MapPanel({
 }) {
   if (!isMapAvailable || !MapView) {
     return (
-      <View style={[styles.mapFallback, { paddingBottom: tabBarHeight + Spacing.xl }]}>
+      <View
+        style={[
+          styles.mapFallback,
+          { paddingBottom: tabBarHeight + Spacing.xl },
+        ]}
+      >
         <Feather name="map" size={48} color={AppColors.gold} />
-        <ThemedText style={styles.mapFallbackTitle}>Map view requires a device</ThemedText>
+        <ThemedText style={styles.mapFallbackTitle}>
+          Map view requires a device
+        </ThemedText>
         <ThemedText style={styles.mapFallbackBody}>
           Open the app on iOS or Android in Expo Go to view the sacred map.
         </ThemedText>
@@ -413,61 +501,73 @@ function LockedPreview({
   headerHeight: number;
   tabBarHeight: number;
 }) {
+  const { height } = useWindowDimensions();
   return (
-    <View style={styles.container}>
-      <LinearGradient
-        colors={["#FFF6E6", "#FFE0B0", "#FFC082"]}
-        style={StyleSheet.absoluteFill}
-      />
+    <View style={[styles.container, { backgroundColor: Divine.night }]}>
+      <DivineBackdrop image={TEMPLE_HALL} reach={0.7} />
+      <Embers count={10} />
       <ScrollView
         contentContainerStyle={[
           styles.lockedScroll,
           {
-            paddingTop: headerHeight + Spacing["2xl"],
+            paddingTop: headerHeight + height * 0.36,
             paddingBottom: tabBarHeight + Spacing["2xl"],
           },
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <Animated.View entering={FadeIn.duration(500)} style={styles.lockedHero}>
-          <View style={styles.lockedHaloOuter}>
-            <View style={styles.lockedHaloInner}>
-              <Feather name="lock" size={42} color="#FFFFFF" />
-            </View>
+        <Animated.View
+          entering={FadeIn.duration(600)}
+          style={styles.lockedHero}
+        >
+          <View style={styles.lockedBadge}>
+            <Feather name="lock" size={12} color={Divine.gold} />
+            <ThemedText style={styles.lockedKicker}>PREMIUM</ThemedText>
           </View>
-          <ThemedText style={styles.lockedKicker}>PREMIUM FEATURE</ThemedText>
           <ThemedText style={styles.lockedTitle}>Temple Mode</ThemedText>
-          <ThemedText style={styles.lockedSubtitle}>SACRED LOCATIONS</ThemedText>
+          <ThemedText style={styles.lockedSubtitle}>
+            SACRED LOCATIONS
+          </ThemedText>
           <ThemedText style={styles.lockedBody}>
-            Discover sacred places. Meditate with intention. Honor the tradition.
+            Discover sacred places. Meditate with intention. Honor the
+            tradition.
           </ThemedText>
         </Animated.View>
 
         <View style={styles.lockedFeatureCard}>
-          <ThemedText style={styles.lockedFeatureTitle}>What you'll unlock</ThemedText>
-          <FeatureRow icon="map-pin" text="Find Hindu temples & meditation centers near you" />
-          <FeatureRow icon="map" text="Beautiful map view with sacred location pins" />
-          <FeatureRow icon="filter" text="Filter by Shiva temples, meditation centers, favorites" />
+          <ThemedText style={styles.lockedFeatureTitle}>
+            WHAT YOU&apos;LL UNLOCK
+          </ThemedText>
+          <FeatureRow
+            icon="map-pin"
+            text="Find Hindu temples & meditation centers near you"
+          />
+          <FeatureRow
+            icon="map"
+            text="Beautiful map view with sacred location pins"
+          />
+          <FeatureRow
+            icon="filter"
+            text="Filter by Shiva temples, meditation centers, favorites"
+          />
           <FeatureRow icon="heart" text="Save your favorite sacred places" />
-          <FeatureRow icon="book-open" text="Meditation guidance & temple etiquette" />
-          <FeatureRow icon="share-2" text="Share sacred places with loved ones" />
+          <FeatureRow
+            icon="book-open"
+            text="Meditation guidance & temple etiquette"
+          />
+          <FeatureRow
+            icon="share-2"
+            text="Share sacred places with loved ones"
+          />
         </View>
 
-        <Pressable
+        <GlowButton
+          label="UNLOCK TEMPLE MODE"
+          icon="star"
           onPress={onUnlock}
           style={styles.unlockBtn}
           testID="button-unlock-premium"
-        >
-          <LinearGradient
-            colors={["#F8B347", "#E8751A"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.unlockBtnGradient}
-          >
-            <Feather name="star" size={16} color="#FFFFFF" />
-            <ThemedText style={styles.unlockBtnText}>Unlock Premium</ThemedText>
-          </LinearGradient>
-        </Pressable>
+        />
 
         <ThemedText style={styles.lockedFooter}>
           Discover temples, meditation centers, and sacred spaces near you.
@@ -477,11 +577,17 @@ function LockedPreview({
   );
 }
 
-function FeatureRow({ icon, text }: { icon: keyof typeof Feather.glyphMap; text: string }) {
+function FeatureRow({
+  icon,
+  text,
+}: {
+  icon: keyof typeof Feather.glyphMap;
+  text: string;
+}) {
   return (
     <View style={styles.featureRow}>
       <View style={styles.featureIconWrap}>
-        <Feather name={icon} size={14} color={AppColors.saffron} />
+        <Feather name={icon} size={14} color={Divine.gold} />
       </View>
       <ThemedText style={styles.featureText}>{text}</ThemedText>
     </View>
@@ -491,11 +597,26 @@ function FeatureRow({ icon, text }: { icon: keyof typeof Feather.glyphMap; text:
 function categoryAccent(cat: LocationCategory) {
   switch (cat) {
     case "shiva":
-      return { bg: "rgba(218, 41, 28, 0.12)", fg: "#DA291C", pin: "#DA291C", icon: "triangle" as const };
+      return {
+        bg: "rgba(218, 41, 28, 0.12)",
+        fg: "#DA291C",
+        pin: "#DA291C",
+        icon: "triangle" as const,
+      };
     case "hindu":
-      return { bg: "rgba(232, 117, 26, 0.14)", fg: "#E8751A", pin: "#E8751A", icon: "home" as const };
+      return {
+        bg: "rgba(232, 117, 26, 0.14)",
+        fg: "#E8751A",
+        pin: "#E8751A",
+        icon: "home" as const,
+      };
     case "meditation":
-      return { bg: "rgba(212, 168, 67, 0.15)", fg: "#B8922E", pin: "#D4A843", icon: "sun" as const };
+      return {
+        bg: "rgba(212, 168, 67, 0.15)",
+        fg: "#B8922E",
+        pin: "#D4A843",
+        icon: "sun" as const,
+      };
   }
 }
 
@@ -709,82 +830,73 @@ const styles = StyleSheet.create({
   },
   // Locked preview
   lockedScroll: {
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Spacing.xl,
     alignItems: "stretch",
   },
   lockedHero: {
     alignItems: "center",
-    marginBottom: Spacing["2xl"],
+    marginBottom: Spacing.xl,
+    paddingVertical: Spacing.lg,
+    paddingHorizontal: Spacing.md,
+    borderRadius: BorderRadius.lg,
+    backgroundColor: "rgba(7,5,13,0.62)",
+    borderWidth: 1,
+    borderColor: Divine.hairline,
   },
-  lockedHaloOuter: {
-    width: 130,
-    height: 130,
-    borderRadius: 65,
-    backgroundColor: "rgba(232, 117, 26, 0.18)",
+  lockedBadge: {
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    marginBottom: Spacing.lg,
-  },
-  lockedHaloInner: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    backgroundColor: "#E8751A",
-    alignItems: "center",
-    justifyContent: "center",
-    ...Platform.select({
-      ios: {
-        shadowColor: "#E8751A",
-        shadowOpacity: 0.6,
-        shadowRadius: 24,
-        shadowOffset: { width: 0, height: 0 },
-      },
-      android: { elevation: 12 },
-    }),
+    gap: 6,
+    paddingHorizontal: 12,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: "rgba(7,5,13,0.6)",
+    borderWidth: 1,
+    borderColor: Divine.hairline,
   },
   lockedKicker: {
     fontSize: 11,
     fontWeight: "700",
-    letterSpacing: 2,
-    color: "#DA291C",
-    marginTop: Spacing.sm,
+    letterSpacing: 2.5,
+    color: Divine.gold,
   },
   lockedTitle: {
-    fontSize: 32,
-    fontWeight: "800",
-    color: AppColors.warmBrown,
-    marginTop: 6,
-    letterSpacing: 1,
+    fontFamily: DivineFonts.display,
+    fontSize: 36,
+    color: Divine.text,
+    marginTop: 12,
+    textAlign: "center",
+    textShadowColor: "rgba(255,170,60,0.55)",
+    textShadowRadius: 18,
+    textShadowOffset: { width: 0, height: 0 },
   },
   lockedSubtitle: {
-    fontSize: 14,
-    fontWeight: "700",
-    letterSpacing: 4,
-    color: AppColors.saffron,
-    marginTop: 2,
+    fontFamily: DivineFonts.displayRegular,
+    fontSize: 13,
+    letterSpacing: 5,
+    color: Divine.gold,
+    marginTop: 4,
   },
   lockedBody: {
     marginTop: Spacing.md,
-    fontSize: 14,
-    lineHeight: 20,
-    color: AppColors.warmBrown,
+    fontSize: 15,
+    color: Divine.textSoft,
     textAlign: "center",
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Spacing.sm,
   },
   lockedFeatureCard: {
-    backgroundColor: "rgba(255,255,255,0.92)",
+    backgroundColor: "rgba(14,10,24,0.78)",
     borderRadius: BorderRadius.lg,
     padding: Spacing.xl,
     borderWidth: 1,
-    borderColor: AppColors.border,
+    borderColor: Divine.hairline,
     gap: Spacing.md,
-    ...Shadows.subtle,
   },
   lockedFeatureTitle: {
-    fontSize: 13,
+    fontSize: 11,
     fontWeight: "700",
-    letterSpacing: 1.5,
-    color: AppColors.warmBrown,
+    letterSpacing: 3,
+    color: Divine.gold,
     marginBottom: Spacing.xs,
   },
   featureRow: {
@@ -793,42 +905,27 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   featureIconWrap: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: "rgba(232, 117, 26, 0.14)",
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: "rgba(242,194,107,0.12)",
+    borderWidth: 1,
+    borderColor: Divine.hairline,
     alignItems: "center",
     justifyContent: "center",
   },
   featureText: {
     flex: 1,
-    fontSize: 13,
-    color: AppColors.textPrimary,
-    lineHeight: 18,
+    fontSize: 14,
+    color: Divine.text,
   },
   unlockBtn: {
     marginTop: Spacing["2xl"],
-    borderRadius: BorderRadius.full,
-    overflow: "hidden",
-    ...Shadows.saffronGlow,
-  },
-  unlockBtnGradient: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: Spacing.sm,
-    paddingVertical: 16,
-  },
-  unlockBtnText: {
-    fontSize: 15,
-    fontWeight: "700",
-    color: "#FFFFFF",
-    letterSpacing: 0.5,
   },
   lockedFooter: {
     marginTop: Spacing.lg,
     fontSize: 12,
-    color: AppColors.textSecondary,
+    color: Divine.textFaint,
     textAlign: "center",
     paddingHorizontal: Spacing.lg,
   },

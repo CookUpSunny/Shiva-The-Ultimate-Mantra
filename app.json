@@ -89,7 +89,8 @@
           "isAndroidBackgroundLocationEnabled": false
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      "expo-video"
     ],
     "experiments": {
       "reactCompiler": true
