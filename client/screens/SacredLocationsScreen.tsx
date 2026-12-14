@@ -26,6 +26,7 @@ import * as Haptics from "expo-haptics";
 import { ThemedText } from "@/components/ThemedText";
 import { DivineBackdrop } from "@/components/divine/DivineBackdrop";
 import { Embers } from "@/components/divine/Embers";
+import { GlassBackdrop } from "@/components/divine/Glass";
 import { GlowButton } from "@/components/divine/GlowButton";
 import { Divine, DivineArt, DivineFonts } from "@/constants/divine";
 import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
@@ -520,6 +521,7 @@ function LockedPreview({
           entering={FadeIn.duration(600)}
           style={styles.lockedHero}
         >
+          <GlassBackdrop of={styles.lockedHero} />
           <View style={styles.lockedBadge}>
             <Feather name="lock" size={12} color={Divine.gold} />
             <ThemedText style={styles.lockedKicker}>PREMIUM</ThemedText>
@@ -535,6 +537,7 @@ function LockedPreview({
         </Animated.View>
 
         <View style={styles.lockedFeatureCard}>
+          <GlassBackdrop of={styles.lockedFeatureCard} />
           <ThemedText style={styles.lockedFeatureTitle}>
             WHAT YOU&apos;LL UNLOCK
           </ThemedText>
@@ -839,9 +842,6 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.lg,
     paddingHorizontal: Spacing.md,
     borderRadius: BorderRadius.lg,
-    backgroundColor: "rgba(7,5,13,0.62)",
-    borderWidth: 1,
-    borderColor: Divine.hairline,
   },
   lockedBadge: {
     flexDirection: "row",
@@ -885,11 +885,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.sm,
   },
   lockedFeatureCard: {
-    backgroundColor: "rgba(14,10,24,0.78)",
     borderRadius: BorderRadius.lg,
     padding: Spacing.xl,
-    borderWidth: 1,
-    borderColor: Divine.hairline,
     gap: Spacing.md,
   },
   lockedFeatureTitle: {

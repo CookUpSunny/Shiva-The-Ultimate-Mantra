@@ -1,14 +1,7 @@
 import React, { useEffect } from "react";
-import {
-  Platform,
-  Pressable,
-  StyleSheet,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import Animated, {
@@ -20,6 +13,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { Divine } from "@/constants/divine";
+import { GlassSurface } from "@/components/divine/Glass";
 
 const BAR_H = 66;
 const SIDE = 14;
@@ -123,24 +117,23 @@ export function DivineTabBar({
       style={[styles.wrap, { height: BAR_H + bottomGap + 6 }]}
       pointerEvents="box-none"
     >
-      <View
+      <GlassSurface
         style={[styles.bar, { left: SIDE, right: SIDE, bottom: bottomGap }]}
+        radius={BAR_H / 2}
+        intensity={60}
       >
-        {Platform.OS === "ios" ? (
-          <BlurView
-            intensity={55}
-            tint="dark"
-            style={StyleSheet.absoluteFill}
-          />
-        ) : null}
-        <View style={[StyleSheet.absoluteFill, styles.tint]} />
         <Animated.View
           style={[styles.lens, { width: tabW }, lensStyle]}
           pointerEvents="none"
         >
           <View style={styles.lensInner}>
             <LinearGradient
-              colors={["rgba(255,227,163,0.32)", "rgba(242,194,107,0.12)"]}
+              colors={[
+                "rgba(255,240,205,0.38)",
+                "rgba(242,194,107,0.14)",
+                "rgba(242,194,107,0.22)",
+              ]}
+              locations={[0, 0.55, 1]}
               style={StyleSheet.absoluteFill}
             />
           </View>
@@ -177,7 +170,7 @@ export function DivineTabBar({
             />
           );
         })}
-      </View>
+      </GlassSurface>
     </View>
   );
 }
@@ -189,17 +182,10 @@ const styles = StyleSheet.create({
     height: BAR_H,
     borderRadius: BAR_H / 2,
     flexDirection: "row",
-    overflow: "hidden",
-    borderWidth: 1,
-    borderColor: "rgba(242,194,107,0.32)",
     shadowColor: "#000",
     shadowOpacity: 0.5,
     shadowRadius: 20,
     shadowOffset: { width: 0, height: 10 },
-  },
-  tint: {
-    backgroundColor:
-      Platform.OS === "ios" ? "rgba(10,7,18,0.55)" : "rgba(10,7,18,0.94)",
   },
   lens: {
     position: "absolute",
@@ -219,6 +205,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     borderWidth: 1,
     borderColor: "rgba(255,227,163,0.45)",
+    borderTopColor: "rgba(255,245,220,0.8)",
   },
   lensDot: {
     position: "absolute",

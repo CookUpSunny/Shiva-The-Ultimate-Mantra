@@ -1,5 +1,14 @@
 import React, { useState, useCallback } from "react";
-import { View, StyleSheet, Image, ScrollView, RefreshControl, Pressable, ActivityIndicator, useWindowDimensions } from "react-native";
+import {
+  View,
+  StyleSheet,
+  Image,
+  ScrollView,
+  RefreshControl,
+  Pressable,
+  ActivityIndicator,
+  useWindowDimensions,
+} from "react-native";
 import { VisionVideo } from "@/components/divine/VisionVideo";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
@@ -8,19 +17,24 @@ import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
-import Animated, {
-  FadeInDown,
-  FadeInUp,
-} from "react-native-reanimated";
+import Animated, { FadeInDown, FadeInUp } from "react-native-reanimated";
 
 import { ThemedText } from "@/components/ThemedText";
 import { Card } from "@/components/Card";
 import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
-import { getUserProgress, getLevelInfo, LEVELS, UserProgress, getMeditationHistory, MeditationSession } from "@/lib/storage";
+import {
+  getUserProgress,
+  getLevelInfo,
+  LEVELS,
+  UserProgress,
+  getMeditationHistory,
+  MeditationSession,
+} from "@/lib/storage";
 import { usePremium } from "@/lib/premium";
 import { useTheme } from "@/lib/theme-context";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
 import { ProgressStackParamList } from "@/navigation/ProgressStackNavigator";
+import { GlassBackdrop } from "@/components/divine/Glass";
 
 const BADGE_IMAGES = {
   seeker: require("../assets/badge-seeker.png"),
@@ -35,10 +49,38 @@ const PREMIUM_LEVELS = [
 ];
 
 const MILESTONES = [
-  { id: "1hr", title: "First Hour", description: "Meditate for 1 hour total", target: 60, unit: "minutes", icon: "clock" as const },
-  { id: "7streak", title: "Week Warrior", description: "7-day meditation streak", target: 7, unit: "streak", icon: "zap" as const },
-  { id: "30sessions", title: "Devoted Practitioner", description: "Complete 30 sessions", target: 30, unit: "sessions", icon: "award" as const },
-  { id: "100sessions", title: "Sacred Master", description: "Complete 100 sessions", target: 100, unit: "sessions", icon: "star" as const },
+  {
+    id: "1hr",
+    title: "First Hour",
+    description: "Meditate for 1 hour total",
+    target: 60,
+    unit: "minutes",
+    icon: "clock" as const,
+  },
+  {
+    id: "7streak",
+    title: "Week Warrior",
+    description: "7-day meditation streak",
+    target: 7,
+    unit: "streak",
+    icon: "zap" as const,
+  },
+  {
+    id: "30sessions",
+    title: "Devoted Practitioner",
+    description: "Complete 30 sessions",
+    target: 30,
+    unit: "sessions",
+    icon: "award" as const,
+  },
+  {
+    id: "100sessions",
+    title: "Sacred Master",
+    description: "Complete 100 sessions",
+    target: 100,
+    unit: "sessions",
+    icon: "star" as const,
+  },
 ];
 
 const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -66,12 +108,15 @@ export default function ProgressScreen() {
   const tabBarHeight = useBottomTabBarHeight();
   const { isPremium, purchaseMonthly, purchaseAnnual } = usePremium();
   const { colors } = useTheme();
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const [progress, setProgress] = useState<UserProgress | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [history, setHistory] = useState<MeditationSession[]>([]);
-  const [purchaseLoading, setPurchaseLoading] = useState<"monthly" | "annual" | null>(null);
+  const [purchaseLoading, setPurchaseLoading] = useState<
+    "monthly" | "annual" | null
+  >(null);
 
   const loadProgress = useCallback(async () => {
     const data = await getUserProgress();
@@ -83,7 +128,7 @@ export default function ProgressScreen() {
   useFocusEffect(
     useCallback(() => {
       loadProgress();
-    }, [loadProgress])
+    }, [loadProgress]),
   );
 
   const onRefresh = useCallback(async () => {
@@ -104,7 +149,9 @@ export default function ProgressScreen() {
   const last7Days = getLast7Days();
   const historyDates = new Set(history.map((s) => s.date.split("T")[0]));
 
-  const getMilestoneProgress = (milestone: typeof MILESTONES[number]): number => {
+  const getMilestoneProgress = (
+    milestone: (typeof MILESTONES)[number],
+  ): number => {
     if (!progress) return 0;
     switch (milestone.unit) {
       case "minutes":
@@ -118,7 +165,9 @@ export default function ProgressScreen() {
     }
   };
 
-  const getMilestoneCurrentValue = (milestone: typeof MILESTONES[number]): number => {
+  const getMilestoneCurrentValue = (
+    milestone: (typeof MILESTONES)[number],
+  ): number => {
     if (!progress) return 0;
     switch (milestone.unit) {
       case "minutes":
@@ -132,15 +181,18 @@ export default function ProgressScreen() {
     }
   };
 
-  const handleUpgrade = useCallback(async (tier: "monthly" | "annual") => {
-    setPurchaseLoading(tier);
-    try {
-      const fn = tier === "monthly" ? purchaseMonthly : purchaseAnnual;
-      await fn();
-    } finally {
-      setPurchaseLoading(null);
-    }
-  }, [purchaseMonthly, purchaseAnnual]);
+  const handleUpgrade = useCallback(
+    async (tier: "monthly" | "annual") => {
+      setPurchaseLoading(tier);
+      try {
+        const fn = tier === "monthly" ? purchaseMonthly : purchaseAnnual;
+        await fn();
+      } finally {
+        setPurchaseLoading(null);
+      }
+    },
+    [purchaseMonthly, purchaseAnnual],
+  );
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -173,29 +225,46 @@ export default function ProgressScreen() {
       >
         {progress && levelInfo ? (
           <>
-            <Animated.View entering={FadeInDown.delay(100).duration(500)} style={styles.levelSection}>
+            <Animated.View
+              entering={FadeInDown.delay(100).duration(500)}
+              style={styles.levelSection}
+            >
               <View style={styles.levelBadgeContainer}>
                 <Image
-                  source={BADGE_IMAGES[levelInfo.currentLevel.badge as keyof typeof BADGE_IMAGES]}
+                  source={
+                    BADGE_IMAGES[
+                      levelInfo.currentLevel.badge as keyof typeof BADGE_IMAGES
+                    ]
+                  }
                   style={styles.levelBadge}
                   resizeMode="contain"
                 />
               </View>
-              <ThemedText style={[styles.levelName, { color: colors.textPrimary }]}>{levelInfo.currentLevel.name}</ThemedText>
-              <ThemedText style={styles.levelLabel}>Level {levelInfo.currentLevel.level}</ThemedText>
-              
+              <ThemedText
+                style={[styles.levelName, { color: colors.textPrimary }]}
+              >
+                {levelInfo.currentLevel.name}
+              </ThemedText>
+              <ThemedText style={styles.levelLabel}>
+                Level {levelInfo.currentLevel.level}
+              </ThemedText>
+
               {levelInfo.nextLevel ? (
                 <View style={styles.progressBarContainer}>
                   <View style={styles.progressBarBackground}>
                     <LinearGradient
                       colors={[AppColors.gold, AppColors.saffron]}
-                      style={[styles.progressBarFill, { width: `${levelInfo.progress * 100}%` }]}
+                      style={[
+                        styles.progressBarFill,
+                        { width: `${levelInfo.progress * 100}%` },
+                      ]}
                       start={{ x: 0, y: 0 }}
                       end={{ x: 1, y: 0 }}
                     />
                   </View>
                   <ThemedText style={styles.progressText}>
-                    {levelInfo.sessionsToNextLevel} sessions to {levelInfo.nextLevel.name}
+                    {levelInfo.sessionsToNextLevel} sessions to{" "}
+                    {levelInfo.nextLevel.name}
                   </ThemedText>
                 </View>
               ) : (
@@ -205,46 +274,107 @@ export default function ProgressScreen() {
               )}
             </Animated.View>
 
-            <Animated.View entering={FadeInDown.delay(200).duration(500)} style={styles.statsGrid}>
-              <View style={[styles.statCard, { backgroundColor: colors.surface }]}>
+            <Animated.View
+              entering={FadeInDown.delay(200).duration(500)}
+              style={styles.statsGrid}
+            >
+              <View style={styles.statCard}>
+                <GlassBackdrop of={styles.statCard} />
                 <View style={styles.statCardInner}>
-                  <View style={[styles.statIconContainer, { backgroundColor: "rgba(232, 117, 26, 0.12)" }]}>
+                  <View
+                    style={[
+                      styles.statIconContainer,
+                      { backgroundColor: "rgba(232, 117, 26, 0.12)" },
+                    ]}
+                  >
                     <Feather name="zap" size={22} color={AppColors.saffron} />
                   </View>
-                  <ThemedText style={[styles.statValue, { color: colors.textPrimary }]}>{progress.currentStreak}</ThemedText>
-                  <ThemedText style={[styles.statLabel, { color: colors.textSecondary }]}>Day Streak</ThemedText>
+                  <ThemedText
+                    style={[styles.statValue, { color: colors.textPrimary }]}
+                  >
+                    {progress.currentStreak}
+                  </ThemedText>
+                  <ThemedText
+                    style={[styles.statLabel, { color: colors.textSecondary }]}
+                  >
+                    Day Streak
+                  </ThemedText>
                 </View>
               </View>
 
-              <View style={[styles.statCard, { backgroundColor: colors.surface }]}>
+              <View style={styles.statCard}>
+                <GlassBackdrop of={styles.statCard} />
                 <View style={styles.statCardInner}>
-                  <View style={[styles.statIconContainer, { backgroundColor: "rgba(76, 175, 80, 0.12)" }]}>
-                    <Feather name="check-circle" size={22} color={AppColors.success} />
+                  <View
+                    style={[
+                      styles.statIconContainer,
+                      { backgroundColor: "rgba(76, 175, 80, 0.12)" },
+                    ]}
+                  >
+                    <Feather
+                      name="check-circle"
+                      size={22}
+                      color={AppColors.success}
+                    />
                   </View>
-                  <ThemedText style={[styles.statValue, { color: colors.textPrimary }]}>{progress.totalSessions}</ThemedText>
-                  <ThemedText style={[styles.statLabel, { color: colors.textSecondary }]}>Sessions</ThemedText>
+                  <ThemedText
+                    style={[styles.statValue, { color: colors.textPrimary }]}
+                  >
+                    {progress.totalSessions}
+                  </ThemedText>
+                  <ThemedText
+                    style={[styles.statLabel, { color: colors.textSecondary }]}
+                  >
+                    Sessions
+                  </ThemedText>
                 </View>
               </View>
 
-              <View style={[styles.statCard, { backgroundColor: colors.surface }]}>
+              <View style={styles.statCard}>
+                <GlassBackdrop of={styles.statCard} />
                 <View style={styles.statCardInner}>
-                  <View style={[styles.statIconContainer, { backgroundColor: "rgba(212, 168, 67, 0.12)" }]}>
+                  <View
+                    style={[
+                      styles.statIconContainer,
+                      { backgroundColor: "rgba(212, 168, 67, 0.12)" },
+                    ]}
+                  >
                     <Feather name="clock" size={22} color={AppColors.gold} />
                   </View>
-                  <ThemedText style={[styles.statValue, { color: colors.textPrimary }]}>
+                  <ThemedText
+                    style={[styles.statValue, { color: colors.textPrimary }]}
+                  >
                     {formatMinutes(progress.totalMinutes)}
                   </ThemedText>
-                  <ThemedText style={[styles.statLabel, { color: colors.textSecondary }]}>Total Time</ThemedText>
+                  <ThemedText
+                    style={[styles.statLabel, { color: colors.textSecondary }]}
+                  >
+                    Total Time
+                  </ThemedText>
                 </View>
               </View>
 
-              <View style={[styles.statCard, { backgroundColor: colors.surface }]}>
+              <View style={styles.statCard}>
+                <GlassBackdrop of={styles.statCard} />
                 <View style={styles.statCardInner}>
-                  <View style={[styles.statIconContainer, { backgroundColor: "rgba(212, 168, 67, 0.12)" }]}>
+                  <View
+                    style={[
+                      styles.statIconContainer,
+                      { backgroundColor: "rgba(212, 168, 67, 0.12)" },
+                    ]}
+                  >
                     <Feather name="award" size={22} color={AppColors.gold} />
                   </View>
-                  <ThemedText style={[styles.statValue, { color: colors.textPrimary }]}>{progress.longestStreak}</ThemedText>
-                  <ThemedText style={[styles.statLabel, { color: colors.textSecondary }]}>Best Streak</ThemedText>
+                  <ThemedText
+                    style={[styles.statValue, { color: colors.textPrimary }]}
+                  >
+                    {progress.longestStreak}
+                  </ThemedText>
+                  <ThemedText
+                    style={[styles.statLabel, { color: colors.textSecondary }]}
+                  >
+                    Best Streak
+                  </ThemedText>
                 </View>
               </View>
             </Animated.View>
@@ -267,34 +397,66 @@ export default function ProgressScreen() {
                     <Feather name="calendar" size={22} color="#FFD580" />
                   </View>
                   <View>
-                    <ThemedText style={styles.challengeTitle}>28 Day Challenge</ThemedText>
-                    <ThemedText style={styles.challengeSub}>Build a lasting daily practice</ThemedText>
+                    <ThemedText style={styles.challengeTitle}>
+                      28 Day Challenge
+                    </ThemedText>
+                    <ThemedText style={styles.challengeSub}>
+                      Build a lasting daily practice
+                    </ThemedText>
                   </View>
                 </View>
-                <Feather name="chevron-right" size={20} color="rgba(255,213,128,0.7)" />
+                <Feather
+                  name="chevron-right"
+                  size={20}
+                  color="rgba(255,213,128,0.7)"
+                />
               </Pressable>
             </Animated.View>
 
-            <Animated.View entering={FadeInDown.delay(300).duration(500)} style={styles.badgesSection}>
-              <ThemedText style={[styles.sectionTitle, { color: colors.textPrimary }]}>Achievements</ThemedText>
+            <Animated.View
+              entering={FadeInDown.delay(300).duration(500)}
+              style={styles.badgesSection}
+            >
+              <ThemedText
+                style={[styles.sectionTitle, { color: colors.textPrimary }]}
+              >
+                Achievements
+              </ThemedText>
               <View style={styles.badgesGrid}>
                 {LEVELS.slice(0, 3).map((level, index) => {
-                  const isUnlocked = progress.totalSessions >= level.minSessions;
+                  const isUnlocked =
+                    progress.totalSessions >= level.minSessions;
                   return (
-                    <View 
-                      key={level.level} 
-                      style={[styles.badgeItem, { backgroundColor: colors.surface }, !isUnlocked ? styles.badgeLocked : null]}
+                    <View
+                      key={level.level}
+                      style={[
+                        styles.badgeItem,
+                        !isUnlocked ? styles.badgeLocked : null,
+                      ]}
                     >
+                      <GlassBackdrop of={styles.badgeItem} />
                       <Image
-                        source={BADGE_IMAGES[level.badge as keyof typeof BADGE_IMAGES]}
-                        style={[styles.badgeImage, !isUnlocked ? styles.badgeImageLocked : null]}
+                        source={
+                          BADGE_IMAGES[level.badge as keyof typeof BADGE_IMAGES]
+                        }
+                        style={[
+                          styles.badgeImage,
+                          !isUnlocked ? styles.badgeImageLocked : null,
+                        ]}
                         resizeMode="contain"
                       />
-                      <ThemedText style={[styles.badgeName, !isUnlocked ? styles.badgeNameLocked : null]}>
+                      <ThemedText
+                        style={[
+                          styles.badgeName,
+                          !isUnlocked ? styles.badgeNameLocked : null,
+                        ]}
+                      >
                         {level.name}
                       </ThemedText>
                       <ThemedText style={styles.badgeRequirement}>
-                        {isUnlocked ? "Unlocked" : `${level.minSessions} sessions`}
+                        {isUnlocked
+                          ? "Unlocked"
+                          : `${level.minSessions} sessions`}
                       </ThemedText>
                     </View>
                   );
@@ -303,19 +465,47 @@ export default function ProgressScreen() {
             </Animated.View>
 
             {progress.lastMeditationDate ? (
-              <Animated.View entering={FadeInUp.delay(400).duration(500)} style={[styles.lastSessionCard, { backgroundColor: colors.surface }]}>
+              <Animated.View
+                entering={FadeInUp.delay(400).duration(500)}
+                style={styles.lastSessionCard}
+              >
+                <GlassBackdrop of={styles.lastSessionCard} />
                 <View style={styles.lastSessionContent}>
-                  <View style={[styles.statIconContainer, { backgroundColor: "rgba(232, 117, 26, 0.12)" }]}>
-                    <Feather name="calendar" size={20} color={AppColors.saffron} />
+                  <View
+                    style={[
+                      styles.statIconContainer,
+                      { backgroundColor: "rgba(232, 117, 26, 0.12)" },
+                    ]}
+                  >
+                    <Feather
+                      name="calendar"
+                      size={20}
+                      color={AppColors.saffron}
+                    />
                   </View>
                   <View style={styles.lastSessionText}>
-                    <ThemedText style={[styles.lastSessionLabel, { color: colors.textSecondary }]}>Last meditation</ThemedText>
-                    <ThemedText style={[styles.lastSessionDate, { color: colors.textPrimary }]}>
-                      {new Date(progress.lastMeditationDate).toLocaleDateString("en-US", {
-                        weekday: "long",
-                        month: "short",
-                        day: "numeric",
-                      })}
+                    <ThemedText
+                      style={[
+                        styles.lastSessionLabel,
+                        { color: colors.textSecondary },
+                      ]}
+                    >
+                      Last meditation
+                    </ThemedText>
+                    <ThemedText
+                      style={[
+                        styles.lastSessionDate,
+                        { color: colors.textPrimary },
+                      ]}
+                    >
+                      {new Date(progress.lastMeditationDate).toLocaleDateString(
+                        "en-US",
+                        {
+                          weekday: "long",
+                          month: "short",
+                          day: "numeric",
+                        },
+                      )}
                     </ThemedText>
                   </View>
                 </View>
@@ -324,37 +514,63 @@ export default function ProgressScreen() {
 
             {isPremium ? (
               <>
-                <Animated.View entering={FadeInDown.delay(500).duration(500)} style={styles.premiumBadgesSection}>
-                  <ThemedText style={[styles.sectionTitle, { color: colors.textPrimary }]}>Premium Achievements</ThemedText>
+                <Animated.View
+                  entering={FadeInDown.delay(500).duration(500)}
+                  style={styles.premiumBadgesSection}
+                >
+                  <ThemedText
+                    style={[styles.sectionTitle, { color: colors.textPrimary }]}
+                  >
+                    Premium Achievements
+                  </ThemedText>
                   <View style={styles.badgesGrid}>
                     {PREMIUM_LEVELS.map((level) => {
-                      const isUnlocked = progress.totalSessions >= level.minSessions;
+                      const isUnlocked =
+                        progress.totalSessions >= level.minSessions;
                       return (
                         <View
                           key={level.level}
                           style={[
                             styles.badgeItem,
                             styles.premiumBadgeItem,
-                            { backgroundColor: colors.surface },
                             !isUnlocked ? styles.badgeLocked : null,
                           ]}
                         >
+                          <GlassBackdrop of={styles.badgeItem} />
                           {isUnlocked ? (
                             <Image
-                              source={BADGE_IMAGES[level.badge as keyof typeof BADGE_IMAGES]}
-                              style={[styles.badgeImage, styles.premiumBadgeImage]}
+                              source={
+                                BADGE_IMAGES[
+                                  level.badge as keyof typeof BADGE_IMAGES
+                                ]
+                              }
+                              style={[
+                                styles.badgeImage,
+                                styles.premiumBadgeImage,
+                              ]}
                               resizeMode="contain"
                             />
                           ) : (
                             <View style={styles.premiumLockContainer}>
-                              <Feather name="lock" size={24} color={AppColors.gold} />
+                              <Feather
+                                name="lock"
+                                size={24}
+                                color={AppColors.gold}
+                              />
                             </View>
                           )}
-                          <ThemedText style={[styles.badgeName, !isUnlocked ? styles.badgeNameLocked : null]}>
+                          <ThemedText
+                            style={[
+                              styles.badgeName,
+                              !isUnlocked ? styles.badgeNameLocked : null,
+                            ]}
+                          >
                             {level.name}
                           </ThemedText>
                           <ThemedText style={styles.badgeRequirement}>
-                            {isUnlocked ? "Unlocked" : `${level.minSessions} sessions`}
+                            {isUnlocked
+                              ? "Unlocked"
+                              : `${level.minSessions} sessions`}
                           </ThemedText>
                         </View>
                       );
@@ -362,8 +578,16 @@ export default function ProgressScreen() {
                   </View>
                 </Animated.View>
 
-                <Animated.View entering={FadeInDown.delay(600).duration(500)} style={[styles.weeklySection, { backgroundColor: colors.surface }]}>
-                  <ThemedText style={[styles.sectionTitle, { color: colors.textPrimary }]}>Weekly Activity</ThemedText>
+                <Animated.View
+                  entering={FadeInDown.delay(600).duration(500)}
+                  style={styles.weeklySection}
+                >
+                  <GlassBackdrop of={styles.weeklySection} />
+                  <ThemedText
+                    style={[styles.sectionTitle, { color: colors.textPrimary }]}
+                  >
+                    Weekly Activity
+                  </ThemedText>
                   <View style={styles.weeklyRow}>
                     {last7Days.map((day) => {
                       const hadSession = historyDates.has(day);
@@ -388,8 +612,15 @@ export default function ProgressScreen() {
                   </View>
                 </Animated.View>
 
-                <Animated.View entering={FadeInDown.delay(700).duration(500)} style={styles.milestonesSection}>
-                  <ThemedText style={[styles.sectionTitle, { color: colors.textPrimary }]}>Milestones</ThemedText>
+                <Animated.View
+                  entering={FadeInDown.delay(700).duration(500)}
+                  style={styles.milestonesSection}
+                >
+                  <ThemedText
+                    style={[styles.sectionTitle, { color: colors.textPrimary }]}
+                  >
+                    Milestones
+                  </ThemedText>
                   {MILESTONES.map((milestone) => {
                     const milestoneProgress = getMilestoneProgress(milestone);
                     const isAchieved = milestoneProgress >= 1;
@@ -399,34 +630,56 @@ export default function ProgressScreen() {
                         key={milestone.id}
                         style={[
                           styles.milestoneCard,
-                          { backgroundColor: colors.surface },
                           isAchieved ? styles.milestoneCardAchieved : null,
                         ]}
                       >
+                        <GlassBackdrop of={styles.milestoneCard} />
                         <View style={styles.milestoneHeader}>
-                          <View style={[styles.milestoneIconContainer, isAchieved ? styles.milestoneIconAchieved : null]}>
+                          <View
+                            style={[
+                              styles.milestoneIconContainer,
+                              isAchieved ? styles.milestoneIconAchieved : null,
+                            ]}
+                          >
                             {isAchieved ? (
-                              <Feather name="check-circle" size={22} color={AppColors.saffron} />
+                              <Feather
+                                name="check-circle"
+                                size={22}
+                                color={AppColors.saffron}
+                              />
                             ) : (
-                              <Feather name={milestone.icon} size={22} color={AppColors.gold} />
+                              <Feather
+                                name={milestone.icon}
+                                size={22}
+                                color={AppColors.gold}
+                              />
                             )}
                           </View>
                           <View style={styles.milestoneInfo}>
-                            <ThemedText style={styles.milestoneTitle}>{milestone.title}</ThemedText>
-                            <ThemedText style={styles.milestoneDescription}>{milestone.description}</ThemedText>
+                            <ThemedText style={styles.milestoneTitle}>
+                              {milestone.title}
+                            </ThemedText>
+                            <ThemedText style={styles.milestoneDescription}>
+                              {milestone.description}
+                            </ThemedText>
                           </View>
                         </View>
                         <View style={styles.milestoneProgressContainer}>
                           <View style={styles.milestoneProgressBar}>
                             <LinearGradient
                               colors={[AppColors.gold, AppColors.saffron]}
-                              style={[styles.milestoneProgressFill, { width: `${milestoneProgress * 100}%` }]}
+                              style={[
+                                styles.milestoneProgressFill,
+                                { width: `${milestoneProgress * 100}%` },
+                              ]}
                               start={{ x: 0, y: 0 }}
                               end={{ x: 1, y: 0 }}
                             />
                           </View>
                           <ThemedText style={styles.milestoneProgressText}>
-                            {isAchieved ? "Completed" : `${currentValue}/${milestone.target} ${milestone.unit}`}
+                            {isAchieved
+                              ? "Completed"
+                              : `${currentValue}/${milestone.target} ${milestone.unit}`}
                           </ThemedText>
                         </View>
                       </View>
@@ -436,32 +689,79 @@ export default function ProgressScreen() {
               </>
             ) : (
               <>
-                <Animated.View entering={FadeInDown.delay(500).duration(500)} style={styles.premiumTeaser}>
+                <Animated.View
+                  entering={FadeInDown.delay(500).duration(500)}
+                  style={styles.premiumTeaser}
+                >
                   <Pressable
-                    style={[styles.premiumTeaserCard, { backgroundColor: colors.surface }]}
+                    style={styles.premiumTeaserCard}
                     onPress={() => navigation.navigate("Premium")}
                     testID="button-go-premium"
                   >
+                    <GlassBackdrop of={styles.premiumTeaserCard} />
                     <View style={styles.premiumTeaserIconContainer}>
                       <Feather name="lock" size={28} color={AppColors.gold} />
                     </View>
-                    <ThemedText style={[styles.premiumTeaserTitle, { color: colors.textPrimary }]}>Unlock Advanced Stats</ThemedText>
-                    <ThemedText style={[styles.premiumTeaserDescription, { color: colors.textSecondary }]}>
+                    <ThemedText
+                      style={[
+                        styles.premiumTeaserTitle,
+                        { color: colors.textPrimary },
+                      ]}
+                    >
+                      Unlock Advanced Stats
+                    </ThemedText>
+                    <ThemedText
+                      style={[
+                        styles.premiumTeaserDescription,
+                        { color: colors.textSecondary },
+                      ]}
+                    >
                       View heatmaps, milestones, and premium badges
                     </ThemedText>
                   </Pressable>
                 </Animated.View>
 
-                <Animated.View entering={FadeInDown.delay(600).duration(500)} style={styles.upgradeSection}>
-                  <ThemedText style={[styles.upgradeSectionTitle, { color: colors.textPrimary }]}>Choose a Plan</ThemedText>
+                <Animated.View
+                  entering={FadeInDown.delay(600).duration(500)}
+                  style={styles.upgradeSection}
+                >
+                  <ThemedText
+                    style={[
+                      styles.upgradeSectionTitle,
+                      { color: colors.textPrimary },
+                    ]}
+                  >
+                    Choose a Plan
+                  </ThemedText>
                   <View style={styles.upgradeTiersRow}>
-
                     {/* Monthly */}
-                    <View style={[styles.upgradeTierCard, { backgroundColor: colors.surface }]}>
-                      <ThemedText style={[styles.tierPeriod, { color: colors.textSecondary }]}>Monthly</ThemedText>
+                    <View style={styles.upgradeTierCard}>
+                      <GlassBackdrop of={styles.upgradeTierCard} />
+                      <ThemedText
+                        style={[
+                          styles.tierPeriod,
+                          { color: colors.textSecondary },
+                        ]}
+                      >
+                        Monthly
+                      </ThemedText>
                       <View style={styles.tierPriceRow}>
-                        <ThemedText style={[styles.tierPrice, { color: colors.textPrimary }]}>$4.99</ThemedText>
-                        <ThemedText style={[styles.tierPriceSuffix, { color: colors.textSecondary }]}>/mo</ThemedText>
+                        <ThemedText
+                          style={[
+                            styles.tierPrice,
+                            { color: colors.textPrimary },
+                          ]}
+                        >
+                          $4.99
+                        </ThemedText>
+                        <ThemedText
+                          style={[
+                            styles.tierPriceSuffix,
+                            { color: colors.textSecondary },
+                          ]}
+                        >
+                          /mo
+                        </ThemedText>
                       </View>
                       <Pressable
                         onPress={() => handleUpgrade("monthly")}
@@ -470,37 +770,75 @@ export default function ProgressScreen() {
                         testID="button-upgrade-monthly"
                       >
                         <LinearGradient
-                          colors={["rgba(212,168,67,0.22)", "rgba(232,117,26,0.18)"]}
+                          colors={[
+                            "rgba(212,168,67,0.22)",
+                            "rgba(232,117,26,0.18)",
+                          ]}
                           style={styles.tierButtonGradient}
                           start={{ x: 0, y: 0 }}
                           end={{ x: 1, y: 1 }}
                         >
                           {purchaseLoading === "monthly" ? (
-                            <ActivityIndicator size="small" color={AppColors.gold} />
+                            <ActivityIndicator
+                              size="small"
+                              color={AppColors.gold}
+                            />
                           ) : (
-                            <ThemedText style={styles.tierButtonText}>Subscribe</ThemedText>
+                            <ThemedText style={styles.tierButtonText}>
+                              Subscribe
+                            </ThemedText>
                           )}
                         </LinearGradient>
                       </Pressable>
                     </View>
 
                     {/* Annual — highlighted */}
-                    <View style={[styles.upgradeTierCard, styles.upgradeTierCardFeatured]}>
+                    <View
+                      style={[
+                        styles.upgradeTierCard,
+                        styles.upgradeTierCardFeatured,
+                      ]}
+                    >
                       <LinearGradient
-                        colors={["rgba(212,168,67,0.18)", "rgba(232,117,26,0.10)"]}
+                        colors={[
+                          "rgba(212,168,67,0.18)",
+                          "rgba(232,117,26,0.10)",
+                        ]}
                         style={StyleSheet.absoluteFill}
                         start={{ x: 0, y: 0 }}
                         end={{ x: 1, y: 1 }}
                       />
                       <View style={styles.bestValueBadge}>
-                        <ThemedText style={styles.bestValueText}>Best Value</ThemedText>
+                        <ThemedText style={styles.bestValueText}>
+                          Best Value
+                        </ThemedText>
                       </View>
-                      <ThemedText style={[styles.tierPeriod, { color: AppColors.gold }]}>Annual</ThemedText>
+                      <ThemedText
+                        style={[styles.tierPeriod, { color: AppColors.gold }]}
+                      >
+                        Annual
+                      </ThemedText>
                       <View style={styles.tierPriceRow}>
-                        <ThemedText style={[styles.tierPrice, { color: colors.textPrimary }]}>$60</ThemedText>
-                        <ThemedText style={[styles.tierPriceSuffix, { color: colors.textSecondary }]}>/yr</ThemedText>
+                        <ThemedText
+                          style={[
+                            styles.tierPrice,
+                            { color: colors.textPrimary },
+                          ]}
+                        >
+                          $60
+                        </ThemedText>
+                        <ThemedText
+                          style={[
+                            styles.tierPriceSuffix,
+                            { color: colors.textSecondary },
+                          ]}
+                        >
+                          /yr
+                        </ThemedText>
                       </View>
-                      <ThemedText style={styles.tierSavings}>Save 17%</ThemedText>
+                      <ThemedText style={styles.tierSavings}>
+                        Save 17%
+                      </ThemedText>
                       <Pressable
                         onPress={() => handleUpgrade("annual")}
                         disabled={purchaseLoading !== null}
@@ -516,12 +854,18 @@ export default function ProgressScreen() {
                           {purchaseLoading === "annual" ? (
                             <ActivityIndicator size="small" color="#fff" />
                           ) : (
-                            <ThemedText style={[styles.tierButtonText, styles.tierButtonTextFeatured]}>Subscribe</ThemedText>
+                            <ThemedText
+                              style={[
+                                styles.tierButtonText,
+                                styles.tierButtonTextFeatured,
+                              ]}
+                            >
+                              Subscribe
+                            </ThemedText>
                           )}
                         </LinearGradient>
                       </Pressable>
                     </View>
-
                   </View>
                 </Animated.View>
               </>
@@ -534,7 +878,9 @@ export default function ProgressScreen() {
               style={styles.emptyImage}
               resizeMode="contain"
             />
-            <ThemedText style={styles.emptyTitle}>Begin Your Journey</ThemedText>
+            <ThemedText style={styles.emptyTitle}>
+              Begin Your Journey
+            </ThemedText>
             <ThemedText style={styles.emptyText}>
               Complete your first meditation to start tracking your progress
             </ThemedText>
@@ -625,7 +971,6 @@ const styles = StyleSheet.create({
     width: "47%",
     borderRadius: BorderRadius.lg,
     overflow: "hidden",
-    backgroundColor: AppColors.surface,
     ...Shadows.card,
   },
   statCardInner: {
@@ -704,7 +1049,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     width: "30%",
     padding: Spacing.md,
-    backgroundColor: AppColors.surface,
     borderRadius: BorderRadius.lg,
     ...Shadows.subtle,
   },
@@ -735,7 +1079,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   lastSessionCard: {
-    backgroundColor: AppColors.surface,
+
     borderRadius: BorderRadius.lg,
     padding: Spacing.lg,
     ...Shadows.subtle,
@@ -842,7 +1186,7 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   milestoneCard: {
-    backgroundColor: AppColors.surface,
+
     borderRadius: BorderRadius.lg,
     padding: Spacing.lg,
     borderWidth: 1,
@@ -905,7 +1249,7 @@ const styles = StyleSheet.create({
     marginTop: Spacing["3xl"],
   },
   premiumTeaserCard: {
-    backgroundColor: "rgba(255, 255, 255, 0.85)",
+
     borderRadius: BorderRadius.lg,
     padding: Spacing["2xl"],
     borderWidth: 2,

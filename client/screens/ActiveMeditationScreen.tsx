@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
-import { BlurView } from "expo-blur";
+import { GlassSurface } from "@/components/divine/Glass";
 import { Feather } from "@expo/vector-icons";
 import Animated, {
   useSharedValue,
@@ -573,7 +573,7 @@ export default function ActiveMeditationScreen() {
             </View>
           </View>
 
-          <BlurView intensity={40} tint="dark" style={styles.lyricsGlassCard}>
+          <GlassSurface style={styles.lyricsGlassCard} radius={24}>
             <View style={styles.lyricsGlassInner}>
               <View style={styles.lyricsToggleRow}>
                 <Pressable
@@ -600,12 +600,12 @@ export default function ActiveMeditationScreen() {
                 {lyricsLanguage === "hindi" ? MANTRA_SANSKRIT : MANTRA_ENGLISH}
               </ThemedText>
             </View>
-          </BlurView>
+          </GlassSurface>
 
           <Pressable onPress={handleClose} style={styles.endButton} testID="button-end-session">
-            <BlurView intensity={30} tint="dark" style={styles.endButtonBlur}>
+            <GlassSurface style={styles.endButtonBlur} radius={24}>
               <ThemedText style={styles.endButtonText}>End Session</ThemedText>
-            </BlurView>
+            </GlassSurface>
           </Pressable>
         </View>
       )}
@@ -850,9 +850,6 @@ const styles = StyleSheet.create({
   },
   lyricsGlassCard: {
     borderRadius: 24,
-    overflow: "hidden",
-    borderWidth: 1,
-    borderColor: "rgba(242, 194, 107, 0.35)",
     marginBottom: Spacing.md,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 4 },
@@ -861,7 +858,7 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   lyricsGlassInner: {
-    backgroundColor: "rgba(7, 5, 13, 0.45)",
+    backgroundColor: "rgba(7, 5, 13, 0.18)",
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.md,
     paddingBottom: Spacing.sm,
@@ -914,9 +911,6 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     marginBottom: Spacing.xs,
     borderRadius: 24,
-    overflow: "hidden",
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.4)",
   },
   endButtonBlur: {
     paddingVertical: Spacing.sm,

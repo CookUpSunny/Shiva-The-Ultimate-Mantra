@@ -21,10 +21,15 @@ import * as Haptics from "expo-haptics";
 import { ThemedText } from "@/components/ThemedText";
 import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
 import { usePremium } from "@/lib/premium";
-import { getJournalEntries, saveJournalEntries, JournalEntry } from "@/lib/storage";
+import {
+  getJournalEntries,
+  saveJournalEntries,
+  JournalEntry,
+} from "@/lib/storage";
 import { useTheme } from "@/lib/theme-context";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 import type { WisdomStackParamList } from "@/navigation/WisdomStackNavigator";
+import { GlassBackdrop } from "@/components/divine/Glass";
 
 type JournalRouteProp = RouteProp<WisdomStackParamList, "Journal">;
 
@@ -32,7 +37,8 @@ export default function JournalScreen() {
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const tabBarHeight = useBottomTabBarHeight();
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute<JournalRouteProp>();
   const { isPremium } = usePremium();
   const { colors } = useTheme();
@@ -47,8 +53,12 @@ export default function JournalScreen() {
   const [titleText, setTitleText] = useState("");
   const [bodyText, setBodyText] = useState("");
   const [sessionLengthText, setSessionLengthText] = useState("");
-  const [locationNameDraft, setLocationNameDraft] = useState<string | undefined>(undefined);
-  const [locationIdDraft, setLocationIdDraft] = useState<string | undefined>(undefined);
+  const [locationNameDraft, setLocationNameDraft] = useState<
+    string | undefined
+  >(undefined);
+  const [locationIdDraft, setLocationIdDraft] = useState<string | undefined>(
+    undefined,
+  );
 
   const autoOpenedRef = useRef(false);
 
@@ -60,7 +70,9 @@ export default function JournalScreen() {
     if (prefillSessionLength && isPremium && !autoOpenedRef.current) {
       autoOpenedRef.current = true;
       setEditEntry(null);
-      setTitleText(prefillLocationName ? `Reflection at ${prefillLocationName}` : "");
+      setTitleText(
+        prefillLocationName ? `Reflection at ${prefillLocationName}` : "",
+      );
       setBodyText("");
       setSessionLengthText(String(prefillSessionLength));
       setLocationNameDraft(prefillLocationName);
@@ -84,27 +96,33 @@ export default function JournalScreen() {
     setModalVisible(true);
   }, [isPremium, navigation]);
 
-  const openEdit = useCallback((entry: JournalEntry) => {
-    if (!isPremium) return;
-    setEditEntry(entry);
-    setTitleText(entry.title);
-    setBodyText(entry.body);
-    setSessionLengthText(entry.sessionLength ? String(entry.sessionLength) : "");
-    setLocationNameDraft(entry.locationName);
-    setLocationIdDraft(entry.locationId);
-    setModalVisible(true);
-  }, [isPremium]);
+  const openEdit = useCallback(
+    (entry: JournalEntry) => {
+      if (!isPremium) return;
+      setEditEntry(entry);
+      setTitleText(entry.title);
+      setBodyText(entry.body);
+      setSessionLengthText(
+        entry.sessionLength ? String(entry.sessionLength) : "",
+      );
+      setLocationNameDraft(entry.locationName);
+      setLocationIdDraft(entry.locationId);
+      setModalVisible(true);
+    },
+    [isPremium],
+  );
 
   const saveEntry = useCallback(async () => {
     if (!titleText.trim() && !bodyText.trim()) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
     const parsedLength = parseInt(sessionLengthText, 10);
-    const sessionLength = isNaN(parsedLength) || parsedLength <= 0 ? undefined : parsedLength;
+    const sessionLength =
+      isNaN(parsedLength) || parsedLength <= 0 ? undefined : parsedLength;
 
     let updated: JournalEntry[];
     if (editEntry) {
-      updated = entries.map(e =>
+      updated = entries.map((e) =>
         e.id === editEntry.id
           ? {
               ...e,
@@ -114,7 +132,7 @@ export default function JournalScreen() {
               locationName: locationNameDraft,
               locationId: locationIdDraft,
             }
-          : e
+          : e,
       );
     } else {
       const newEntry: JournalEntry = {
@@ -131,35 +149,61 @@ export default function JournalScreen() {
     await saveJournalEntries(updated);
     setEntries(updated);
     setModalVisible(false);
-  }, [titleText, bodyText, sessionLengthText, editEntry, entries, locationNameDraft, locationIdDraft]);
+  }, [
+    titleText,
+    bodyText,
+    sessionLengthText,
+    editEntry,
+    entries,
+    locationNameDraft,
+    locationIdDraft,
+  ]);
 
-  const deleteEntry = useCallback(async (id: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-    const updated = entries.filter(e => e.id !== id);
-    await saveJournalEntries(updated);
-    setEntries(updated);
-  }, [entries]);
+  const deleteEntry = useCallback(
+    async (id: string) => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+      const updated = entries.filter((e) => e.id !== id);
+      await saveJournalEntries(updated);
+      setEntries(updated);
+    },
+    [entries],
+  );
 
   const formatDate = (iso: string) => {
     const d = new Date(iso);
-    return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    return d.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
   };
 
-  const renderItem = ({ item, index }: { item: JournalEntry; index: number }) => (
+  const renderItem = ({
+    item,
+    index,
+  }: {
+    item: JournalEntry;
+    index: number;
+  }) => (
     <Animated.View entering={FadeInDown.delay(index * 60).duration(350)}>
       <Pressable
         onPress={() => openEdit(item)}
-        style={[styles.entryCard, { backgroundColor: colors.surface }]}
+        style={styles.entryCard}
         testID={`journal-entry-${item.id}`}
       >
+        <GlassBackdrop of={styles.entryCard} />
         <View style={styles.entryHeader}>
           <View style={styles.entryMeta}>
             <Feather name="book" size={14} color={AppColors.gold} />
-            <ThemedText style={styles.entryDate}>{formatDate(item.date)}</ThemedText>
+            <ThemedText style={styles.entryDate}>
+              {formatDate(item.date)}
+            </ThemedText>
             {item.sessionLength ? (
               <View style={styles.sessionChip}>
                 <Feather name="clock" size={10} color={AppColors.saffron} />
-                <ThemedText style={styles.sessionChipText}>{item.sessionLength} min</ThemedText>
+                <ThemedText style={styles.sessionChipText}>
+                  {item.sessionLength} min
+                </ThemedText>
               </View>
             ) : null}
             {item.locationName ? (
@@ -179,8 +223,12 @@ export default function JournalScreen() {
             <Feather name="trash-2" size={16} color={AppColors.textSecondary} />
           </Pressable>
         </View>
-        <ThemedText style={styles.entryTitle} numberOfLines={1}>{item.title}</ThemedText>
-        <ThemedText style={styles.entryBody} numberOfLines={2}>{item.body}</ThemedText>
+        <ThemedText style={styles.entryTitle} numberOfLines={1}>
+          {item.title}
+        </ThemedText>
+        <ThemedText style={styles.entryBody} numberOfLines={2}>
+          {item.body}
+        </ThemedText>
       </Pressable>
     </Animated.View>
   );
@@ -189,17 +237,22 @@ export default function JournalScreen() {
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <FlatList
         data={entries}
-        keyExtractor={item => item.id}
+        keyExtractor={(item) => item.id}
         renderItem={renderItem}
         contentContainerStyle={[
           styles.list,
-          { paddingTop: headerHeight + Spacing.xl, paddingBottom: tabBarHeight + 100 },
+          {
+            paddingTop: headerHeight + Spacing.xl,
+            paddingBottom: tabBarHeight + 100,
+          },
         ]}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
           <View style={styles.emptyState}>
             <Feather name="edit-3" size={48} color={AppColors.border} />
-            <ThemedText style={styles.emptyTitle}>No journal entries yet</ThemedText>
+            <ThemedText style={styles.emptyTitle}>
+              No journal entries yet
+            </ThemedText>
             <ThemedText style={styles.emptyBody}>
               {isPremium
                 ? "Tap the + button to write your first reflection."
@@ -228,13 +281,20 @@ export default function JournalScreen() {
           style={[styles.modal, { backgroundColor: colors.background }]}
         >
           <View style={[styles.modalHeader, { paddingTop: insets.top + 8 }]}>
-            <Pressable onPress={() => setModalVisible(false)} style={styles.modalCancel}>
+            <Pressable
+              onPress={() => setModalVisible(false)}
+              style={styles.modalCancel}
+            >
               <ThemedText style={styles.modalCancelText}>Cancel</ThemedText>
             </Pressable>
             <ThemedText style={styles.modalTitle}>
               {editEntry ? "Edit Entry" : "New Entry"}
             </ThemedText>
-            <Pressable onPress={saveEntry} style={styles.modalSave} testID="button-save-journal">
+            <Pressable
+              onPress={saveEntry}
+              style={styles.modalSave}
+              testID="button-save-journal"
+            >
               <ThemedText style={styles.modalSaveText}>Save</ThemedText>
             </Pressable>
           </View>

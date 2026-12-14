@@ -32,6 +32,7 @@ import {
   WisdomCard as WisdomCardType,
 } from "@/lib/wisdom-data";
 import { useTheme } from "@/lib/theme-context";
+import { GlassBackdrop } from "@/components/divine/Glass";
 
 interface WisdomCardProps {
   card: WisdomCardType;
@@ -55,10 +56,8 @@ function WisdomCard({ card, index }: WisdomCardProps) {
 
   return (
     <Animated.View entering={FadeInDown.delay(100 + index * 80).duration(400)}>
-      <Pressable
-        onPress={toggleExpanded}
-        style={[styles.wisdomCard, { backgroundColor: colors.surface }]}
-      >
+      <Pressable onPress={toggleExpanded} style={styles.wisdomCard}>
+        <GlassBackdrop of={styles.wisdomCard} />
         <View style={styles.cardHeader}>
           <View style={styles.categoryBadge}>
             <ThemedText style={styles.categoryText}>{card.category}</ThemedText>
@@ -103,8 +102,9 @@ function MantraSection() {
   return (
     <Animated.View
       entering={FadeInDown.delay(50).duration(500)}
-      style={[styles.mantraContainer, { backgroundColor: colors.surface }]}
+      style={styles.mantraContainer}
     >
+      <GlassBackdrop of={styles.mantraContainer} />
       <LinearGradient
         colors={[
           "rgba(212, 168, 67, 0.12)",
@@ -422,7 +422,7 @@ const styles = StyleSheet.create({
     gap: Spacing.lg,
   },
   wisdomCard: {
-    backgroundColor: AppColors.surface,
+
     borderRadius: BorderRadius.lg,
     padding: Spacing.lg,
     borderLeftWidth: 3,
@@ -467,7 +467,7 @@ const styles = StyleSheet.create({
   },
 
   mantraContainer: {
-    backgroundColor: AppColors.surface,
+
     borderRadius: BorderRadius.lg,
     padding: Spacing.xl,
     borderWidth: 1,

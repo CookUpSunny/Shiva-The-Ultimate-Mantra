@@ -12,6 +12,7 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import { ThemedText } from "@/components/ThemedText";
 import { DivineBackdrop } from "@/components/divine/DivineBackdrop";
 import { Embers } from "@/components/divine/Embers";
+import { GlassBackdrop } from "@/components/divine/Glass";
 import { GlowButton } from "@/components/divine/GlowButton";
 import { Divine, DivineFonts } from "@/constants/divine";
 import { SESSION_LENGTHS, loopsFor } from "@/lib/mantra";
@@ -59,6 +60,7 @@ export default function MeditateScreen() {
         <View style={styles.actions}>
           {isPremium ? (
             <View style={styles.proBadge}>
+              <GlassBackdrop of={styles.proBadge} tone="gold" />
               <Feather name="award" size={12} color={Divine.gold} />
               <ThemedText style={styles.proText} maxFontSizeMultiplier={1.2}>
                 PRO
@@ -71,6 +73,7 @@ export default function MeditateScreen() {
               testID="button-premium-badge"
               accessibilityLabel="Premium"
             >
+              <GlassBackdrop of={styles.iconBtn} />
               <Feather name="star" size={16} color={Divine.gold} />
             </Pressable>
           )}
@@ -79,6 +82,7 @@ export default function MeditateScreen() {
             style={styles.iconBtn}
             accessibilityLabel="Settings"
           >
+            <GlassBackdrop of={styles.iconBtn} />
             <Feather name="settings" size={17} color={Divine.text} />
           </Pressable>
         </View>
@@ -137,6 +141,7 @@ export default function MeditateScreen() {
                 }
                 accessibilityState={{ selected: on }}
               >
+                <GlassBackdrop of={styles.chip} tone={on ? "gold" : "dark"} />
                 <ThemedText
                   style={[styles.chipText, on && styles.chipTextOn]}
                   maxFontSizeMultiplier={1.3}
@@ -185,9 +190,6 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(7,5,13,0.45)",
-    borderWidth: 1,
-    borderColor: Divine.hairline,
   },
   proBadge: {
     flexDirection: "row",
@@ -196,9 +198,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     height: 32,
     borderRadius: 16,
-    backgroundColor: "rgba(7,5,13,0.45)",
-    borderWidth: 1,
-    borderColor: Divine.hairline,
   },
   proText: {
     fontSize: 11,
@@ -251,13 +250,8 @@ const styles = StyleSheet.create({
     borderRadius: 23,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: Divine.glass,
-    borderWidth: 1,
-    borderColor: "rgba(255,236,200,0.16)",
   },
   chipOn: {
-    backgroundColor: "rgba(242,194,107,0.2)",
-    borderColor: Divine.gold,
     shadowColor: Divine.ember,
     shadowOpacity: 0.8,
     shadowRadius: 10,
