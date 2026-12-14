@@ -1,5 +1,12 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { View, StyleSheet, Switch, Pressable, Platform, Linking } from "react-native";
+import {
+  View,
+  StyleSheet,
+  Switch,
+  Pressable,
+  Platform,
+  Linking,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useNavigation } from "@react-navigation/native";
@@ -16,14 +23,18 @@ import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
 import { getSettings, saveSettings, AppSettings } from "@/lib/storage";
 import { usePremium } from "@/lib/premium";
 import { useTheme } from "@/lib/theme-context";
+import { useImagery } from "@/lib/imagery";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
+import { GlassBackdrop } from "@/components/divine/Glass";
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { isPremium } = usePremium();
   const { isDark, colors, toggleTheme } = useTheme();
+  const imagery = useImagery();
 
   const [settings, setSettings] = useState<AppSettings>({
     dailyReminderEnabled: false,
@@ -31,7 +42,8 @@ export default function SettingsScreen() {
     audioVolume: 0.8,
     sacredMode: false,
   });
-  const [notificationPermission, setNotificationPermission] = useState<string>("undetermined");
+  const [notificationPermission, setNotificationPermission] =
+    useState<string>("undetermined");
 
   useEffect(() => {
     loadSettings();
@@ -48,52 +60,61 @@ export default function SettingsScreen() {
     setNotificationPermission(status);
   };
 
-  const handleReminderToggle = useCallback(async (value: boolean) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+  const handleReminderToggle = useCallback(
+    async (value: boolean) => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
-    if (value) {
-      const { status } = await Notifications.requestPermissionsAsync();
-      setNotificationPermission(status);
+      if (value) {
+        const { status } = await Notifications.requestPermissionsAsync();
+        setNotificationPermission(status);
 
-      if (status !== "granted") {
-        if (Platform.OS !== "web") {
-          try {
-            await Linking.openSettings();
-          } catch (error) {
-            console.log("Could not open settings");
+        if (status !== "granted") {
+          if (Platform.OS !== "web") {
+            try {
+              await Linking.openSettings();
+            } catch (error) {
+              console.log("Could not open settings");
+            }
           }
+          return;
         }
+      }
+
+      const newSettings = { ...settings, dailyReminderEnabled: value };
+      setSettings(newSettings);
+      await saveSettings(newSettings);
+
+      if (value) {
+        await scheduleDailyReminder(settings.reminderTime);
+      } else {
+        await Notifications.cancelAllScheduledNotificationsAsync();
+      }
+    },
+    [settings],
+  );
+
+  const handleVolumeChange = useCallback(
+    async (value: number) => {
+      const newSettings = { ...settings, audioVolume: value };
+      setSettings(newSettings);
+      await saveSettings(newSettings);
+    },
+    [settings],
+  );
+
+  const handleSacredModeToggle = useCallback(
+    async (value: boolean) => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      if (!isPremium) {
+        navigation.navigate("Premium");
         return;
       }
-    }
-
-    const newSettings = { ...settings, dailyReminderEnabled: value };
-    setSettings(newSettings);
-    await saveSettings(newSettings);
-
-    if (value) {
-      await scheduleDailyReminder(settings.reminderTime);
-    } else {
-      await Notifications.cancelAllScheduledNotificationsAsync();
-    }
-  }, [settings]);
-
-  const handleVolumeChange = useCallback(async (value: number) => {
-    const newSettings = { ...settings, audioVolume: value };
-    setSettings(newSettings);
-    await saveSettings(newSettings);
-  }, [settings]);
-
-  const handleSacredModeToggle = useCallback(async (value: boolean) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    if (!isPremium) {
-      navigation.navigate("Premium");
-      return;
-    }
-    const newSettings = { ...settings, sacredMode: value };
-    setSettings(newSettings);
-    await saveSettings(newSettings);
-  }, [settings, isPremium, navigation]);
+      const newSettings = { ...settings, sacredMode: value };
+      setSettings(newSettings);
+      await saveSettings(newSettings);
+    },
+    [settings, isPremium, navigation],
+  );
 
   const handleThemeToggle = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -144,26 +165,47 @@ export default function SettingsScreen() {
       >
         {/* Appearance */}
         <View style={styles.section}>
-          <ThemedText style={[styles.sectionTitle, sectionTitleColor]}>Appearance</ThemedText>
+          <ThemedText style={[styles.sectionTitle, sectionTitleColor]}>
+            Appearance
+          </ThemedText>
 
-          <View style={[styles.settingRow, { backgroundColor: colors.surface }]}>
+          <View style={styles.settingRow}>
+            <GlassBackdrop of={styles.settingRow} />
             <View style={styles.settingInfo}>
-              <View style={[styles.settingIconContainer, { backgroundColor: isDark ? "rgba(123,95,255,0.15)" : "rgba(123,95,255,0.1)" }]}>
-                <Feather name={isDark ? "moon" : "sun"} size={20} color={isDark ? "#C4B0FF" : "#7B5FFF"} />
+              <View
+                style={[
+                  styles.settingIconContainer,
+                  {
+                    backgroundColor: isDark
+                      ? "rgba(123,95,255,0.15)"
+                      : "rgba(123,95,255,0.1)",
+                  },
+                ]}
+              >
+                <Feather
+                  name={isDark ? "moon" : "sun"}
+                  size={20}
+                  color={isDark ? "#C4B0FF" : "#7B5FFF"}
+                />
               </View>
               <View style={styles.settingText}>
                 <ThemedText style={[styles.settingLabel, labelColor]}>
                   {isDark ? "Dark Mode" : "Light Mode"}
                 </ThemedText>
                 <ThemedText style={[styles.settingDescription, descColor]}>
-                  {isDark ? "Currently using dark theme" : "Currently using light theme"}
+                  {isDark
+                    ? "Currently using dark theme"
+                    : "Currently using light theme"}
                 </ThemedText>
               </View>
             </View>
             <Switch
               value={isDark}
               onValueChange={handleThemeToggle}
-              trackColor={{ false: "rgba(123,95,255,0.2)", true: "rgba(123,95,255,0.5)" }}
+              trackColor={{
+                false: "rgba(123,95,255,0.2)",
+                true: "rgba(123,95,255,0.5)",
+              }}
               thumbColor={isDark ? "#C4B0FF" : "#f4f3f4"}
               ios_backgroundColor="rgba(123,95,255,0.2)"
               testID="toggle-dark-mode"
@@ -171,17 +213,85 @@ export default function SettingsScreen() {
           </View>
         </View>
 
+        {/* Imagery */}
+        <View style={styles.section}>
+          <ThemedText style={[styles.sectionTitle, sectionTitleColor]}>
+            Imagery
+          </ThemedText>
+          <View
+            style={[
+              styles.settingRow,
+              {
+                backgroundColor: colors.surface,
+                flexDirection: "column",
+                alignItems: "stretch",
+                gap: Spacing.md,
+              },
+            ]}
+          >
+            <View style={styles.settingInfo}>
+              <View
+                style={[
+                  styles.settingIconContainer,
+                  { backgroundColor: "rgba(242,194,107,0.15)" },
+                ]}
+              >
+                <Feather name="image" size={20} color={AppColors.gold} />
+              </View>
+              <View style={styles.settingText}>
+                <ThemedText style={[styles.settingLabel, labelColor]}>
+                  Shiva imagery
+                </ThemedText>
+                <ThemedText style={[styles.settingDescription, descColor]}>
+                  Classic art, or Shiva as people of today
+                </ThemedText>
+              </View>
+            </View>
+            <View style={styles.segment}>
+              {(["classic", "modern"] as const).map((opt) => {
+                const on = imagery.style === opt;
+                return (
+                  <Pressable
+                    key={opt}
+                    onPress={() => {
+                      Haptics.selectionAsync();
+                      imagery.setStyle(opt);
+                    }}
+                    style={[styles.segmentItem, on && styles.segmentItemOn]}
+                    testID={`button-imagery-${opt}`}
+                    accessibilityState={{ selected: on }}
+                  >
+                    <ThemedText
+                      style={[
+                        styles.segmentText,
+                        on ? styles.segmentTextOn : descColor,
+                      ]}
+                    >
+                      {opt === "classic" ? "Classic" : "Modern day"}
+                    </ThemedText>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        </View>
+
         {/* Notifications */}
         <View style={styles.section}>
-          <ThemedText style={[styles.sectionTitle, sectionTitleColor]}>Notifications</ThemedText>
+          <ThemedText style={[styles.sectionTitle, sectionTitleColor]}>
+            Notifications
+          </ThemedText>
 
-          <View style={[styles.settingRow, { backgroundColor: colors.surface }]}>
+          <View style={styles.settingRow}>
+            <GlassBackdrop of={styles.settingRow} />
             <View style={styles.settingInfo}>
               <View style={styles.settingIconContainer}>
                 <Feather name="bell" size={20} color={AppColors.saffron} />
               </View>
               <View style={styles.settingText}>
-                <ThemedText style={[styles.settingLabel, labelColor]}>Daily Reminder</ThemedText>
+                <ThemedText style={[styles.settingLabel, labelColor]}>
+                  Daily Reminder
+                </ThemedText>
                 <ThemedText style={[styles.settingDescription, descColor]}>
                   Get a gentle reminder to meditate
                 </ThemedText>
@@ -190,8 +300,13 @@ export default function SettingsScreen() {
             <Switch
               value={settings.dailyReminderEnabled}
               onValueChange={handleReminderToggle}
-              trackColor={{ false: "rgba(212, 168, 67, 0.2)", true: "rgba(232, 117, 26, 0.4)" }}
-              thumbColor={settings.dailyReminderEnabled ? AppColors.saffron : "#ccc"}
+              trackColor={{
+                false: "rgba(212, 168, 67, 0.2)",
+                true: "rgba(232, 117, 26, 0.4)",
+              }}
+              thumbColor={
+                settings.dailyReminderEnabled ? AppColors.saffron : "#ccc"
+              }
               ios_backgroundColor="rgba(212, 168, 67, 0.2)"
             />
           </View>
@@ -208,15 +323,20 @@ export default function SettingsScreen() {
 
         {/* Audio */}
         <View style={styles.section}>
-          <ThemedText style={[styles.sectionTitle, sectionTitleColor]}>Audio</ThemedText>
+          <ThemedText style={[styles.sectionTitle, sectionTitleColor]}>
+            Audio
+          </ThemedText>
 
-          <View style={[styles.settingRowVertical, { backgroundColor: colors.surface }]}>
+          <View style={styles.settingRowVertical}>
+            <GlassBackdrop of={styles.settingRowVertical} />
             <View style={styles.settingInfo}>
               <View style={styles.settingIconContainer}>
                 <Feather name="volume-2" size={20} color={AppColors.saffron} />
               </View>
               <View style={styles.settingText}>
-                <ThemedText style={[styles.settingLabel, labelColor]}>Mantra Volume</ThemedText>
+                <ThemedText style={[styles.settingLabel, labelColor]}>
+                  Mantra Volume
+                </ThemedText>
                 <ThemedText style={[styles.settingDescription, descColor]}>
                   {Math.round(settings.audioVolume * 100)}%
                 </ThemedText>
@@ -237,20 +357,34 @@ export default function SettingsScreen() {
 
         {/* Meditation */}
         <View style={styles.section}>
-          <ThemedText style={[styles.sectionTitle, sectionTitleColor]}>Meditation</ThemedText>
+          <ThemedText style={[styles.sectionTitle, sectionTitleColor]}>
+            Meditation
+          </ThemedText>
 
-          <View style={[styles.settingRow, { backgroundColor: colors.surface }]}>
+          <View style={styles.settingRow}>
+            <GlassBackdrop of={styles.settingRow} />
             <View style={styles.settingInfo}>
-              <View style={[styles.settingIconContainer, { backgroundColor: "rgba(212, 168, 67, 0.15)" }]}>
+              <View
+                style={[
+                  styles.settingIconContainer,
+                  { backgroundColor: "rgba(212, 168, 67, 0.15)" },
+                ]}
+              >
                 <Feather name="sun" size={20} color={AppColors.gold} />
               </View>
               <View style={styles.settingText}>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                  <ThemedText style={[styles.settingLabel, labelColor]}>Sacred Mode</ThemedText>
+                <View
+                  style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
+                >
+                  <ThemedText style={[styles.settingLabel, labelColor]}>
+                    Sacred Mode
+                  </ThemedText>
                   {isPremium ? null : (
                     <View style={styles.premiumBadge}>
                       <Feather name="lock" size={10} color={AppColors.gold} />
-                      <ThemedText style={styles.premiumBadgeText}>PRO</ThemedText>
+                      <ThemedText style={styles.premiumBadgeText}>
+                        PRO
+                      </ThemedText>
                     </View>
                   )}
                 </View>
@@ -260,10 +394,15 @@ export default function SettingsScreen() {
               </View>
             </View>
             <Switch
-              value={isPremium ? (settings.sacredMode || false) : false}
+              value={isPremium ? settings.sacredMode || false : false}
               onValueChange={handleSacredModeToggle}
-              trackColor={{ false: "rgba(212, 168, 67, 0.2)", true: "rgba(212, 168, 67, 0.5)" }}
-              thumbColor={(isPremium && settings.sacredMode) ? AppColors.gold : "#ccc"}
+              trackColor={{
+                false: "rgba(212, 168, 67, 0.2)",
+                true: "rgba(212, 168, 67, 0.5)",
+              }}
+              thumbColor={
+                isPremium && settings.sacredMode ? AppColors.gold : "#ccc"
+              }
               ios_backgroundColor="rgba(212, 168, 67, 0.2)"
             />
           </View>
@@ -272,7 +411,10 @@ export default function SettingsScreen() {
         {isPremium ? null : (
           <View style={styles.section}>
             <Pressable
-              style={[styles.goPremiumCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
+              style={[
+                styles.goPremiumCard,
+                { backgroundColor: colors.surface, borderColor: colors.border },
+              ]}
               onPress={() => navigation.navigate("Premium")}
               testID="button-go-premium"
             >
@@ -283,16 +425,29 @@ export default function SettingsScreen() {
                 end={{ x: 1, y: 1 }}
               />
               <View style={styles.goPremiumContent}>
-                <View style={[styles.settingIconContainer, { backgroundColor: "rgba(212, 168, 67, 0.2)" }]}>
+                <View
+                  style={[
+                    styles.settingIconContainer,
+                    { backgroundColor: "rgba(212, 168, 67, 0.2)" },
+                  ]}
+                >
                   <Feather name="star" size={20} color={AppColors.gold} />
                 </View>
                 <View style={styles.settingText}>
-                  <ThemedText style={[styles.settingLabel, { color: AppColors.gold }]}>Go Premium</ThemedText>
+                  <ThemedText
+                    style={[styles.settingLabel, { color: AppColors.gold }]}
+                  >
+                    Go Premium
+                  </ThemedText>
                   <ThemedText style={[styles.settingDescription, descColor]}>
                     Unlock Sacred Mode, Visual Packs, and more
                   </ThemedText>
                 </View>
-                <Feather name="chevron-right" size={20} color={AppColors.gold} />
+                <Feather
+                  name="chevron-right"
+                  size={20}
+                  color={AppColors.gold}
+                />
               </View>
             </Pressable>
           </View>
@@ -300,14 +455,22 @@ export default function SettingsScreen() {
 
         {/* About */}
         <View style={styles.section}>
-          <ThemedText style={[styles.sectionTitle, sectionTitleColor]}>About</ThemedText>
+          <ThemedText style={[styles.sectionTitle, sectionTitleColor]}>
+            About
+          </ThemedText>
 
-          <View style={[styles.aboutCard, { backgroundColor: colors.surface }]}>
-            <ThemedText style={[styles.aboutTitle, labelColor]}>Shiva Meditation</ThemedText>
-            <ThemedText style={[styles.aboutVersion, descColor]}>Version 1.0.0</ThemedText>
+          <View style={styles.aboutCard}>
+            <GlassBackdrop of={styles.aboutCard} />
+            <ThemedText style={[styles.aboutTitle, labelColor]}>
+              Shiva Meditation
+            </ThemedText>
+            <ThemedText style={[styles.aboutVersion, descColor]}>
+              Version 1.0.0
+            </ThemedText>
             <ThemedText style={[styles.aboutDescription, descColor]}>
-              A sacred space for daily meditation practice, centered on the divine energy of Lord Shiva.
-              May your journey bring peace, clarity, and spiritual growth.
+              A sacred space for daily meditation practice, centered on the
+              divine energy of Lord Shiva. May your journey bring peace,
+              clarity, and spiritual growth.
             </ThemedText>
             <ThemedText style={styles.aboutMantra}>Om Namah Shivaya</ThemedText>
           </View>
@@ -317,13 +480,25 @@ export default function SettingsScreen() {
         <View style={styles.section}>
           <Pressable
             onPress={() => navigation.goBack()}
-            style={[styles.backButton, { backgroundColor: colors.surface }]}
+            style={styles.backButton}
             testID="button-settings-back"
           >
-            <View style={[styles.backButtonBubble, { backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)" }]}>
+            <GlassBackdrop of={styles.backButton} />
+            <View
+              style={[
+                styles.backButtonBubble,
+                {
+                  backgroundColor: isDark
+                    ? "rgba(255,255,255,0.08)"
+                    : "rgba(0,0,0,0.06)",
+                },
+              ]}
+            >
               <Feather name="arrow-left" size={20} color={colors.textPrimary} />
             </View>
-            <ThemedText style={[styles.backButtonLabel, labelColor]}>Back</ThemedText>
+            <ThemedText style={[styles.backButtonLabel, labelColor]}>
+              Back
+            </ThemedText>
           </Pressable>
         </View>
       </KeyboardAwareScrollViewCompat>
@@ -332,6 +507,23 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
+  segment: {
+    flexDirection: "row",
+    padding: 4,
+    borderRadius: 14,
+    backgroundColor: "rgba(127,127,127,0.12)",
+    gap: 4,
+  },
+  segmentItem: {
+    flex: 1,
+    height: 40,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  segmentItemOn: { backgroundColor: AppColors.gold },
+  segmentText: { fontSize: 14, fontWeight: "600" },
+  segmentTextOn: { color: "#2A1606" },
   container: {
     flex: 1,
   },

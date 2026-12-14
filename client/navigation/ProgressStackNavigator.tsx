@@ -20,7 +20,13 @@ export default function ProgressStackNavigator() {
       <Stack.Screen
         name="Progress"
         component={ProgressScreen}
-        options={{ headerTitle: "Your Journey" }}
+        options={{
+          headerTitle: "Your Journey",
+          // Let the vision film run up behind the title, with no bar edge.
+          headerBlurEffect: undefined,
+          headerStyle: { backgroundColor: "transparent" },
+          headerShadowVisible: false,
+        }}
       />
       <Stack.Screen
         name="Challenge"

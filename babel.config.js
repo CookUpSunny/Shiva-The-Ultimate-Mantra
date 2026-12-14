@@ -14,6 +14,8 @@ module.exports = function (api) {
           extensions: [".ios.js", ".android.js", ".js", ".ts", ".tsx", ".json"],
         },
       ],
+      // Compiles 'use gpu' TypeScript into WGSL shaders (TypeGPU).
+      "unplugin-typegpu/babel",
       "react-native-reanimated/plugin",
     ],
   };

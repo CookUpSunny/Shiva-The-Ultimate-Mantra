@@ -22,8 +22,6 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import * as MediaLibrary from "expo-media-library";
 import * as Haptics from "expo-haptics";
 
-import { BlurView } from "expo-blur";
-
 import { ThemedText } from "@/components/ThemedText";
 import { AppColors, Spacing, BorderRadius, Shadows } from "@/constants/theme";
 import { usePremium } from "@/lib/premium";
@@ -34,20 +32,46 @@ const { width: SW } = Dimensions.get("window");
 const CARD_SIZE = (SW - Spacing.lg * 2 - Spacing.md) / 2;
 
 const GALLERY_IMAGES = [
-  { id: "1", source: require("../assets/shiva-bg-01.png"), title: "Cosmic Shiva", filename: "shiva-cosmic.jpg" },
-  { id: "2", source: require("../assets/shiva-bg-03.png"), title: "Divine Light", filename: "shiva-light.jpg" },
-  { id: "3", source: require("../assets/shiva-bg-05.png"), title: "Sacred Fire", filename: "shiva-fire.jpg" },
-  { id: "4", source: require("../assets/shiva-bg-08.png"), title: "Third Eye", filename: "shiva-thirdeye.jpg" },
-  { id: "5", source: require("../assets/shiva-bg-11.png"), title: "Eternal Peace", filename: "shiva-peace.jpg" },
+  {
+    id: "1",
+    source: require("../assets/shiva-bg-01.png"),
+    title: "Cosmic Shiva",
+    filename: "shiva-cosmic.jpg",
+  },
+  {
+    id: "2",
+    source: require("../assets/shiva-bg-03.png"),
+    title: "Divine Light",
+    filename: "shiva-light.jpg",
+  },
+  {
+    id: "3",
+    source: require("../assets/shiva-bg-05.png"),
+    title: "Sacred Fire",
+    filename: "shiva-fire.jpg",
+  },
+  {
+    id: "4",
+    source: require("../assets/shiva-bg-08.png"),
+    title: "Third Eye",
+    filename: "shiva-thirdeye.jpg",
+  },
+  {
+    id: "5",
+    source: require("../assets/shiva-bg-11.png"),
+    title: "Eternal Peace",
+    filename: "shiva-peace.jpg",
+  },
 ];
 
-type GalleryItem = typeof GALLERY_IMAGES[0];
+type GalleryItem = (typeof GALLERY_IMAGES)[0];
 
 export default function GalleryScreen() {
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const tabBarHeight = useBottomTabBarHeight();
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { isPremium } = usePremium();
   const { colors } = useTheme();
 
@@ -55,38 +79,47 @@ export default function GalleryScreen() {
   const [downloading, setDownloading] = useState<string | null>(null);
   const [downloaded, setDownloaded] = useState<Set<string>>(new Set());
 
-  const handleDownload = useCallback(async (item: GalleryItem) => {
-    if (!isPremium) {
-      navigation.navigate("Premium");
-      return;
-    }
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    setDownloading(item.id);
-    try {
-      if (Platform.OS === "web") {
-        setDownloaded(prev => new Set([...prev, item.id]));
+  const handleDownload = useCallback(
+    async (item: GalleryItem) => {
+      if (!isPremium) {
+        navigation.navigate("Premium");
         return;
       }
-      const { status } = await MediaLibrary.requestPermissionsAsync();
-      if (status !== "granted") {
-        Alert.alert("Permission required", "Allow photo library access to save images.");
-        return;
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      setDownloading(item.id);
+      try {
+        if (Platform.OS === "web") {
+          setDownloaded((prev) => new Set([...prev, item.id]));
+          return;
+        }
+        const { status } = await MediaLibrary.requestPermissionsAsync();
+        if (status !== "granted") {
+          Alert.alert(
+            "Permission required",
+            "Allow photo library access to save images.",
+          );
+          return;
+        }
+        // Download the bundled asset to a local URI, then save to the photo library
+        const bundledAsset = Asset.fromModule(item.source);
+        await bundledAsset.downloadAsync();
+        const localUri = bundledAsset.localUri;
+        if (!localUri) throw new Error("No local URI for asset");
+        const saved = await MediaLibrary.createAssetAsync(localUri);
+        await MediaLibrary.createAlbumAsync("Shiva Meditation", saved, false);
+        setDownloaded((prev) => new Set([...prev, item.id]));
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      } catch {
+        Alert.alert(
+          "Download failed",
+          "Unable to save image. Please try again.",
+        );
+      } finally {
+        setDownloading(null);
       }
-      // Download the bundled asset to a local URI, then save to the photo library
-      const bundledAsset = Asset.fromModule(item.source);
-      await bundledAsset.downloadAsync();
-      const localUri = bundledAsset.localUri;
-      if (!localUri) throw new Error("No local URI for asset");
-      const saved = await MediaLibrary.createAssetAsync(localUri);
-      await MediaLibrary.createAlbumAsync("Shiva Meditation", saved, false);
-      setDownloaded(prev => new Set([...prev, item.id]));
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    } catch {
-      Alert.alert("Download failed", "Unable to save image. Please try again.");
-    } finally {
-      setDownloading(null);
-    }
-  }, [isPremium, navigation]);
+    },
+    [isPremium, navigation],
+  );
 
   const handleCardPress = (item: GalleryItem) => {
     if (!isPremium) {
@@ -96,7 +129,13 @@ export default function GalleryScreen() {
     setPreview(item);
   };
 
-  const renderItem = ({ item, index }: { item: GalleryItem; index: number }) => {
+  const renderItem = ({
+    item,
+    index,
+  }: {
+    item: GalleryItem;
+    index: number;
+  }) => {
     const isDone = downloaded.has(item.id);
     const isLoading = downloading === item.id;
     return (
@@ -108,7 +147,10 @@ export default function GalleryScreen() {
         >
           <Image
             source={item.source}
-            style={[styles.cardImage, !isPremium ? styles.cardImageBlurred : null]}
+            style={[
+              styles.cardImage,
+              !isPremium ? styles.cardImageBlurred : null,
+            ]}
             contentFit="cover"
             transition={300}
           />
@@ -126,7 +168,10 @@ export default function GalleryScreen() {
               <Pressable
                 onPress={() => handleDownload(item)}
                 testID={`download-image-${item.id}`}
-                style={[styles.downloadBtn, isDone ? styles.downloadBtnDone : null]}
+                style={[
+                  styles.downloadBtn,
+                  isDone ? styles.downloadBtnDone : null,
+                ]}
                 hitSlop={8}
               >
                 {isLoading ? (
@@ -147,10 +192,18 @@ export default function GalleryScreen() {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       {!isPremium ? (
-        <Animated.View entering={FadeInDown.duration(400)} style={styles.lockBanner}>
+        <Animated.View
+          entering={FadeInDown.duration(400)}
+          style={styles.lockBanner}
+        >
           <Feather name="lock" size={16} color="#FFD580" />
-          <ThemedText style={styles.lockText}>Premium — unlock to download images</ThemedText>
-          <Pressable onPress={() => navigation.navigate("Premium")} style={styles.lockCta}>
+          <ThemedText style={styles.lockText}>
+            Premium — unlock to download images
+          </ThemedText>
+          <Pressable
+            onPress={() => navigation.navigate("Premium")}
+            style={styles.lockCta}
+          >
             <ThemedText style={styles.lockCtaText}>Unlock</ThemedText>
           </Pressable>
         </Animated.View>
@@ -158,7 +211,7 @@ export default function GalleryScreen() {
 
       <FlatList
         data={GALLERY_IMAGES}
-        keyExtractor={item => item.id}
+        keyExtractor={(item) => item.id}
         renderItem={renderItem}
         numColumns={2}
         columnWrapperStyle={styles.row}
@@ -172,22 +225,7 @@ export default function GalleryScreen() {
         showsVerticalScrollIndicator={false}
       />
 
-      {/* Floating liquid glass back button */}
-      <View style={[styles.backRow, { bottom: tabBarHeight + Spacing.lg }]} pointerEvents="box-none">
-        <Pressable
-          onPress={() => navigation.goBack()}
-          style={styles.backBubble}
-          testID="button-gallery-back"
-          hitSlop={12}
-        >
-          <BlurView intensity={60} tint="light" style={styles.backBlur}>
-            <View style={styles.backInner}>
-              <Feather name="chevron-left" size={20} color={AppColors.warmBrown} />
-              <ThemedText style={styles.backLabel}>Back</ThemedText>
-            </View>
-          </BlurView>
-        </Pressable>
-      </View>
+      {/* The tab bar handles navigation; the floating Back button on this tab root was removed. */}
 
       {/* Full-screen preview */}
       <Modal
@@ -204,11 +242,18 @@ export default function GalleryScreen() {
                 style={StyleSheet.absoluteFill}
                 contentFit="cover"
               />
-              <View style={[styles.previewHeader, { paddingTop: insets.top + 8 }]}>
-                <Pressable onPress={() => setPreview(null)} style={styles.previewClose}>
+              <View
+                style={[styles.previewHeader, { paddingTop: insets.top + 8 }]}
+              >
+                <Pressable
+                  onPress={() => setPreview(null)}
+                  style={styles.previewClose}
+                >
                   <Feather name="x" size={22} color="#FFFFFF" />
                 </Pressable>
-                <ThemedText style={styles.previewTitle}>{preview.title}</ThemedText>
+                <ThemedText style={styles.previewTitle}>
+                  {preview.title}
+                </ThemedText>
                 <Pressable
                   onPress={() => handleDownload(preview)}
                   style={styles.previewDownload}
